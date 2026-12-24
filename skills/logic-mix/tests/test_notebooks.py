@@ -12,6 +12,7 @@ AGENTS = {
     "brendan-obrien-engineer": "brendan-obrien",
     "trent-reznor-consultant": "trent-reznor",
     "mastering-engineer": "mastering-engineer",
+    "bass-engineer": "bass-engineer",
 }
 
 

@@ -1,0 +1,158 @@
+"""bass_check.py on made-up audio: every planted fault is counted before the check runs, and clean takes stay clean."""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from scipy.signal import butter, sosfiltfilt
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent / "scripts"), str(HERE)]
+
+import bass_check  # noqa: E402
+import make_bass as make  # noqa: E402
+
+SEEDS = range(5)
+
+
+def check(tmp_path, bass, kick=None, **more):
+    paths = [make.write(tmp_path / "bass.wav", bass)]
+    if kick is not None:
+        paths.append(make.write(tmp_path / "kick.wav", kick))
+    return bass_check.check(*paths, **more)
+
+
+def found(report, kind):
+    return [e for e in report["take"]["edits"] if e["kind"] == kind]
+
+
+def matched(planted, times, edits, unit_error):
+    """Planted {note: value} that an edit names at the right note with the right amount; and edits that name others."""
+    hit = {i for i, v in planted.items() for e in edits
+           if abs(e["time_s"] - times[i]) < 0.03 and abs(e["amount"] - v) <= unit_error}
+    extra = [e for e in edits if not any(abs(e["time_s"] - times[i]) < 0.03 for i in planted)]
+    return len(hit), extra
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_clean_take_gives_no_edits(tmp_path, seed):
+    x, times = make.line(seed)
+    report = check(tmp_path, x, make.kick()[0], bpm=100, start=0.5)
+    take = report["take"]
+    assert take["edits"] == [] and take["booming"] == [] and take["hum"] is None and not take["dull"]
+    assert take["notes"] == take["with_pitch"] == len(times)  # nothing skipped in silence
+    kick = report["kick"]
+    assert take["starts_sure"]
+    assert not (kick["same_band"] or kick["kick_long"] or kick["kick_covered"] or kick["cancel"]["flag"])
+
+
+def test_note_starts_within_five_ms():
+    for seed in SEEDS:
+        x, times = make.line(seed)
+        starts = bass_check.onsets(x, make.RATE)
+        assert len(starts) == len(times) and np.abs(starts - times).max() < 0.005
+
+
+@pytest.mark.parametrize("phase", [0.0, np.pi / 2])
+@pytest.mark.parametrize("pitches", [[make.A1], [make.E1], make.LINE])
+def test_a_spiky_string_gives_no_invented_notes(phase, pitches):
+    """Harmonics in step make one sharp pulse per period, as a plucked string does; each once counted as a note."""
+    x, times = make.line(4, bars=4, phase=phase, pitches=pitches)
+    starts = bass_check.onsets(x, make.RATE)
+    assert len(starts) == len(times) and np.abs(starts - times).max() < 0.005
+
+
+def test_planted_faults_are_found():
+    """Timing 15 to 60 ms, pitch 20 to 45 cents (at 50 it is the next note), level 6 to 9 dB: at least 9 in 10, and nothing else named."""
+    total = {"timing": [0, 0], "tuning": [0, 0], "level": [0, 0]}
+    import tempfile
+    for seed in SEEDS:
+        rng = np.random.default_rng(100 + seed)
+        spots = rng.permutation(np.arange(2, 62))[:15]
+        sign = rng.choice([-1, 1], 15)
+        late = {int(i): s * v for i, s, v in zip(spots[:5], sign, (15, 20, 30, 45, 60))}
+        cents = {int(i): s * v for i, s, v in zip(spots[5:10], sign[5:], (20, 25, 30, 40, 45))}
+        gain = {int(i): s * v for i, s, v in zip(spots[10:], sign[10:], (6, 6, 7, 8, 9))}
+        x, times = make.line(seed, late=late, cents=cents, gain=gain)
+        late = {i: 1000 * (times[i] - 0.5 - i * 0.3) for i in late}  # with the player's jitter: what is really in the file
+        late = {i: v for i, v in late.items() if abs(v) >= 12}  # under the limit it is no fault
+        with tempfile.TemporaryDirectory() as folder:
+            report = check(Path(folder), x, make.kick()[0], bpm=100, start=0.5)
+        for kind, planted, error in (("timing", late, 5), ("tuning", cents, 10), ("level", gain, 2.5)):
+            hits, extra = matched(planted, times, found(report, kind), error)
+            total[kind][0] += hits
+            total[kind][1] += len(planted)
+            assert not extra, (seed, kind, extra)
+    print(total)
+    assert all(hits >= 0.9 * planted for hits, planted in total.values()), total
+
+
+@pytest.mark.parametrize("behind", [-15, 15])
+def test_an_even_lag_is_feel_and_not_an_edit(tmp_path, behind):
+    x, _ = make.line(3, behind=behind)
+    take = check(tmp_path, x, make.kick()[0], bpm=100, start=0.5)["take"]
+    assert not found({"take": take}, "timing") and abs(take["feel"]["median_ms"] - behind) < 3
+
+
+def test_timing_needs_a_reference(tmp_path):
+    x, _ = make.line(1, late={5: 40})
+    assert check(tmp_path, x)["take"]["timed"] == {"kick": 0, "grid": 0}
+
+
+def test_clipping_and_hum(tmp_path):
+    x, times = make.line(2)
+    loud = np.argsort(-np.abs(x))[0]
+    x = np.clip(x, -np.abs(x[loud]) * 0.8, np.abs(x[loud]) * 0.8)
+    for mains in (50, 60):
+        t = np.arange(len(x)) / make.RATE
+        take = check(tmp_path, x + 0.001 * np.sin(2 * np.pi * mains * t))["take"]
+        assert take["hum"]["hz"] == mains and abs(take["hum"]["level_db"] + 63) < 3
+    assert check(tmp_path, x)["take"]["clipped_spots"] > 0
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_booming_note_is_named_once_and_not_as_level_edits(tmp_path, seed):
+    x, _ = make.line(seed, bars=4, boom=(make.A1, 7))
+    take = check(tmp_path, x)["take"]
+    assert [b["note"] for b in take["booming"]] == ["A0"] and not found({"take": take}, "level")
+
+
+@pytest.mark.parametrize("cutoff", [90, 200, 400])
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_a_dull_bass_still_has_its_notes(tmp_path, seed, cutoff):
+    """Flat strings or a closed tone knob: about the right count, but no timing or level edits that cannot be trusted."""
+    x, times = make.line(seed, bars=4, bright=0.1, late={9: 45})
+    x = sosfiltfilt(butter(2, cutoff, fs=make.RATE, output="sos"), x)
+    take = check(tmp_path, x, make.kick(bars=4)[0], bpm=100, start=0.5)["take"]
+    assert abs(take["notes"] - len(times)) <= 0.15 * len(times)
+    assert not take["starts_sure"] and not found({"take": take}, "timing") and not found({"take": take}, "level")
+    assert take["dull"] or cutoff > 90
+
+
+def test_files_are_not_changed_and_results_not_overwritten(tmp_path):
+    x, _ = make.line(0, bars=2)
+    bass, kick = make.write(tmp_path / "b.wav", x), make.write(tmp_path / "k.wav", make.kick(bars=2)[0])
+    before = [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (bass, kick)]
+    command = [sys.executable, "-B", str(HERE.parent / "scripts/bass_check.py"), bass, "--kick", kick, "--json", str(tmp_path / "o.json")]
+    assert subprocess.run(command, capture_output=True).returncode == 0
+    assert json.loads((tmp_path / "o.json").read_text())["take"]["notes"] == 16
+    assert subprocess.run(command, capture_output=True).returncode != 0
+    assert before == [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (bass, kick)]
+
+
+def test_silence_is_refused(tmp_path):
+    with pytest.raises(SystemExit, match="silent"):
+        check(tmp_path, np.zeros(make.RATE))
+
+
+def test_without_timing_the_planted_late_note_is_missed(tmp_path, monkeypatch):
+    """The check above can fail: with timing switched off nothing is found."""
+    x, _ = make.line(1, late={8: 40})
+    kick = make.kick()[0]
+    assert [round(e["amount"] / 10) for e in found(check(tmp_path, x, kick, bpm=100, start=0.5), "timing")] == [4]
+    monkeypatch.setitem(bass_check.LIMITS, "timing_ms", 1e9)
+    assert not found(check(tmp_path, x, kick, bpm=100, start=0.5), "timing")
