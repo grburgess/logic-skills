@@ -48,7 +48,7 @@ If mindgap is not available, write the notes file, say so, and list what still h
 
 ## 3. The advisers' notebooks
 
-`~/.claude/producers/notebooks/` holds one short notebook per adviser and `shared.md`, the user's taste. The advisers read them and cannot write them. You write them, after the notes file, for every adviser that was called on this song.
+`~/.claude/producers/notebooks/` (on this computer only, not in the repo) holds one short notebook per adviser and `shared.md`, the user's taste. The advisers read them and cannot write them. You write them, after the notes file, for every adviser that was called on this song.
 
 1. Add a section for the song: one line on what it is, then the table "You said / What the user did / Why, if known". One row per note or idea: used, changed, refused or withdrawn.
 2. Record only what the user did or said. Never whether you think the advice was good, never a guess at the reason: leave "why" empty. Silence is not a yes: write "not answered".

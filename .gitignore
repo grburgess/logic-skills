@@ -7,3 +7,4 @@ __pycache__/
 *.logicx/
 *.partial
 .env
+producers/notebooks/
