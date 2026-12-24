@@ -13,6 +13,15 @@ Start Claude Code in `~/logic-work` and say "mix this song" or "master this". Al
 
 <img src="docs/art/review.svg" width="100%" alt="The review page: play the bars a note is about, compare the change where a preview exists, copy the answers into the chat">
 
+This is the real page from a mix, with names made generic. Every step sits against the bars it is about, with lines to the
+steps that depend on it:
+
+<img src="docs/art/review-page-map.png" width="100%" alt="Screenshot of the review page: a player with the song's sections and waveform, and below it the listening and change steps laid out against the bars they concern">
+
+Each change shows its reason, what each adviser said, and where they disagree:
+
+<img src="docs/art/review-page-plan.png" width="100%" alt="Screenshot of one plan row: the current and proposed level, why, how to check it by ear, the producer's and the engineer's different suggestions, and yes, no or unsure">
+
 The mix skill builds this page for every mix, before it asks for approval. The code is `build_review.py` and
 `review_template.html`; `skills/logic-mix/references/review-page.md` explains the content.
 
