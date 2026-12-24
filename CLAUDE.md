@@ -36,6 +36,9 @@
    `~/coding/home_setup/self-learning-loop/logic-*`.
 4. A lesson that helps other songs goes into the mind map as a learning node, with a copy in `docs/mindmap/`.
    The mind map is the original; refresh the copy when it changes.
-5. Commit with what was learned. Push only when the user asks or has agreed to it.
+5. After each song, the advisers' notebooks (`producers/notebooks/`) get the user's decisions: `song-notes.md` part 3.
+   A notebook is about the user, never about who the adviser is. After changing an adviser's instructions, run the
+   same brief through the old and new version and compare.
+6. Commit with what was learned. Push only when the user asks or has agreed to it.
 
 One song is a hint, not a law: say how many songs a rule rests on.

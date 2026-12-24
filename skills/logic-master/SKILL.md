@@ -158,7 +158,7 @@ If the user prefers bypassed, say so and return to step 6.
 
 After the user approves, deliver with `scripts/deliver_master.py` (`references/delivery.md`). Write `<song> master vN handoff.md`: trim, ceiling, stages kept and skipped, settings, LUFS, true peak, width changes, delivered path, what was not verified.
 
-## 11. Song notes and mind map
+## 11. Song notes, mind map and adviser notebooks
 
 The user's standing rule: do this last, following `/Users/jburgess/.claude/skills/logic-mix/references/song-notes.md`. Append a dated "Master vN" section to the song's one notes file. The master is not finished without it; if the user stops early, write it anyway and mark it unfinished.
 

@@ -46,6 +46,8 @@ The engineer and consultant also get the producer's notes.
 
 The engineer also gets the phase results: the flagged pairs, the low-end pairs, the mono fold-down by section and what was not covered (`phase-N.md`, as text).
 
+If the song was mixed or mastered before, also pass what was decided, from its notes file: the lead, the approved changes still in this version, what was tried and dropped, and "leave alone". Each adviser's notebook holds only its own past advice, so it cannot know the rest.
+
 Mark anything you do not have as "unknown".
 
 Tell the producer "mix mode".

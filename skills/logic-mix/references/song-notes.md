@@ -1,4 +1,4 @@
-# Song notes and mind map
+# Song notes, mind map and adviser notebooks
 
 The user's words, passed on by the mix session on 2026-12-23: "make sure you keep detailed notes for the mind map and to put along side the logic project for future reference and learning".
 
@@ -45,3 +45,15 @@ python3 -c 'import sys; old, new = (open(p).read().strip() for p in sys.argv[1:]
 5. Read back what was saved, and tell the user what was written and where.
 
 If mindgap is not available, write the notes file, say so, and list what still has to go into the map.
+
+## 3. The advisers' notebooks
+
+`~/.claude/producers/notebooks/` holds one short notebook per adviser and `shared.md`, the user's taste. The advisers read them and cannot write them. You write them, after the notes file, for every adviser that was called on this song.
+
+1. Add a section for the song: one line on what it is, then the table "You said / What the user did / Why, if known". One row per note or idea: used, changed, refused or withdrawn.
+2. Record only what the user did or said. Never whether you think the advice was good, never a guess at the reason: leave "why" empty. Silence is not a yes: write "not answered".
+3. Put a row only in the notebook of the adviser who gave the note. What another adviser suggested stays out.
+4. "For next time": at most three sentences, tied to this song, never "always" or "never".
+5. `shared.md` gets a line only for the user's own words or a way of deciding seen in this song. When a second song agrees or disagrees, say so there, and update the song count at the top.
+6. Limits: 600 words per notebook, 250 for the shared page (`tests/test_notebooks.py` checks). Over the limit, shorten the oldest song to its two or three most useful rows. The full story stays in the song's notes file.
+7. Tell the user in a line or two what was written. They can change or remove anything.

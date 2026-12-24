@@ -228,9 +228,9 @@ Write `<song> mix vN handoff.md` in `<mix folder>`:
 
 The user loads it into the master session. Remind them to save the copy.
 
-## 10. Song notes and mind map
+## 10. Song notes, mind map and adviser notebooks
 
-The user's standing rule (2026-12-23): every song ends with detailed notes in its Logic song folder and in the mind map. Do both after delivery, following `references/song-notes.md`. The mix is not finished without them. If the user stops early, write them anyway and mark the mix unfinished.
+The user's standing rule (2026-12-23): every song ends with detailed notes in its Logic song folder and in the mind map. Do both, and the adviser notebooks, after delivery, following `references/song-notes.md`. The mix is not finished without them. If the user stops early, write them anyway and mark the mix unfinished.
 
 ## 11. Clean up
 
