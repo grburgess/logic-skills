@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Copy the master template on disk, without opening it.
 
-make_master_copy.py <mix.wav> --song SONG --version N [--dest DIR]
+make_master_copy.py <mix.wav> --song SONG --version N
 
-Makes "<song> - master vN/" in DIR (default: the Logic music folder), holding "<song> - master vN.logicx" and
-logic-mix's copy-record.json (original = template, copy = the new project).
+The project goes to ~/Music/Logic/<song>/<song> - master vN.logicx. The master folder, with logic-mix's
+copy-record.json (original = template, copy = the new project), is ~/logic-work/<song>/master vN/.
+The song "throwaway" is a test: both go to ~/logic-work/throwaway/throwaway - master vN/.
 Never overwrites, and never changes the mix. The copy is made under a temporary name and renamed when complete.
 First check that Logic has no project of either name open.
 """
@@ -14,10 +15,13 @@ import os
 import secrets
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "logic-mix" / "scripts"))
+import folders  # noqa: E402
+
 TEMPLATE = "/Users/jburgess/Music/Audio Music Apps/Project Templates/master session.logicx"
-DEST = "/Users/jburgess/Music/Logic"
 
 
 def main():
@@ -26,7 +30,8 @@ def main():
     parser.add_argument("--song", required=True)
     parser.add_argument("--version", type=int, required=True)
     parser.add_argument("--template", default=TEMPLATE)
-    parser.add_argument("--dest", default=DEST, help="folder that gets the master folder")
+    parser.add_argument("--dest", default=folders.PROJECTS, help="folder of all Logic projects")
+    parser.add_argument("--work", default=folders.WORK, help="folder of all working files")
     args = parser.parse_args()
     if any(bad in args.song for bad in ("/", "\\", ":", "..")) or args.song.startswith("."):
         raise SystemExit(f'song name {args.song!r} may not contain "/", "\\", ":" or "..", or start with "."')
@@ -42,18 +47,24 @@ def main():
     if not dest.is_dir():
         raise SystemExit(f"destination folder not found: {dest}")
     name = f"{args.song} - master v{args.version}"
-    folder = dest / name
-    # resolved, so a symlinked master folder cannot lead into the template
-    if template == folder.resolve() or template in folder.resolve().parents:
-        raise SystemExit(f"the destination is inside the template, nothing copied: {folder}")
-    copy = folder / f"{name}.logicx"
+    work = Path(args.work).resolve()
+    if args.song == folders.THROWAWAY:
+        folder = place = work / folders.THROWAWAY / name
+    else:
+        folder, place = work / args.song / f"master v{args.version}", dest / args.song
+    # resolved, so a symlinked folder cannot lead into the template
+    for target in (folder, place):
+        if template == target.resolve() or template in target.resolve().parents:
+            raise SystemExit(f"the destination is inside the template, nothing copied: {target}")
+    copy = place / f"{name}.logicx"
     record = folder / "copy-record.json"
     for target in (copy, record):
         if os.path.lexists(target):
             raise SystemExit(f"already exists, nothing copied: {target}")
 
-    folder.mkdir(exist_ok=True)
-    partial = folder / f".partial-{secrets.token_hex(4)}.logicx"
+    folder.mkdir(parents=True, exist_ok=True)
+    place.mkdir(parents=True, exist_ok=True)
+    partial = place / f".partial-{secrets.token_hex(4)}.logicx"
     wrote_record = False
     try:
         subprocess.run(["/usr/bin/ditto", str(template), str(partial)], check=True)
@@ -67,7 +78,7 @@ def main():
             record.unlink(missing_ok=True)
         raise SystemExit(f"copy failed, the partial copy was removed: {error}")
     print(f"copy: {copy}")
-    print(f"record: {record}")
+    print(f"master folder, with the record: {folder}")
 
 
 if __name__ == "__main__":

@@ -11,8 +11,9 @@ Without --apply it only lists (and writes --save). A working folder is one that 
 file is offered. --keep holds back a listed file; --also offers a file listed as not recognised.
 --apply moves exactly the files of the list into a new folder in the Trash, never deletes, and refuses
 the whole run if anything changed since the list was made. The user empties the Trash.
---throwaway: a test master has no delivered WAV. The whole folder, its test project too, is offered only if
-it is named "throwaway - master vN" and its copy-record.json names the project of that name inside it.
+--throwaway: a test has no delivered WAV. The whole folder, its test project too, is offered only if it is
+"throwaway - ..." in ~/logic-work/throwaway (or "throwaway - master vN" anywhere) and its copy-record.json names the
+project of that name inside it.
 """
 import argparse
 import hashlib
@@ -23,6 +24,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+from folders import THROWAWAY, WORK
 
 PRODUCTION = Path.home() / "Documents/production"
 TRASH = Path.home() / ".Trash"
@@ -142,15 +145,18 @@ def files_in(folder):
 
 
 def projects(folders):
-    """Logic projects of the same song, beside the originals: shown with sizes, never moved."""
+    """Logic projects of the same song: shown with sizes, never moved."""
     found = set()
     for folder in folders:
         try:
-            original = Path(json.loads((folder / "copy-record.json").read_text())["original"])
+            record = json.loads((folder / "copy-record.json").read_text())
+            original, copy = Path(record["original"]), Path(record["copy"])
         except (OSError, ValueError, KeyError, TypeError):
             continue
         if not any(part in original.parts for part in TEMPLATE_PARTS) and original.parent.is_dir():
             found.update(p for p in original.parent.glob("*.logicx") if p.name.startswith(original.stem))
+        if copy.name.startswith(f"{copy.parent.name} - "):  # the song's own project folder
+            found.update(copy.parent.glob("*.logicx"))
     return sorted((str(p), size_of(p)) for p in found)
 
 
@@ -193,7 +199,8 @@ def throwaway_folder(name, production):
     if Path(name).is_symlink():
         raise SystemExit(f"a link, not a folder: {name}")
     folder = working_folder(name, production)
-    if not re.fullmatch(r"throwaway - master v\d+", folder.name):
+    in_place = folder.parent == (WORK / THROWAWAY).resolve() and folder.name.startswith(f"{THROWAWAY} - ")
+    if not in_place and not re.fullmatch(r"throwaway - master v\d+", folder.name):
         raise SystemExit(f"not a throwaway test master: {folder.name!r}; nothing offered or moved")
     project = folder / f"{folder.name}.logicx"
     try:

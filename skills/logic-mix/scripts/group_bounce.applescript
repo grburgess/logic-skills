@@ -13,6 +13,7 @@ on run argv
 	if projectName ends with ".logicx" then set projectName to text 1 thru -8 of projectName
 	if projectName does not contain "copy" and projectName does not contain "mix v" then error "not marked as a copy: " & projectName
 	if fileName does not end with ".wav" then error "file name must end in .wav"
+	if outDir contains "/Music/Logic" then error "bounces go to ~/logic-work, not the Logic folder: " & outDir
 	set outPath to outDir & "/" & fileName
 	do shell script "test -d " & quoted form of outDir
 	do shell script "test ! -e " & quoted form of outPath

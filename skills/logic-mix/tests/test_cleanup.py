@@ -292,3 +292,26 @@ def test_throwaway_takes_nothing_else(tmp_path, extra):
     folder = throwaway(tmp_path)
     assert run_throwaway(tmp_path, "--throwaway", folder, *extra) == "2"
     assert folder.exists()
+
+
+def test_any_test_project_in_the_throwaway_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(cleanup, "WORK", tmp_path / "work")
+    folder = throwaway(tmp_path, "throwaway - soundtoys")
+    assert "not a throwaway" in run_throwaway(tmp_path, "--throwaway", folder)
+    place = tmp_path / "work/throwaway/throwaway - soundtoys"
+    place.parent.mkdir(parents=True)
+    folder.rename(place)
+    (place / "copy-record.json").write_text(json.dumps({
+        "original": str(tmp_path / "song.logicx"), "copy": str(place / "throwaway - soundtoys.logicx")}))
+    assert run_throwaway(tmp_path, "--throwaway", place) == ""
+
+
+def test_projects_in_the_song_folder_are_shown(tmp_path):
+    work, song = tmp_path / "work/song/mix v1", tmp_path / "Logic/song"
+    work.mkdir(parents=True)
+    for p in (tmp_path / "Logic/song.logicx", song / "song - mix v1.logicx", song / "song - mix v2.logicx"):
+        p.mkdir(parents=True)
+    (work / "copy-record.json").write_text(json.dumps({
+        "original": str(tmp_path / "Logic/song.logicx"), "copy": str(song / "song - mix v1.logicx")}))
+    assert {Path(p).name for p, _ in cleanup.projects([work])} == {
+        "song.logicx", "song - mix v1.logicx", "song - mix v2.logicx"}

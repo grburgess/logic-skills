@@ -12,6 +12,6 @@ From one full mix, [[song-too-familair]] v4 to v5c. One song only, so treat thes
 - **Read the notes before suggesting harmony.** One idea was already in the song.
 - **Page over prose:** the user found a long plan hard to follow; one step at a time with play buttons got clear answers. Pasted answers can contradict each other or the mixer, so read the mixer.
 - **After user edits, bounce and measure again.** Several reported values did not match the faders.
-Full notes: `~/Music/Logic/too familair - mix notes.md`.
+Full notes: `~/Music/Logic/too familair/too familair - mix notes.md`.
 
 

@@ -18,6 +18,7 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Open a plug-in, set its Controls view | `live.py click --expect "Compressor/open"`, `controls-view` | yes |
 | Use a plug-in's menu, close menus | `live.py click --menu`, `escape` | yes |
 | Save the copy | `live.py save` | yes |
+| Make a song's folders, or a test project | `logic-mix/scripts/folders.py` | needs no Logic |
 | Copy the master template | `logic-master/scripts/make_master_copy.py` | yes |
 | List every strip's plug-ins, open one | `logic-mix/scripts/inserts.py` | yes |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |

@@ -41,10 +41,10 @@ Opus never reads raw dumps or project files.
 ## 1. Find the song and make the copy
 
 1. Before searching the disk, look in the catalogue: `/Users/jburgess/.claude/projects/-Users-jburgess-coding-home-setup/memory/music-catalog.md`. Confirm the original's full path with the user.
-2. The user makes the copy with File > Save A Copy As beside the original, named `<song> - mix vN` or `<song> mix vN`; N is the next free number. Never overwrite an earlier version. Below, `<song> mix vN` means the copy's actual name.
-3. Make the mix folder `<song> mix vN files/` beside the copy and write `copy-record.json` in it:
-   `{"original": "/full/path/<song>.logicx", "copy": "/full/path/<song> mix vN.logicx"}`
-   Then show the user both full paths, labelled ORIGINAL and COPY, and have them confirm.
+2. Make the folders and the record; N is the next free number:
+   `python3 /Users/jburgess/.claude/skills/logic-mix/scripts/folders.py mix --song "<song>" --version N --original "/full/path/<song>.logicx"`
+   It prints where the copy goes, `~/Music/Logic/<song>/<song> - mix vN.logicx`, and the mix folder, `~/logic-work/<song>/mix vN/`, which holds `copy-record.json`. **`<mix folder>` below is always that one. Nothing but project copies and the notes file goes in the Logic folder.** The original stays where it is: the copies refer to its samples.
+3. The user makes the copy with File > Save A Copy As at exactly that path. Never overwrite an earlier version. Below, `<song> mix vN` means the copy's actual name. Then show the user both full paths, labelled ORIGINAL and COPY, and have them confirm.
 4. An existing copy is accepted only if its mix folder already has such a record, or the user states which file is the original and you write one. Do not infer it from names.
 5. The original may still be open. The user closes it and opens the copy. Repeat step 0: only the copy is open.
 
@@ -230,7 +230,7 @@ The user loads it into the master session. Remind them to save the copy.
 
 ## 10. Song notes and mind map
 
-The user's standing rule (2026-12-23): every song ends with detailed notes beside its Logic project and in the mind map. Do both after delivery, following `references/song-notes.md`. The mix is not finished without them. If the user stops early, write them anyway and mark the mix unfinished.
+The user's standing rule (2026-12-23): every song ends with detailed notes in its Logic song folder and in the mind map. Do both after delivery, following `references/song-notes.md`. The mix is not finished without them. If the user stops early, write them anyway and mark the mix unfinished.
 
 ## 11. Clean up
 

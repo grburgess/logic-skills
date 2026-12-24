@@ -195,15 +195,15 @@ def fake_template(tmp_path):
 def make_copy(template, mix, version="1", song="song", dest=None):
     dest = dest or template.parents[1] / "logic"  # never the real Music folder
     return run("make_master_copy.py", mix, "--song", song, "--version", version, "--template", str(template),
-               "--dest", str(dest))
+               "--dest", str(dest), "--work", str(template.parents[1] / "work"))
 
 
 def test_master_copy_and_record(tmp_path):
     template, mix = fake_template(tmp_path)
     out = make_copy(template, mix)
     assert out.returncode == 0, out.stderr
-    folder = (tmp_path / "logic").resolve() / "song - master v1"
-    copy = folder / "song - master v1.logicx"
+    folder = (tmp_path / "work").resolve() / "song" / "master v1"
+    copy = (tmp_path / "logic").resolve() / "song" / "song - master v1.logicx"
     assert (copy / "Alternatives" / "ProjectData").read_text() == "template data"
     record = json.loads((folder / "copy-record.json").read_text())
     assert record == {"original": str(template.resolve()), "copy": str(copy)}
@@ -218,7 +218,7 @@ def test_master_copy_and_record(tmp_path):
 def test_master_copy_never_overwrites(tmp_path):
     template, mix = fake_template(tmp_path)
     assert make_copy(template, mix).returncode == 0
-    data = tmp_path / "logic" / "song - master v1" / "song - master v1.logicx" / "Alternatives" / "ProjectData"
+    data = tmp_path / "logic" / "song" / "song - master v1.logicx" / "Alternatives" / "ProjectData"
     data.write_text("the user's work")
     out = make_copy(template, mix)
     assert out.returncode == 1 and "already exists" in out.stderr
@@ -234,7 +234,7 @@ def test_master_copy_needs_template_and_mix(tmp_path, missing):
         mix = str(tmp_path / "mixes" / "none.wav")
     out = make_copy(template, mix)
     assert out.returncode == 1 and "not found" in out.stderr
-    assert not (tmp_path / "logic" / "song - master v1").exists()
+    assert listing(tmp_path / "logic") == [] and not (tmp_path / "work").exists()
 
 
 def listing(root):
@@ -265,8 +265,8 @@ def test_copy_that_fails_partway_leaves_no_partial_project(tmp_path):
     template, mix = fake_template(tmp_path)
     locked = template / "Alternatives" / "zz-unreadable"
     locked.write_text("x")
-    folder = tmp_path / "logic" / "song - master v1"
-    folder.mkdir()
+    folder = tmp_path / "work" / "song" / "master v1"
+    folder.mkdir(parents=True)
     (folder / "digest.md").write_text("earlier file work")
     locked.chmod(0)
     try:
@@ -275,22 +275,23 @@ def test_copy_that_fails_partway_leaves_no_partial_project(tmp_path):
         locked.chmod(0o600)
     assert out.returncode == 1 and "copy failed" in out.stderr, out.stderr
     assert "Traceback" not in out.stderr
-    assert listing(folder) == ["digest.md"]
+    assert listing(folder) == ["digest.md"] and listing(tmp_path / "logic" / "song") == []
     assert make_copy(template, mix).returncode == 0  # the same N still works
 
 
 def in_process(monkeypatch, template, mix):
     import make_master_copy
     monkeypatch.setattr(sys, "argv", ["make_master_copy.py", mix, "--song", "song", "--version", "1",
-                                      "--template", str(template), "--dest", str(template.parents[1] / "logic")])
+                                      "--template", str(template), "--dest", str(template.parents[1] / "logic"),
+                                      "--work", str(template.parents[1] / "work")])
     return make_master_copy
 
 
 def test_copy_goes_to_a_temporary_name_and_record_is_written_before_rename(tmp_path, monkeypatch):
     template, mix = fake_template(tmp_path)
     module = in_process(monkeypatch, template, mix)
-    folder = (tmp_path / "logic").resolve() / "song - master v1"
-    final = folder / "song - master v1.logicx"
+    folder = (tmp_path / "work").resolve() / "song" / "master v1"
+    final = (tmp_path / "logic").resolve() / "song" / "song - master v1.logicx"
     seen = {}
     real_rename = Path.rename
 
@@ -301,7 +302,7 @@ def test_copy_goes_to_a_temporary_name_and_record_is_written_before_rename(tmp_p
 
     monkeypatch.setattr(Path, "rename", rename)
     module.main()
-    assert seen["source"].parent == folder and seen["source"] != final
+    assert seen["source"].parent == final.parent and seen["source"] != final
     assert seen["target"] == final
     assert seen["record"] and not seen["final_existed"]
 
@@ -309,7 +310,7 @@ def test_copy_goes_to_a_temporary_name_and_record_is_written_before_rename(tmp_p
 def test_failed_rename_removes_only_what_this_run_made(tmp_path, monkeypatch):
     template, mix = fake_template(tmp_path)
     module = in_process(monkeypatch, template, mix)
-    other = tmp_path / "logic" / "song - master v1" / ".partial-someone-else.logicx"
+    other = tmp_path / "logic" / "song" / ".partial-someone-else.logicx"
     other.mkdir(parents=True)
 
     def rename(source, target):
@@ -324,15 +325,26 @@ def test_failed_rename_removes_only_what_this_run_made(tmp_path, monkeypatch):
 
 # --- destination of the master folder ---
 
-def test_default_destination_is_the_logic_music_folder(tmp_path, monkeypatch):
+def test_default_folders(tmp_path, monkeypatch):
     import make_master_copy
-    assert make_master_copy.DEST == "/Users/jburgess/Music/Logic"
+    folders = make_master_copy.folders
+    assert folders.PROJECTS == Path.home() / "Music/Logic" and folders.WORK == Path.home() / "logic-work"
     template, mix = fake_template(tmp_path)
-    monkeypatch.setattr(make_master_copy, "DEST", str(tmp_path / "logic"))  # stand-in for the real folder
+    monkeypatch.setattr(folders, "PROJECTS", tmp_path / "logic")  # stand-ins for the real folders
+    monkeypatch.setattr(folders, "WORK", tmp_path / "work")
     monkeypatch.setattr(sys, "argv", ["make_master_copy.py", mix, "--song", "song", "--version", "1",
                                       "--template", str(template)])
     make_master_copy.main()
-    assert (tmp_path / "logic" / "song - master v1" / "song - master v1.logicx").is_dir()
+    assert listing(tmp_path / "logic")[:2] == ["song", "song/song - master v1.logicx"]
+    assert listing(tmp_path / "work") == ["song", "song/master v1", "song/master v1/copy-record.json"]
+
+
+def test_a_throwaway_master_stays_out_of_the_logic_folder(tmp_path):
+    template, mix = fake_template(tmp_path)
+    assert make_copy(template, mix, song="throwaway").returncode == 0
+    assert listing(tmp_path / "logic") == []
+    folder = tmp_path / "work" / "throwaway" / "throwaway - master v1"
+    assert (folder / "throwaway - master v1.logicx").is_dir() and (folder / "copy-record.json").is_file()
 
 
 def test_mix_is_left_alone_and_nothing_is_made_beside_it(tmp_path):
@@ -355,7 +367,7 @@ def test_master_copy_refuses_a_bad_destination(tmp_path, dest, message):
 
 def test_master_copy_refuses_a_master_folder_that_links_into_the_template(tmp_path):
     template, mix = fake_template(tmp_path)
-    (tmp_path / "logic" / "song - master v1").symlink_to(template / "Alternatives")
+    (tmp_path / "logic" / "song").symlink_to(template / "Alternatives")
     out = make_copy(template, mix)
     assert out.returncode == 1 and "inside the template" in out.stderr, out.stderr
     assert listing(template) == ["Alternatives", "Alternatives/ProjectData"]
@@ -363,8 +375,8 @@ def test_master_copy_refuses_a_master_folder_that_links_into_the_template(tmp_pa
 
 def test_an_existing_record_is_never_replaced(tmp_path):
     template, mix = fake_template(tmp_path)
-    folder = tmp_path / "logic" / "song - master v1"
-    folder.mkdir()
+    folder = tmp_path / "work" / "song" / "master v1"
+    folder.mkdir(parents=True)
     (folder / "copy-record.json").write_text("earlier record")
     out = make_copy(template, mix)
     assert out.returncode == 1 and "already exists" in out.stderr

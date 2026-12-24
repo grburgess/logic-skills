@@ -42,18 +42,19 @@ free only when the user empties it (theirs to do). Note in the handoff what was 
 
 ## A throwaway test master
 
-A test master (song "throwaway") has no delivered WAV. Check Logic has it closed, then list, tell the user the
+Test projects live only in `~/logic-work/throwaway/` (`folders.py throwaway`, or the song "throwaway" in
+logic-master). They have no delivered WAV. Check Logic has it closed, then list, tell the user the
 folder and its size, ask once, and `--apply --list` as above:
 
 ```
-/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/cleanup.py --throwaway "/Users/jburgess/Music/Logic/throwaway - master vN" --save "<scratchpad>/<list>.json"
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/cleanup.py --throwaway "/Users/jburgess/logic-work/throwaway/throwaway - NAME" --save "<scratchpad>/<list>.json"
 ```
 
 The **whole folder goes, its test project too**, the one case where a `.logicx` is moved. It is refused unless
-the folder is `throwaway - master vN`, its `copy-record.json` names that project inside it, and it holds no other
+the folder is `throwaway - ...` in that place, its `copy-record.json` names that project inside it, and it holds no other
 Logic project. Never rename a folder or edit a record to make it pass.
 
 ## Your own temporary files
 
-Put temporary files in the session scratchpad, never in a working folder or the song's folders. At the end remove
+Put temporary files in the session scratchpad or `~/logic-work`, never in the Logic folder or in `~/Documents` (iCloud). At the end remove
 what **this session** made there, and nothing else. Never touch another session's scratchpad.

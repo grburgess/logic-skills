@@ -221,8 +221,9 @@ def wait_stable(path, timeout=600, pause=2, same=4):
 
 def bounce(logic, copy, args):
     out = Path(args.file).resolve()
-    if copy.parent.resolve() not in out.parents:
-        raise SystemExit(f"bounces go inside the master folder {copy.parent}; nothing done")
+    folder = Path(args.record).resolve().parent
+    if folder not in out.parents:
+        raise SystemExit(f"bounces go inside the master folder {folder}; nothing done")
     if out.suffix != ".wav" or not out.parent.is_dir() or out.exists():
         raise SystemExit(f"need a new .wav name in an existing folder, got {out}; nothing done")
     if args.export:

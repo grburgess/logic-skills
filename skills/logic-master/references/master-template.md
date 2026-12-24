@@ -41,7 +41,7 @@ History: until 2026-12-23 the right side had True Peak off and Remove DC on, in 
 
 - Setting a value with Couple on moves both sides by the same amount and keeps their difference.
 - The L / R / Couple buttons move about 20 px when the window opens at another width, and a click can miss: look which is lit, and read back, before every write.
-- Backup of the earlier template: `/Users/jburgess/Music/Logic/template backups/`. Only the user, or a session they ask, changes the template.
+- Backup of the earlier template: `/Users/jburgess/logic-work/template backups/`. Only the user, or a session they ask, changes the template.
 
 ## The user's habits
 

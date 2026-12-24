@@ -12,6 +12,6 @@ From the first live logic-master run, [[song-too-familair]] master v1. One song,
 - **Loudness-matched blind picks** went against the usual -12 target: the user chose -14.
 - **Prove the export:** subtract the final file from the picked bounce (here -120.7 dBFS peak, dither only).
 
-Driving Logic 13 without the user, all worked: import by File > Import > Audio File; region Gain by double-click in the Region inspector; plug-in bypass by MCP; inserting between slots by clicking the line; bounce by script once the tracks area has a real mouse click; 24-bit and dither by typing in the Bounce pop-ups. Look before pressing OK: one dither click did not stick. Details: `~/Music/Logic/too familair - master v1/skill-notes.md`.
+Driving Logic 13 without the user, all worked: import by File > Import > Audio File; region Gain by double-click in the Region inspector; plug-in bypass by MCP; inserting between slots by clicking the line; bounce by script once the tracks area has a real mouse click; 24-bit and dither by typing in the Bounce pop-ups. Look before pressing OK: one dither click did not stick. Details: `~/logic-work/too familair/master v1/skill-notes.md`.
 
 

@@ -12,6 +12,14 @@
 - One session drives Logic at a time. Ask the user to leave mouse and keyboard alone, and say when it is over.
 - New control code has not worked until it ran on a throwaway copy with the user's yes. Mark it "not proven live" until then, with the date once it is.
 
+## Where files go (the user's rule, 2026-12-24)
+- `~/Music/Logic` holds projects and their own audio only. Copies of a song's project and its one notes file go in
+  `~/Music/Logic/<song>/`; the original stays where it is (copies refer to its samples).
+- Everything temporary goes in `~/logic-work`: `<song>/mix vN`, `<song>/master vN`, `throwaway/`. Test bounces, stems,
+  previews, measurements, records, test projects. It is outside iCloud; keep it so.
+- `~/Documents/production/{personal,other}/{test,mix,master}` (iCloud) gets finished files only.
+- Every skill uses `skills/logic-mix/scripts/folders.py` for these paths. Do not write a path by hand.
+
 ## The user's plug-ins
 - The user works with Soundtoys all the time (Decapitator for saturation). Every skill treats them like Logic's own
   plug-ins, for advice and for control: `skills/logic-mix/references/soundtoys.md`. Never say "only Logic built-ins".

@@ -20,7 +20,7 @@ The safety rules in `/Users/jburgess/.claude/skills/logic-mix/SKILL.md` apply he
 5. **A value that cannot be read is not changed.** Read back every write.
 6. Never overwrite a file. Never move or change the mix WAV.
 
-Ask whether another session is using Logic. If yes or unsure, nothing touches or queries Logic. `mkdir` the master folder (unused N) and do intake, measuring, digest and producer notes there, the chain marked unreadable ("Logic in use"). Copy the template later (step 2), same N.
+Ask whether another session is using Logic. If yes or unsure, nothing touches or queries Logic. `mkdir -p` the master folder (unused N) and do intake, measuring, digest and producer notes there, the chain marked unreadable ("Logic in use"). Copy the template later (step 2), same N.
 
 **Copy check, before every Logic read or write** (every `logic_plugins`, `logic_mixer` or other project call). With the Mixer open:
 
@@ -46,11 +46,11 @@ Opus never reads raw dumps or project files. `brendan-obrien-engineer` is a mixi
 
 ## Folders and commands
 
-The master folder is `/Users/jburgess/Music/Logic/<song> - master vN/`.
+The project is `~/Music/Logic/<song>/<song> - master vN.logicx`. The master folder is `~/logic-work/<song>/master vN/`: everything else goes there, never in the Logic folder. `make_master_copy.py` makes both. A test uses the song "throwaway": project and files go to `~/logic-work/throwaway/throwaway - master vN/`.
 
 | File | Where (inside the master folder) |
 |---|---|
-| Project `<song> - master vN.logicx`, `copy-record.json` | top |
+| `copy-record.json` | top |
 | `mix.json`, `digest.md`, `plan.md`, `changes.md`, `<song> master vN handoff.md` | top |
 | Comparison bounces and their measurements | `bounces/` |
 | Blind copies and `key/` | `blind-<what>/` |
@@ -60,7 +60,7 @@ Run audio scripts with `/Users/jburgess/micromamba/bin/python3`, written `PY` be
 
 ## 1. Intake, on every mix
 
-1. Read the newest `* handoff.md` naming this WAV, in any `<song> - mix v* files/` or `<song> mix v* files/` folder under `~/Music/Logic`.
+1. Read the newest `* handoff.md` naming this WAV, in any `~/logic-work/<song>/mix v*/` folder.
 2. Ask **"What bothers you about this mix?"** before anything is copied. The answer can send the mix back.
 3. `PY scripts/check_intake.py <mix.wav> --expect-seconds S`. S, a minimum, is the mix's approved bounce length, from the handoff; omit if unknown. Tell the user every `FAIL` and `WARN`.
 4. Compare the sections by band (`references/intake.md`): show the table and ask "Is this intended?". It is never a fail on its own.
@@ -75,7 +75,7 @@ Never open the template:
 `/Users/jburgess/Music/Audio Music Apps/Project Templates/master session.logicx`
 
 1. List open projects (logic-mix "Preconditions"). No project named `master session` or `<song> - master vN` may be open.
-2. `PY scripts/make_master_copy.py <mix.wav> --song "<song>" --version N`. It copies the template on disk and writes `copy-record.json`; if it refuses an existing target, use the next N.
+2. `PY scripts/make_master_copy.py <mix.wav> --song "<song>" --version N`. It copies the template on disk into the song's Logic folder and writes `copy-record.json` in the master folder; if it refuses an existing target, use the next N.
 3. `open -a "Logic Pro" "<the copy>"`. **Check the project sample rate (File > Project Settings > Audio) equals the mix's; stop if not.**
 4. Import the WAV onto MASTERED, and onto RAW (the original, for comparison), at bar 1 (`references/logic-steps.md`). Read the region's end bar in the ruler and agree the bounce range with the user.
 5. Run the copy check. Mute RAW, AUTO MASTER, COMP 1 and COMP 2 (approve once).
