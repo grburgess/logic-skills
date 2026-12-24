@@ -1,0 +1,36 @@
+# Controlling Logic Pro: what works and which script does it
+
+A map, so nothing is worked out twice. The exact live status, with dates and fallbacks, is kept in two ledgers:
+`skills/logic-mix/references/logic-steps.md` and `skills/logic-master/references/logic-steps.md`. Update those first.
+
+| I want to | Use | Proven live |
+|---|---|---|
+| Make sure only the right copy is open | `logic-mix/scripts/logic_ax.py` (`guard`, `copy-record.json`) | yes |
+| Read all faders, pans, mutes, solos | `logic_ax.py read` | yes |
+| Set a fader, pan or mute, with undo | `logic_ax.py set` | yes |
+| Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter: yes. Others: see the ledger |
+| Solo groups and put the solos back | `logic-mix/scripts/group_solo.py` | in scratch form |
+| Bounce a mix | `logic-mix/scripts/bounce.applescript` | yes; its newer File menu order only in the master script |
+| Bounce a master or export at 24-bit | `logic-master/scripts/live.py bounce` | yes; `--approved` not yet |
+| Import a WAV onto the selected track | `live.py import` | yes |
+| Set region Gain | `live.py click --expect Gain --type` | yes |
+| Open a plug-in, set its Controls view | `live.py click --expect "Compressor/open"`, `controls-view` | yes |
+| Use a plug-in's menu, close menus | `live.py click --menu`, `escape` | yes |
+| Save the copy | `live.py save` | yes |
+| Copy the master template | `logic-master/scripts/make_master_copy.py` | yes |
+| List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
+
+Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `compare.py`, `check_delivery.py`
+(logic-mix); `lr_check.py`, `side_mid.py`, `tone_level.py`, `null_check.py`, `loudness_plan.py` (logic-master).
+
+## Traps that cost time
+- File menu items are stale until the menu has been opened. Open it, close it, then click.
+- An open menu blocks AppleScript to Logic. Close it with Escape while Logic is in front.
+- The bounce range follows the selected regions. Focus the tracks area, then deselect all.
+- The Edit menu changes with the focused pane.
+- Slot buttons are all named "open", "bypass" or "list": name the plug-in too.
+- A number box in the inspector has no readable value while open. Read its control after Return.
+- Logic shows a decimal comma here. A plug-in can be dual mono: read left and right.
+- File > New closes a saved project by itself. A locked screen stops all control.
+- Do not use these logic-pro-mcp calls: `bounce`, `insert_verified`, `set_eq_band_verified`, `logic_tracks select`.
+  Details: `logic-pro-mcp-capabilities.md`.

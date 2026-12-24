@@ -1,0 +1,263 @@
+---
+name: logic-mix
+description: Mix one Logic Pro song to a good static mix and bounce a stereo WAV. Use for "mix this song", "get the levels right", "balance the tracks", "fix the panning", "the vocal is buried", "the drums are too loud", or "bounce the mix for mastering". Not for mastering (loudness, limiting, EQ or compression on the finished stereo file or master session); that is logic-master.
+---
+
+# logic-mix
+
+Takes one song to right levels, balance and pan, a clear lead, nothing fighting, and ends with one stereo WAV for a separate master session. Nothing is added to the stereo bus.
+
+Before touching Logic, read `references/logic-steps.md` (live status, manual fallbacks).
+
+`<mix folder>` is the full path of the mix folder (step 1). `measure.py`, `phase.py`, `build_review.py`, `compare.py`, `section_bands.py` and `check_delivery.py` need numpy and scipy: run them with `/Users/jburgess/micromamba/bin/python3`. `logic_ax.py` and `plugin_params.py` run with `uv run`.
+
+## Rules
+
+- Never edit the original project. All changes go to a copy.
+- Never answer a save prompt, and never click "Don't Save". Stop and let the user answer it. On 2026-12-22 a session clicked "Don't Save" on an original project after checking only the copy.
+- No change to the project without the user's approval. This includes the Stereo Out fader and temporary mutes.
+- Always pass `enabled` to any MCP mute, solo or arm call. Omitted means true.
+- Add nothing to the stereo bus. EQ or compression goes only on a track, as a named fix, with approval. Never remove existing bus processing silently, or bypass or remove it on an agent's word.
+- Never edit an audio file in place: copies and Project Alternatives may share it. Export a new file and work on that.
+- The review page and its audio stay on this Mac: never publish or upload them unless the user asks.
+
+## Models
+
+| Work | Model |
+|---|---|
+| Reading raw output, project reads, inventories, digests | haiku subagent |
+| Running steps and scripts | sonnet (this session, or a sonnet subagent) |
+| Mix judgement | only the three agents in `references/agents.md`, each on its own model setting |
+
+Opus never reads raw dumps or project files.
+
+## 0. Preconditions
+
+1. Ask: "Is another session using Logic right now?" If yes or unsure, stop.
+2. List open projects:
+   `osascript -e 'tell application "Logic Pro" to get {name, modified, path} of documents'`
+3. If any has unsaved changes, or the state cannot be read, stop. The user saves it (not you), then start again. Exception: a just-opened copy may read `modified = true` untouched; go on if the user changed nothing.
+
+## 1. Find the song and make the copy
+
+1. Before searching the disk, look in the catalogue: `/Users/jburgess/.claude/projects/-Users-jburgess-coding-home-setup/memory/music-catalog.md`. Confirm the original's full path with the user.
+2. The user makes the copy with File > Save A Copy As beside the original, named `<song> - mix vN` or `<song> mix vN`; N is the next free number. Never overwrite an earlier version. Below, `<song> mix vN` means the copy's actual name.
+3. Make the mix folder `<song> mix vN files/` beside the copy and write `copy-record.json` in it:
+   `{"original": "/full/path/<song>.logicx", "copy": "/full/path/<song> mix vN.logicx"}`
+   Then show the user both full paths, labelled ORIGINAL and COPY, and have them confirm.
+4. An existing copy is accepted only if its mix folder already has such a record, or the user states which file is the original and you write one. Do not infer it from names.
+5. The original may still be open. The user closes it and opens the copy. Repeat step 0: only the copy is open.
+
+`logic_ax.py` and `plugin_params.py` refuse to read or write unless the only open project is the recorded copy.
+
+## 2. Capture the starting state
+
+Save to `start-state.json` in the mix folder, for every track: fader, pan, mute, solo, plugins.
+
+- Faders, pans, mutes (Mixer open):
+  `uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<mix folder>/copy-record.json" read`
+- Cross-check faders and pans: `logic_project offline_read` on the copy (the saved file).
+- Plugins: `logic_plugins get_inventory {"track": N, "reveal_mixer": true}`. Check `complete`; if false, retry with the Mixer visible, then ask the user. Match tracks by name: strip numbers may differ between tools, and names can repeat.
+- Ask which tracks have volume or pan automation. Automation overrides fader and pan writes, so those tracks go to the user to change by hand.
+- The stereo bus: list its plugins. If it has any processing, report it and ask what to do with it.
+
+Account for every track: found = measured + skipped, each skip with a reason. The mixer can hide tracks (collapsed stacks, hidden tracks), so compare its list with `offline_read` and ask about any difference.
+
+## 3. Bounce and measure
+
+File names, all in the mix folder: `round-0.wav` is the starting state; `round-1.wav`, `round-2.wav`, `round-3.wav` follow each apply.
+
+1. Bounce `round-0.wav` (see "Bounce").
+2. `/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/measure.py "<mix folder>/round-0.wav" --json > "<mix folder>/round-0.json"`
+3. The user runs File > Export > All Tracks as Audio Files into `<mix folder>/stems/`, with **Include Volume/Pan Automation on**, **Normalize off** and **Bypass Effect Plug-ins OFF**, so track effects are in the stems. Bus and aux effects are not.
+4. Measure the stems, at most 4 at once:
+
+```
+cd "<mix folder>/stems" && find . -name '*.wav' -print0 | xargs -0 -P 4 -I {} sh -c '/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/measure.py "$1" --json > "$1.json"' _ {}
+```
+
+With those settings, stem levels include the faders but not bus inserts. A bus that has its own track is the exception: it exports as a stem that already includes its inserts and fader. Otherwise, say the levels are unknown.
+
+5. Check phase between the stems, every mix:
+
+```
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/phase.py "<mix folder>/stems" --mix "<mix folder>/round-0.wav" --sections "<name>:<start_s>-<end_s>,<name>:<start_s>-<end_s>" --gain "<stem>=<dB>" --bus "<bus stem>=<stem>,<stem>" --out "<mix folder>/phase-0.json"
+```
+
+- `--sections` is in seconds. Ask for the start bars now if you do not have them; unanswered, infer them from the active spans and label them inferred.
+- `--gain`: once for each stem that passes through a bus or stack fader, with that fader's dB. Never give a bus's own stem its own fader again. Leave it out if there is none.
+- `--bus`: once for each exported stem that is the output of other stems (those pairs are not summed). Leave it out if there is none.
+- It also writes `phase-0.md`, and never overwrites.
+
+The phase check and the review page happen every song. Group bounces with bus effects happen only when needed (the full mix's mono result or the user's ear suggests a problem, or the user asks), and only with approval, since they need temporary solos: see "Group bounces" below.
+
+## 4. Digest
+
+A haiku subagent writes `digest.md` from the raw files, one line per track, at most 200 words plus 30 per track, capped at 1200.
+
+- name and role
+- fader, pan, mute, plugins
+- active times, required (`activity.spans`, seconds from the start)
+- stem LUFS and true peak, required
+- its two strongest bands (the two highest `band_energy_db`)
+
+Then: full-mix measurements, track ledger, the stem export settings, and what is unknown.
+
+From `phase-0.md`, even when nothing is flagged: the flagged pairs (or "none"), one line on the low-end pairs, and the mono fold-down by section.
+
+Before calling any agent, `wc -w` it and check every track has each field or a stated reason. Being over the word limit is a note to the user, not a stop. If a required field is missing, redo it once; if still missing, report it. No raw file goes further.
+
+Compare the strip and stem lists both ways; list every mismatch, muted strips included. If active times are still missing after the retry, plan anyway and mark every section-specific row "only if it plays here".
+
+If measurements and mixer values come from different project versions, ask which is being mixed, then take a fresh bounce and capture of that one before calling any agent.
+
+## 5. Ask, then get agent notes
+
+Read `references/agents.md` first.
+
+Ask the song's feeling, what bothers the user now, any reference track, and the song's sections with start bars, tempo and meter; unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
+
+Call `rick-rubin-producer` then `brendan-obrien-engineer` every mix, and `trent-reznor-consultant` when that file says. The engineer always receives the phase results and says what, if anything, they change.
+
+If the producer is unavailable, tell the user; do not substitute your own taste.
+
+## 6. Plan and approval
+
+Show ONE merged plan, laid out as in `references/agents.md`, then wait for approval.
+
+| Track | Current | New | Reason | How to check by ear |
+|---|---|---|---|---|
+
+If a current value is unknown or from another version, write "read in Logic"; the old figure may follow, labelled. Read the value before applying a move; if it cannot be read, do not apply it. Compute a relative New from that reading. If the reading differs from the plan's Current, ask.
+
+Rows can be:
+- mutes, faders, pans, per-track fixes (name the problem each solves)
+- **Listening test**: temporary mutes under one approval, each restored (rules in `references/agents.md`)
+
+Mark hand work (automated faders, section-only changes, pan mode, sends, auxes) "(by hand)", with track, times and values.
+
+Start small. Change nothing that is not approved.
+
+### Review page
+
+Every mix, before asking for approval, build the listenable review page and give the user its path (`<mix folder>/review-0/index.html`, opens by double-click):
+
+1. A sonnet step writes `<mix folder>/review-0.json` as in `references/review-page.md`, copying the agents' notes word for word. Every review includes the `path` key: the steps to try, in order, with their conditions and how they affect each other.
+2. Run:
+
+```
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/build_review.py "<mix folder>" --round 0 --phase "<mix folder>/phase-0.json"
+```
+
+3. Read its output: a preview marked LEFT OUT is not on the page as audio; tell the user which and why.
+
+The build also writes `<song> - review-N.zip` beside the review folder. Making it is local and fine; sending or uploading it anywhere is the user's action only.
+
+The page does not replace explicit approval in the chat. Pasted answers count only as what they actually say.
+
+## 7. Apply
+
+Order: mutes, faders, pans, approved fixes. Read back every write. On a mismatch retry once, then report it and ask. After each applied change add one line to `changes.md` in the mix folder: time, track, before, after.
+
+Mute, fader and pan, matched by strip name (add `--track N` when names repeat):
+
+```
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<mix folder>/copy-record.json" set --name "<strip>" --mute on
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<mix folder>/copy-record.json" set --name "<strip>" --fader-db -4.0
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<mix folder>/copy-record.json" set --name "<strip>" --pan -40
+```
+
+- `--mute off` unmutes. After a test, restore the state read before it.
+- Pan range is -64 to 63. `read` shows `pan_mode`. On the first pan move, ask the user to confirm the direction and figure on screen.
+- Stereo Out trim (step 8): the fader command with `--name "Stereo Out"`, or the user drags that fader down.
+
+### EQ and compression fixes
+
+`plugin_params.py` handles the plug-ins in its `PLUGINS` list: Logic's own and, not proven with this script, Decapitator and Warmy EP1A V2. Any other third-party plug-in stays manual: the user saves a channel strip setting or screenshot, then sets the values. Never leave one out of the plan for that reason: name it, its current setting and the wanted change.
+
+The user opens the plug-in editor and sets its view menu to Controls. Save all current values first, then change one parameter at a time:
+
+```
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/plugin_params.py --record "<mix folder>/copy-record.json" --window "<track>" --plugin "Channel EQ" list > "<mix folder>/params-<track>-Channel EQ.json"
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/plugin_params.py --record "<mix folder>/copy-record.json" --window "<track>" --plugin "Channel EQ" set --param "Low Cut Frequency" --value 50
+```
+
+Never overwrite a params file or `start-state.json`: give each capture a new name (`-2`, `-3`).
+
+To undo, `set` each changed parameter with `--raw` from the saved file (`--value on|off` for a checkbox).
+
+To insert a plug-in that is part of an approved fix: first run the `logic_ax.py ... read` command from step 2; if it refuses, stop. Then `logic_plugins get_inventory` with `"reveal_mixer": true`, then `logic_mixer insert_plugin {"track": N, "slot": S, "plugin_name": "Channel EQ", "confirmed": true}`, not `insert_verified`. The user removes it to undo.
+
+## 8. Compare blind
+
+1. Bounce `round-N.wav` and measure it into `round-N.json`. Trim Stereo Out only now, with the balance done and re-bounced. If true peak is above -1 dBTP, propose lowering it to about -3 dBTP (new = current - (peak + 3)), a level change only; get approval, bounce `round-Nb.wav`, measure it too, and use Nb in place of N from here on. Otherwise leave it alone. Do this before comparing, so the picked file is delivered.
+2. Compare the user's current favourite (`round-0.wav` in round 1) with the new bounce:
+
+```
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/compare.py "<mix folder>/round-0.wav" "<mix folder>/round-1.wav" --render-dir "<mix folder>/blind-1"
+```
+
+3. Give the user the two random file names. Ask them to turn the monitors up once for both, and not touch the level between them. Do not open `key/` or hint which is which until they pick.
+
+The user's ear decides. If they prefer the old one, undo from `changes.md` and that round's `start-state.json`. At most 3 rounds (steps 5 to 8), then stop and ask how to go on. Before a new round, capture again, export stems to `stems-N/` (N = the round whose bounce they belong to), redo the phase check (`phase-N.json`) and the digest, and build `review-N` (`--round N`); never overwrite an earlier round's files.
+
+## 9. Deliver
+
+First compare the picked bounce's sections by band, with the section times in seconds:
+
+```
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/section_bands.py "<mix folder>/round-N.wav" --sections "<name>=<start_s>-<end_s>,<name>=<start_s>-<end_s>" --ref <name>
+```
+
+It prints each band per section, the difference from `--ref`, and punch at 60-120 Hz. Show the differences that stand out and ask "Is this intended?". A difference is a fact, never a fail; if the answer is no, plan a fix (steps 6 to 8) before delivering. Without section times, ask, or infer them and label them inferred.
+
+Then copy the picked round's bounce (not the blind copy) to `<finished-mixes folder>/<song> mix vN.wav`. The finished-mixes folder is not `<mix folder>`: it is `/Users/jburgess/Documents/production/personal/mix/`, or `/Users/jburgess/Documents/production/other/mix/` for songs for other people; ask if unclear. Never overwrite a file there, and touch no other file in it. Round bounces, stems, working files and the handoff stay in `<mix folder>`. The WAV must be stereo, 32-bit float, at the project's sample rate, normalisation off, no dither, true peak at or below -1 dBTP, at least the range length, plus the tail. If the picked file is too hot, a Stereo Out trim goes through approval like any other; bounce again and tell the user only the level changed.
+
+```
+/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/check_delivery.py "<finished-mixes folder>/<song> mix vN.wav" --expect-seconds S
+```
+
+S comes from the approved bounce range: (endBar - startBar) x beats per bar x 60 / tempo. If tempo or meter changes, the user reads the length from Logic. S is a minimum. Deliver the full bounce with audio tail, long silence included; finer trimming belongs to the master session, noted in the handoff. At final delivery always pass `--expect-seconds`. Read every `WARN`. A tail-cut warning (the last 50 ms) is a stop: do not deliver until the user has listened to the ending. The checker also passes 24-bit, so confirm in the measurement that the codec is `pcm_f32le` and the sample rate matches the project. If the delivery is not accepted, remove the copy you just made from the finished-mixes folder.
+
+Write `<song> mix vN handoff.md` in `<mix folder>`:
+- the delivered WAV's full path
+- measurements
+- what changed (from `changes.md`)
+- what the producer said to leave alone
+- known issues for mastering (including end silence to trim, any stereo bus processing and picked MASTERING ideas)
+
+The user loads it into the master session. Remind them to save the copy.
+
+## 10. Song notes and mind map
+
+The user's standing rule (2026-12-23): every song ends with detailed notes beside its Logic project and in the mind map. Do both after delivery, following `references/song-notes.md`. The mix is not finished without them. If the user stops early, write them anyway and mark the mix unfinished.
+
+## 11. Clean up
+
+The last step, as in `references/cleanup.md`: list the leftovers with `scripts/cleanup.py`, tell the user in plain words, ask once, and move only what they approve to the Trash. No mix files are offered while the mix may come back from mastering. A no goes in the handoff. Keep temporary files in your session scratchpad and remove your own at the end.
+
+## Group bounces (only when needed)
+
+To hear or measure a group with its bus effects. Get approval for the named solos first. Both scripts worked live 2026-12-23 in scratch form; the copies in `scripts/` have not been run against Logic (`references/logic-steps.md`).
+
+```
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/group_solo.py "<mix folder>/copy-record.json" read "<mix folder>/mixer-read-before-groups.json"
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/group_solo.py "<mix folder>/copy-record.json" solo on "<index>:<strip>" "<index>:<strip>"
+osascript /Users/jburgess/.claude/skills/logic-mix/scripts/group_bounce.applescript "<song> mix vN" "<mix folder>/groups-0" <group>.wav <startBar> <endBar>
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/group_solo.py "<mix folder>/copy-record.json" solo off "<index>:<strip>" "<index>:<strip>"
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/group_solo.py "<mix folder>/copy-record.json" read "<mix folder>/mixer-read-after-groups.json"
+```
+
+Make `groups-0/` first. Restore the solos even if a bounce fails, and check that the before and after reads match. No script compares a group bounce with its dry stems; write what you measured into `phase-groups-0.md`.
+
+## Bounce
+
+Before each scripted bounce, ask the user to leave mouse and keyboard alone and not to move windows, wait for their OK, and say when it is finished: the script's keys go to whatever is in front.
+
+`bounce.applescript` identifies the copy by name only. So before every bounce, run the `logic_ax.py ... read` command from step 2 with the record; if it refuses, stop. Then:
+
+```
+osascript /Users/jburgess/.claude/skills/logic-mix/scripts/bounce.applescript "<song> mix vN" "<mix folder>" round-N.wav <startBar> <endBar>
+```
+
+Before bouncing, agree the start and end bars of the whole song with the user; use the same range every round. Read Start and End in the dialog every time. The script cancels if they differ, or if normalisation is on or audio tail off. It does not set the file format: the user sets PCM, WAVE, 32-bit float and dithering off in the Bounce dialog once. Wait for the file to stop growing. If it stops, do not work around it; bounce manually and check Start, End, and the file name and folder in the Save dialog before confirming.

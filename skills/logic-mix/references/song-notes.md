@@ -1,0 +1,47 @@
+# Song notes and mind map
+
+The user's words, passed on by the mix session on 2026-12-23: "make sure you keep detailed notes for the mind map and to put along side the logic project for future reference and learning".
+
+A sonnet subagent writes both from `changes.md`, `plan.md`, the digest, the measurements and the handoff. It reports only what those files or the user say. The orchestrator adds what the user said in chat.
+
+## 1. The notes file
+
+`<song> - mix notes.md`, in the folder that holds the song's **original** project (example: `~/Music/Logic/too familair - mix notes.md`). One file per song, for mixes and masters. Before making one, look for it by song name (project names differ from titles, so try both):
+
+`find ~/Music/Logic -maxdepth 2 -iname '*<song>*mix notes.md'`
+
+If it exists, **append only**: a dated section, with this version's rows under its own "Versions" heading. Never write the whole file again. Save a copy first and check afterwards that all of the old text is still there:
+
+```
+B="<mix or master folder>/notes-before-$(date +%Y%m%d-%H%M%S).md"; cp "<notes file>" "$B"
+# append
+head -c "$(stat -f %z "$B")" "<notes file>" | cmp -s - "$B" && echo "old text kept" || echo "OLD TEXT CHANGED: put $B back and append again"
+```
+
+Run these in one shell command, or write the backup's full path in place of `$B`.
+
+Headings:
+
+- The song in the user's words: feeling, what they hear, what bothered them. Quote them.
+- Sections: names, bars, times, tempo, meter.
+- Versions: file, date, what it was for, the user's verdict.
+- What changed, and why: track, before, after, reason, and who decided (user, or our proposal the user approved).
+- Tried and dropped, with the reason.
+- Leave alone.
+- Before release: sample licences, open questions.
+- What we learned: about this song, and about working in general.
+- Limits: what was not checked, or judged on numbers only.
+
+## 2. The mind map (mindgap)
+
+1. Find the song's node: `mindgap_find` with the title and with the project name, because they often differ. Nodes are named `song-<slug>`. Read it before writing.
+2. Update it with `mindgap_ingest`: current state at the top with the date, the history kept below, and the path of the notes file. An ingest replaces the whole body, so send the old text back with the new. Before the ingest, save the old body to `<mix or master folder>/node-before-<id>-<YYYYmmdd-HHMMSS>.md` (a new name each time, so a retry cannot overwrite the good copy). After it, `mindgap_get_node`, save the body to `node-after-<id>-<same time>.md`, and check that the old body is in it unchanged (the new state goes above it, so it is not at the start):
+
+```
+python3 -c 'import sys; old, new = (open(p).read().strip() for p in sys.argv[1:]); sys.exit(old not in new)' "<node-before file>" "<node-after file>" && echo "old text kept" || echo "OLD TEXT CHANGED: ingest again with the node-before text below the new state"
+```
+3. Each lesson that would help another song becomes a `learning` node linked to the song. What only matters to this song stays in its node.
+4. Close finished todo nodes for the song; add one for each open item.
+5. Read back what was saved, and tell the user what was written and where.
+
+If mindgap is not available, write the notes file, say so, and list what still has to go into the map.
