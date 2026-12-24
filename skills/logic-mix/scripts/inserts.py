@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from logic_ax import Logic, check_copy, load_record  # noqa: E402
+from logic_ax import Logic, check_copy, load_record, strip_name  # noqa: E402
 
 LOAD_NOTICE = "Plug-ins load as needed"
 
@@ -41,7 +41,7 @@ def inserts(logic, project):
     found = []
     for track, strip in enumerate(logic.strips(project)):
         rows = sorted(slots(logic, strip), key=lambda s: s[0])
-        found.append((track, logic.get(strip, "AXDescription"), rows))
+        found.append((track, strip_name(logic, strip), rows))
     return found
 
 

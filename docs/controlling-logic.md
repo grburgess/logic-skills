@@ -23,6 +23,8 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | List every strip's plug-ins, open one | `logic-mix/scripts/inserts.py` | yes |
 | Read automation; change a track's volume in one section; undo | `logic-mix/scripts/automation.py` | yes; pan and sends read only |
 | Change MIDI notes: timing, length, loudness; undo | `logic-mix/scripts/notes.py` | yes |
+| Make, duplicate, rename tracks; arm; add Logic's plug-ins; outputs, from an approved list | `logic-mix/scripts/intern.py`, used by the `logic-intern` agent | live 2026-12-24, one throwaway copy, each job 3 times or more; 1 to 25 s a job |
+| Start a new song from a template | `logic-mix/scripts/folders.py song` | needs no Logic; not yet opened in Logic |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
 
 Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `compare.py`, `check_delivery.py`

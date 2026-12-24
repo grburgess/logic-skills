@@ -2,6 +2,7 @@
 """Where Logic work goes. Every Logic skill uses these folders; nothing else is written to the Logic folder.
 
   folders.py mix --song SONG --version N --original PROJECT.logicx
+  folders.py song --song SONG --original TEMPLATE.logicx
   folders.py throwaway --name NAME --original PROJECT.logicx
 
 ~/Music/Logic/<song>/              project copies of a song ("<song> - mix vN.logicx") and its notes file, nothing else
@@ -10,8 +11,9 @@
 ~/Documents/production/...         finished files only (test, mix, master)
 
 ~/logic-work is not in iCloud; ~/Documents is. The original project stays where it is: copies refer to its samples.
-"mix" makes both folders and the record; the user then saves the copy at the printed path. "throwaway" copies the
-project itself, which must be closed in Logic. Neither overwrites anything.
+"mix" makes both folders and the record; the user then saves the copy at the printed path. "song" starts a new song
+for recording from a template: "<song>.logicx", with its record in ~/logic-work/<song>/recording/. "song" and
+"throwaway" copy the project itself, which must be closed in Logic. None of them overwrites anything.
 """
 import argparse
 import json
@@ -46,6 +48,18 @@ def mix(song, version, original):
     print(f"save the copy as: {copy}\nmix folder: {work}")
 
 
+def song_from_template(song, original):
+    copy, work = PROJECTS / safe(song) / f"{song}.logicx", WORK / song / "recording"
+    for target in (copy, work):
+        if target.exists():
+            raise SystemExit(f"already exists, nothing made: {target}")
+    copy.parent.mkdir(exist_ok=True)
+    work.mkdir(parents=True)
+    subprocess.run(["/bin/cp", "-Rc", str(original), str(copy)], check=True)
+    write_record(work, original, copy)
+    print(f"new song: {copy}\nrecord: {work / 'copy-record.json'}")
+
+
 def throwaway(name, original):
     name = f"{THROWAWAY} - {safe(name)}"
     folder = WORK / THROWAWAY / name
@@ -64,9 +78,11 @@ def main(argv=None):
     m = commands.add_parser("mix")
     m.add_argument("--song", required=True)
     m.add_argument("--version", required=True, help='a number, or one with a letter such as "5c"')
+    s = commands.add_parser("song")
+    s.add_argument("--song", required=True)
     t = commands.add_parser("throwaway")
     t.add_argument("--name", required=True)
-    for p in (m, t):
+    for p in (m, s, t):
         p.add_argument("--original", required=True)
     args = parser.parse_args(argv)
     original = Path(args.original).resolve()
@@ -74,6 +90,8 @@ def main(argv=None):
         raise SystemExit(f"not a Logic project: {original}")
     if args.command == "mix":
         mix(args.song, safe(args.version), original)
+    elif args.command == "song":
+        song_from_template(args.song, original)
     else:
         throwaway(args.name, original)
 

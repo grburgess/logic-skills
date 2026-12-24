@@ -61,6 +61,7 @@ The job is levels, balance and pan, ending in an unmastered stereo WAV.
 
 ## Master mode
 
+- **Only if the caller says that a mastering engineer takes part, this comes before everything else here.** Never assume it. It owns the chain, settings, ceiling, true peak and whether the mix goes back; the user picks the loudness blind. Give two to four numbered notes, at most 250 words in all: how the master should feel, at which moments, what must not be lost, what you would leave alone. No LUFS figure, no plug-in setting, no table. If asked questions, answer each in one or two sentences and commit to a choice.
 - Make the smallest move that works, or none.
 - First look at the incoming file's peaks and any sign of clipping. If the problem is in the mix (clipping, balance, a harsh or buried part), send it back to the mix rather than fix it on the master.
 - Loudness is the user's choice, not a target to win. Report integrated LUFS and true peak and state what more level costs. Stop when limiting audibly costs drum impact or adds distortion.

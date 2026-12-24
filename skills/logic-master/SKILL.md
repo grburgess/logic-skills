@@ -40,7 +40,7 @@ It refuses unless the only open project is the recorded copy. **If it refuses, s
 |---|---|
 | Reading files and raw output, inventories, digests | haiku subagent |
 | Running steps and scripts | sonnet (this session, or a sonnet subagent) |
-| Master judgement | opus, only through the `rick-rubin-producer` agent |
+| Master judgement | opus, only through the `mastering-engineer` agent (leads) and `rick-rubin-producer` (feel) |
 
 Opus never reads raw dumps or project files. `brendan-obrien-engineer` is a mixing agent: do not call it here.
 
@@ -51,7 +51,7 @@ The project is `~/Music/Logic/<song>/<song> - master vN.logicx`. The master fold
 | File | Where (inside the master folder) |
 |---|---|
 | `copy-record.json` | top |
-| `mix.json`, `digest.md`, `plan.md`, `changes.md`, `<song> master vN handoff.md` | top |
+| `mix.json`, `digest.md`, `advice.md`, `plan.md`, `changes.md`, `<song> master vN handoff.md` | top |
 | Comparison bounces and their measurements | `bounces/` |
 | Blind copies and `key/` | `blind-<what>/` |
 | Final files | `final/` |
@@ -90,12 +90,16 @@ List each plugin on MASTERED and Stereo Out as **read** or **unreadable, with th
 
 **Read both sides, left and right, of every plug-in that has them** (limiter 2 is one), and again after loading any preset: the window shows one side only.
 
-## 4. Measure, digest, producer
+## 4. Measure, digest, producer and engineer
 
 1. `PY mix/measure.py <mix.wav> --json > "<master folder>/mix.json"`
 2. A haiku subagent writes `digest.md`, at most 400 words: measurements, section table, chain ledger, known issues, "leave alone", unknowns.
 3. Ask only what is not yet answered: what should the song feel like, is there a reference track?
-4. Call the `rick-rubin-producer` agent, saying "master mode", with the digest and the user's words in the prompt (not file paths). If unavailable, say so; do not substitute your own taste.
+4. **Producer first.** Call `rick-rubin-producer`: "master mode, a mastering engineer takes part", with the digest and the user's words. It returns numbered notes on feel.
+5. **Then the engineer.** Call `mastering-engineer` with the same, the full measurements, the chain as read and the producer's notes. If it says "Back to the mix", follow `references/intake.md`.
+6. **Its questions go to the producer, the answers go back to the engineer**, which writes the whole plan again. Only that last plan goes to the user. Every master, even if the answer changes nothing. One round; what stays open, ask the user.
+
+Everything goes in the prompt, never file paths. You carry the notes unchanged and add no taste of your own. If an agent is unavailable, say so. Save all of it in `advice.md`. The producer advises on feel only; the user picks the loudness blind.
 
 ## 5. Plan and approval
 
@@ -105,7 +109,7 @@ The target is **-12 LUFS integrated** unless the user says otherwise. Offer -14 
 
 It prints limiter reduction and the **input trim** (`references/gain-staging.md`). The estimate is optimistic: **re-measure after limiting**.
 
-Save `plan.md` with the trim, the listening-level fader setting and this table. Ask once for approval of it all, with: which Pultec, the ceiling if not yet recorded, the two loudness versions, and any fade.
+Save `plan.md`, built from the engineer's table, with the trim, the listening-level fader setting and this table. Ask once for approval of it all, with: which Pultec, the ceiling if not yet recorded, the two loudness versions, and any fade.
 
 | Stage | Purpose | Saved start values | Changes to try | Expected gain reduction | Listen for |
 |---|---|---|---|---|---|
@@ -151,6 +155,8 @@ Any fade approved with the plan is the user's to draw.
 Export and check as in `references/delivery.md`; always measure the final file's true peak.
 
 Then compare two bounces from the **same master session**, never the mix file (`references/bounces.md`): `final-on` (chain as exported) against `final-bypassed` (every MASTERED insert bypassed; then restore exactly the kept stages and confirm against `changes.md`).
+
+Before the user decides, give the final file's measurements to `mastering-engineer` for its technical check, and its questions, with what the user has said so far, to `rick-rubin-producer`. Show the user both, short.
 
 If the user prefers bypassed, say so and return to step 6.
 

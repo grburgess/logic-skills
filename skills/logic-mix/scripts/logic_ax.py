@@ -168,6 +168,12 @@ class Logic:
         return None
 
 
+def strip_name(logic, strip):
+    """The strip's name field. After a rename Logic leaves the strip's own description at the old name (seen 2026-12-24)."""
+    field = logic.control(strip, "name")
+    return (field is not None and logic.get(field, "AXValue")) or logic.get(strip, "AXDescription")
+
+
 def pan_control(logic, strip):
     """The pan slider: Logic calls it "pan" in Balance mode and "stereo pan" in Stereo Pan mode."""
     for description in ("pan", "stereo pan"):
@@ -180,7 +186,7 @@ def pan_control(logic, strip):
 def read(logic, strips):
     rows = []
     for index, strip in enumerate(strips):
-        row = {"track": index, "name": logic.get(strip, "AXDescription")}
+        row = {"track": index, "name": strip_name(logic, strip)}
         for key, description, attribute in (("fader", "volume fader", "AXValueDescription"),
                                             ("mute", "mute", "AXValue"),
                                             ("solo", "solo", "AXValue")):
@@ -218,7 +224,7 @@ def step_to(logic, element, show, target, max_steps=MAX_STEPS):
 
 
 def write(logic, strips, args):
-    names = [logic.get(strip, "AXDescription") for strip in strips]
+    names = [strip_name(logic, strip) for strip in strips]
     track = find_strip(names, args.name, args.track)
     strip = strips[track]
 

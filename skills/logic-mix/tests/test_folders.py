@@ -41,6 +41,19 @@ def test_throwaway_stays_out_of_the_logic_folder(tmp_path, original):
         folders.main(["throwaway", "--name", "test", "--original", str(original)])
 
 
+def test_song_from_a_template_leaves_the_template_alone(tmp_path, original):
+    ask = ["song", "--song", "new", "--original", str(original)]
+    folders.main(ask)
+    made = tmp_path / "Logic/new/new.logicx"
+    assert (made / "ProjectData").read_text() == "music" == (original / "ProjectData").read_text()
+    record = json.loads((tmp_path / "work/new/recording/copy-record.json").read_text())
+    assert record == {"original": str(original.resolve()), "copy": str(made)}
+    (made / "ProjectData").write_text("recorded")
+    with pytest.raises(SystemExit, match="already exists"):
+        folders.main(ask)
+    assert (made / "ProjectData").read_text() == "recorded" and (original / "ProjectData").read_text() == "music"
+
+
 @pytest.mark.parametrize("name", ["a/b", "..", ".x", " "])
 def test_unsafe_names(tmp_path, original, name):
     with pytest.raises(SystemExit, match="may not"):

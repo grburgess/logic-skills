@@ -18,7 +18,7 @@ done
 # The advisers' notebooks are about one person's songs, so they live only on this computer, never in the repo.
 if [ -L "$claude/producers/notebooks" ]; then echo "notebooks must be a real folder, not a link: $claude/producers/notebooks" >&2; exit 1; fi
 mkdir -p "$claude/producers/notebooks"
-for name in rick-rubin brendan-obrien trent-reznor shared; do
+for name in rick-rubin brendan-obrien trent-reznor mastering-engineer shared; do
   page="$claude/producers/notebooks/$name.md"
   if [ ! -e "$page" ]; then printf '# Notebook: %s\n\nNo songs yet.\n' "$name" > "$page"; echo "started $page"; fi
 done

@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from event_list import (CHANNEL, NUMBER, POSITION, VALUE, EventList, Logic, Stop, check_copy,  # noqa: E402
                         list_window, load_record, press_delete_key, walk)
+from logic_ax import strip_name  # noqa: E402
 
 VOLUME = 7
 FADER_CHANNEL = 1
@@ -201,7 +202,7 @@ def create_button(logic, window):
 
 def strip_state(logic, project, track):
     """Everything on the track's mixer strip except the volume and the meters. Needs the Mixer window."""
-    strips = [s for s in logic.strips(project) if logic.get(s, "AXDescription") == track]
+    strips = [s for s in logic.strips(project) if strip_name(logic, s) == track]
     if len(strips) != 1:
         raise Stop(f"{len(strips)} mixer strips are named {track!r}, need one; nothing changed")
     moving = ("volume fader", "volume fader level", "knob readout", "peak level meter", "gain reduction meter")

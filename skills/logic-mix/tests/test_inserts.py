@@ -36,6 +36,9 @@ class FakeLogic:
     def windows(self):
         return self.open
 
+    def control(self, strip, name):
+        return next((k for k in strip["children"] if k["AXDescription"] == name), None)
+
     def press(self, e):
         self.pressed.append(e.get("plugin") or e.get("AXTitle"))
         if e.get("AXTitle") == "OK":
@@ -54,6 +57,14 @@ def no_sleep(monkeypatch):
 
 def ask(slot=0, plugin="Decapitator", name="bass", track=0):
     return SimpleNamespace(slot=slot, plugin=plugin, name=name, track=track)
+
+
+def test_a_renamed_strip_goes_by_its_name_field(monkeypatch):
+    """Logic leaves the strip's own description at the old name."""
+    renamed = element("AXLayoutItem", "bass", [element("AXTextField", "name", AXValue="bass DI")])
+    logic = FakeLogic()
+    logic.strips = lambda project: [renamed]
+    assert inserts.inserts(logic, "p")[0][1] == "bass DI"
 
 
 def test_lists_from_top_to_bottom():

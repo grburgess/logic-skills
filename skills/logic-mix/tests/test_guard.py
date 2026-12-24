@@ -146,7 +146,7 @@ class FakeMixer:
         self.controls = {"volume fader": 173.0, "pan": 0.0, "mute": "off"}
 
     def get(self, element, attribute):
-        if element == "strip":
+        if element in ("strip", "name"):
             return "bass"
         value = self.controls[element]
         if element == "volume fader" and attribute == "AXValueDescription":

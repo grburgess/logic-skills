@@ -69,11 +69,11 @@ Past masters, measured from the user's own files on 2026-12-23 (history, not the
 
 | Song | Mix LUFS | Master LUFS | Master true peak | Side/mid, mix to master |
 |---|---|---|---|---|
-| this machine is broken (master dated 2026-12-21, the most recent) | -14.9 | -12.8 | -0.3 | -16.7 to -11.1 dB |
-| uncomfortable (2024) | -15.0 | -13.2 | -0.5 | -10.5 to -9.8 dB |
-| unsatisfaction 2 (2024) | -15.1 | -15.9 | -2.9 | -11.5 to -9.6 dB |
+| Song A (master dated 2026-12-21, the most recent) | -14.9 | -12.8 | -0.3 | -16.7 to -11.1 dB |
+| Song B (2024) | -15.0 | -13.2 | -0.5 | -10.5 to -9.8 dB |
+| Song C (2024) | -15.1 | -15.9 | -2.9 | -11.5 to -9.6 dB |
 
-Masters without a matching mix: having second thoughts -10.4, winding down -12.0. All three pairs got wider; part of this is the limiter 2 fault (history above), so it is not a sound to aim for.
+Masters without a matching mix: two more songs, -10.4 and -12.0. All three pairs got wider; part of this is the limiter 2 fault (history above), so it is not a sound to aim for.
 Those old mixes peaked at about 0 dBTP; two of them had thousands of clipped samples.
 
 ## Ceiling

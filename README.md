@@ -34,6 +34,7 @@ The mix skill builds this page for every mix, before it asks for approval. The c
 | The producer | Rick Rubin |
 | The engineer | Brendan O'Brien |
 | The consultant | Trent Reznor |
+| The mastering engineer | Nobody in particular: the published methods of Bernie Grundman, Bob Ludwig, Bob Katz and Emily Lazar |
 
 They are AI agents based on published interviews and records, with sources in `producers/`. They are not the real people,
 who have no part in this and have not endorsed it.
@@ -71,7 +72,7 @@ length or loudness of MIDI notes. Pan and send automation, new notes and audio e
 |---|---|
 | `skills/logic-mix` | Balance, pan, EQ and compression on a copy of a song, then a stereo mix WAV |
 | `skills/logic-master` | Master that WAV in a copy of my master session |
-| `agents/`, `producers/` | The three advisers, and their sourced dossiers |
+| `agents/`, `producers/` | The advisers, and their sourced dossiers; `logic-intern`, which only does simple jobs from an approved list |
 | `docs/make-an-adviser.md` | How to make your own producer, engineer or consultant |
 | `docs/controlling-logic.md` | **Start here before writing any new Logic code**: what works, which script does it, what does not |
 | `docs/mindmap/` | Copies of the lessons kept in my mind map |
