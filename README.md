@@ -1,15 +1,50 @@
-# logic-skills
+<img src="docs/art/cover.svg" width="100%" alt="logic-skills: a record drawn from the real loudness of the song Too Familiar, in three inks for bass, mids and highs">
 
-Claude Code skills for making music in Logic Pro, and the code that controls Logic for them.
+Claude Code skills for making music in Logic Pro, and the code that controls Logic for them. One skill mixes a song, one
+masters it. Three advisers give opinions, scripts turn the knobs, and nothing changes until I say yes.
 
-| Part | What it does |
+## How a song goes through
+
+<img src="docs/art/loop.svg" width="100%" alt="The mix: copy the project, bounce and measure, advise, approve, change, pick blind, for up to three rounds. The stereo WAV then goes to the master: check, copy the master session, advise, approve, process stage by stage, pick blind. The choices go in the notebooks for the next song.">
+
+Start Claude Code in `~/logic-work` and say "mix this song" or "master this". All work happens on copies.
+
+## The review page
+
+<img src="docs/art/review.svg" width="100%" alt="The review page: play the bars a note is about, compare the change where a preview exists, copy the answers into the chat">
+
+The mix skill builds this page for every mix, before it asks for approval. The code is `build_review.py` and
+`review_template.html`; `skills/logic-mix/references/review-page.md` explains the content.
+
+## The advisers
+
+<img src="docs/art/advisers.svg" width="100%" alt="Rick Rubin says what the song needs, Brendan O'Brien turns that into exact moves, Trent Reznor adds ideas when asked. One plan comes out, for approval.">
+
+They are AI agents modelled on published interviews and records, with sources in `producers/`. They are not the real
+people, who have no part in this. `producers/notebooks/` holds what came of their earlier advice, and my taste. The skills
+write it; the advisers only read it.
+
+## Touching Logic safely
+
+<img src="docs/art/change.svg" width="100%" alt="An approved change needs the right project open and a readable old value. It is read back and logged so it can be undone. Otherwise the script stops and asks.">
+
+The scripts set faders, pans, mutes and plug-in controls, lift or silence a track in one section, and fix the timing,
+length or loudness of MIDI notes. Pan and send automation, new notes and audio edits are still done by hand.
+
+## The master
+
+<img src="docs/art/master.svg" width="100%" alt="The mix passes through a linear EQ, a Pultec, a compressor and two limiters. Each stage stays only if it wins a blind comparison.">
+
+## Where things are
+
+| Part | What it is |
 |---|---|
 | `skills/logic-mix` | Balance, pan, EQ and compression on a copy of a song, then a stereo mix WAV |
 | `skills/logic-master` | Master that WAV in a copy of my master session |
-| `agents/`, `producers/` | Three advisers with sourced dossiers: Rick Rubin (producer), Brendan O'Brien (mix engineer), Trent Reznor (ideas) |
-| `producers/notebooks/` | What came of each adviser's earlier advice, and my taste: written by the skills, only read by the advisers |
+| `agents/`, `producers/` | The three advisers, their sourced dossiers and their notebooks |
 | `docs/controlling-logic.md` | **Start here before writing any new Logic code**: what works, which script does it, what does not |
 | `docs/mindmap/` | Copies of the lessons kept in my mind map |
+| `docs/art/` | The pictures above. `uv run docs/art/draw.py` redraws them; `song_shape.py` reads in another song |
 
 ## Install
 
