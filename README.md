@@ -31,7 +31,19 @@ who have no part in this and have not endorsed it.
 
 Each adviser also keeps a notebook of what came of its earlier advice, and one shared page on your taste. The skills write
 them; the advisers only read them. They stay on your computer in `~/.claude/producers/notebooks/`, and `install.sh` starts
-them empty.
+them empty. They are not in this repo, so git does not back them up: include that folder in your own backup.
+
+## Make your own adviser
+
+You can add a producer, a mix or mastering engineer, or anyone whose judgement you want in the room. No model is trained:
+an adviser is a researched dossier, a page of instructions, and a notebook that grows with your songs.
+
+[`docs/make-an-adviser.md`](docs/make-an-adviser.md) is the guide, for people and for models. The quick way is to open
+Claude Code in this repo and say:
+
+```
+Read docs/make-an-adviser.md and follow it. Make an adviser modelled on <person or way of working>, as my <role>.
+```
 
 ## Touching Logic safely
 
@@ -51,6 +63,7 @@ length or loudness of MIDI notes. Pan and send automation, new notes and audio e
 | `skills/logic-mix` | Balance, pan, EQ and compression on a copy of a song, then a stereo mix WAV |
 | `skills/logic-master` | Master that WAV in a copy of my master session |
 | `agents/`, `producers/` | The three advisers, and their sourced dossiers |
+| `docs/make-an-adviser.md` | How to make your own producer, engineer or consultant |
 | `docs/controlling-logic.md` | **Start here before writing any new Logic code**: what works, which script does it, what does not |
 | `docs/mindmap/` | Copies of the lessons kept in my mind map |
 | `docs/art/` | The pictures above. `uv run docs/art/draw.py` redraws them; `song_shape.py` reads in another song |

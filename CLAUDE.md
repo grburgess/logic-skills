@@ -29,6 +29,9 @@
 - New folder in `skills/` with `SKILL.md`, `scripts/`, `references/`, `tests/`; then run `install.sh` and `test.sh`.
 - Shared control code stays in `skills/logic-mix/scripts/`; other skills import it from there, as logic-master does.
 
+## Adding an adviser
+- Follow `docs/make-an-adviser.md`: research, instructions, connecting it, then the same brief through old and new.
+
 ## How the skills improve
 1. During a run, the session keeps `skill-notes.md` beside the song: what failed, what worked, what the user said.
 2. Afterwards those notes become fixes here. Each scripted fix gets a test that fails without it.
