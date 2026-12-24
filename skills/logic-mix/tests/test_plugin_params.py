@@ -137,3 +137,109 @@ def test_decapitator_can_be_read():
                                         ("\u22125,5 dB", -5.5), ("3,7:1", 3.7), ("30 Hz", 30)])
 def test_display_units(text, value):
     assert plugin_params.display_number(text) == pytest.approx(value)
+
+
+class FakeAx:
+    """Popup menus: AXPress on the popup opens the menu, AXPress on an item chooses it."""
+    kAXValueCGRectType = 0
+
+    def __init__(self):
+        self.cancelled = False
+
+    def AXUIElementSetMessagingTimeout(self, element, seconds):
+        pass
+
+    def AXValueGetValue(self, value, kind, _):
+        return True, value
+
+    def AXUIElementPerformAction(self, e, action):
+        if action == "AXCancel":
+            self.cancelled = True
+        elif e["AXRole"] == "AXPopUpButton":
+            e["children"] = [element("AXMenu", children=[element("AXMenuItem", AXTitle=t, popup=e) for t in e["items"]])]
+        elif e["AXRole"] == "AXMenuItem":
+            e["popup"]["AXValue"], e["popup"]["children"] = e["AXTitle"], []
+
+
+class Soundtoys(FakeLogic):
+    """An EchoBoy window whose sliders take a jump."""
+
+    def __init__(self, paths, slot=None):
+        super().__init__(paths)
+        self.ax = FakeAx()
+        self.mix = element("AXSlider", 3900.0, AXMinValue=0.0, AXMaxValue=10000.0)
+        self.style = element("AXSlider", 0.0, AXMinValue=0.0, AXMaxValue=2.0)
+        self.menu = element("AXPopUpButton", "Dual", items=["Single", "Dual"])
+        words = ("Tube", "Solid State", "Clean")
+        self.capped = lambda: min(self.mix["AXValue"], 5000)
+        rows = [self.row("Mix:", self.mix, element("AXGroup", display=lambda: f"{self.mix['AXValue'] / 100:.1f} %")),
+                self.row("Gain:", self.mix, element("AXGroup", display=lambda: f"{self.capped() / 100:.1f} dB")),
+                self.row("Analog:", self.style, element("AXGroup", display=lambda: words[int(self.style["AXValue"])])),
+                self.row("Mode:", self.menu)]
+        self.window = element("AXWindow", AXTitle="bass",
+                              children=[element("AXStaticText", "EchoBoy"), element("AXTable", children=rows)])
+
+    def set(self, e, value):
+        self.writes += 1
+        e["AXValue"] = float(value)
+
+
+@pytest.fixture
+def echoboy(setup, tmp_path, monkeypatch):
+    def run(param, *value):
+        fake = Soundtoys([str(tmp_path / "song - mix v1.logicx")])
+        monkeypatch.setattr(plugin_params, "Logic", lambda: fake)
+        monkeypatch.setattr(sys, "argv", ["plugin_params.py", "--record", str(tmp_path / "copy-record.json"), "--window",
+                                          "bass", "--plugin", "EchoBoy", "set", "--param", param, *value])
+        try:
+            plugin_params.main()
+        except SystemExit as stop:
+            return stop.code, fake
+    return run
+
+
+def test_a_slider_that_jumps_needs_few_writes(echoboy):
+    code, fake = echoboy("Mix", "--value", "12")
+    assert code == 0 and fake.mix["AXValue"] == pytest.approx(1200, abs=5) and fake.writes < 30
+
+
+def test_raw_jumps_back(echoboy):
+    code, fake = echoboy("Mix", "--raw", "7159")
+    assert code == 0 and fake.mix["AXValue"] == 7159 and fake.writes == 1
+
+
+def test_a_value_out_of_reach_is_put_back(echoboy):
+    code, fake = echoboy("Gain", "--value", "80")
+    assert "put back" in str(code) and fake.mix["AXValue"] == 3900
+
+
+def test_words_on_a_slider(echoboy):
+    code, fake = echoboy("Analog", "--value", "clean")
+    assert code == 0 and fake.style["AXValue"] == 2
+    code, fake = echoboy("Analog", "--value", "Tape")
+    assert "put back to Tube" in str(code) and fake.style["AXValue"] == 0
+    code, fake = echoboy("Mix", "--value", "loud")
+    assert "takes a number" in str(code) and fake.writes == 0
+
+
+def test_menu_item_by_exact_name(echoboy):
+    code, fake = echoboy("Mode", "--value", "Single")
+    assert code == 0 and fake.menu["AXValue"] == "Single"
+    code, fake = echoboy("Mode", "--value", "Sing")
+    assert "nothing chosen" in str(code) and fake.menu["AXValue"] == "Dual" and fake.ax.cancelled
+
+
+def test_scrolls_until_the_menu_is_visible():
+    from types import SimpleNamespace as N
+    bar = element("AXScrollBar", 0.0)
+
+    def rect(y, h):
+        return N(origin=N(y=y), size=N(height=h))
+
+    area = element("AXScrollArea", AXFrame=rect(0, 100), AXVerticalScrollBar=bar)
+    popup = element("AXPopUpButton", AXParent=area)
+    fake = Soundtoys([])
+    get = fake.get
+    fake.get = lambda e, a: rect(120 - 100 * bar["AXValue"], 20) if e is popup and a == "AXFrame" else get(e, a)
+    plugin_params.scroll_to(fake, popup)
+    assert 0.4 <= bar["AXValue"] <= 1

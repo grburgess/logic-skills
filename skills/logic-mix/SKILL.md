@@ -173,9 +173,9 @@ uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<m
 
 ### EQ and compression fixes
 
-`plugin_params.py` handles the plug-ins in its `PLUGINS` list: Logic's own and, not proven with this script, Decapitator and Warmy EP1A V2. Any other third-party plug-in stays manual: the user saves a channel strip setting or screenshot, then sets the values. Never leave one out of the plan for that reason: name it, its current setting and the wanted change.
+`plugin_params.py` handles the plug-ins in its `PLUGINS` list: Logic's own, Warmy EP1A V2 and all Soundtoys. For Soundtoys read `references/soundtoys.md` first: how the user sets them, what is proven, and which switches need `--raw`. The plug-ins inside an EffectRack, and any plug-in not in the list, stay manual: the user saves a channel strip setting or screenshot, then sets the values. Never leave one out of the plan for that reason: name it, its current setting and the wanted change.
 
-The user opens the plug-in editor and sets its view menu to Controls. Save all current values first, then change one parameter at a time:
+`inserts.py --record R list` shows the plug-ins on every strip; `inserts.py ... open --track N --name STRIP --slot K --plugin NAME` opens one. Set its view to Controls with `logic-master/scripts/live.py --record R controls-view --window STRIP`, or the user does. Save all current values first, then change one parameter at a time:
 
 ```
 uv run /Users/jburgess/.claude/skills/logic-mix/scripts/plugin_params.py --record "<mix folder>/copy-record.json" --window "<track>" --plugin "Channel EQ" list > "<mix folder>/params-<track>-Channel EQ.json"

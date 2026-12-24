@@ -761,3 +761,19 @@ def test_guard_handlers_check_the_front_first(script):
 @pytest.mark.parametrize("script, calls", [("import_audio", 2), ("bounce_master", 4)])
 def test_guard_save_prompts_are_looked_for(script, calls):
     assert code(script).count("my stopOnPrompt()") == calls
+
+
+@pytest.mark.parametrize("stem,command,allowed", [
+    ("song - master v1", "bounce", True), ("song - master v1", "click", True),
+    ("song - mix v1", "click", True), ("song - mix v1", "controls-view", True), ("song - mix v1", "save", False),
+    ("song - mix v1", "bounce", False), ("throwaway - test", "close-plugins", True), ("throwaway - test", "bounce", False),
+    ("song", "click", False)])
+def test_which_copies_a_command_accepts(monkeypatch, stem, command, allowed):
+    monkeypatch.setattr(live.logic_ax, "load_record", lambda record: None)
+    monkeypatch.setattr(live.logic_ax, "check_copy", lambda record, paths: Path(f"/x/{stem}.logicx"))
+    logic = type("L", (), {"open_projects": lambda self: []})()
+    if allowed:
+        assert live.working_copy(logic, "r", command).stem == stem
+    else:
+        with pytest.raises(SystemExit, match="not a master copy"):
+            live.working_copy(logic, "r", command)

@@ -87,11 +87,16 @@ def osascript(*args, timeout=180):
     return done.stdout.strip()
 
 
-def master_copy(logic, record):
+ANY_COPY = ("click", "controls-view", "close-plugins", "escape")  # the mix skill uses these too
+
+
+def working_copy(logic, record, command):
     logic_ax.load_record(record)
     copy = logic_ax.check_copy(record, logic.open_projects())
-    if " - master v" not in copy.stem:
-        raise SystemExit(f"{copy.stem!r} is not a master copy; nothing done")
+    markers = [" - master v"] + ([" - mix v"] if command in ANY_COPY else [])
+    if not any(m in copy.stem for m in markers) and not (command in ANY_COPY and copy.stem.startswith("throwaway - ")):
+        raise SystemExit(f"{copy.stem!r} is not a master copy{' or mix copy' if command in ANY_COPY else ''}; "
+                         "nothing done")
     return copy
 
 
@@ -158,12 +163,13 @@ def audible_problems(rows):
     return found
 
 
-def close_plugins():
+def close_plugins(title=PLUGIN_WINDOW):
+    title = title.replace("\\", "\\\\").replace('"', '\\"')
     osascript("-e", "with timeout of 30 seconds",
               "-e", 'tell application "System Events" to tell process "Logic Pro"',
               "-e", "repeat 4 times",
-              "-e", f'if not (exists window "{PLUGIN_WINDOW}") then exit repeat',
-              "-e", f'click (value of attribute "AXCloseButton" of window "{PLUGIN_WINDOW}")',
+              "-e", f'if not (exists window "{title}") then exit repeat',
+              "-e", f'click (value of attribute "AXCloseButton" of window "{title}")',
               "-e", "delay 0.7", "-e", "end repeat", "-e", "end tell", "-e", "end timeout")
 
 
@@ -458,7 +464,10 @@ def parse(argv=None):
     b.add_argument("--export", action="store_true", help="the final 24-bit dithered file")
     b.add_argument("--approved", help="with --export: the picked 32-bit bounce, checked for samples over 0 dBFS")
     commands.add_parser("import").add_argument("wav")
-    for name in ("controls-view", "close-plugins", "save", "escape"):
+    for name in ("controls-view", "close-plugins"):
+        commands.add_parser(name).add_argument("--window", default=PLUGIN_WINDOW,
+                                               help="plug-in window title: the strip's name")
+    for name in ("save", "escape"):
         commands.add_parser(name)
     c = commands.add_parser("click")
     c.add_argument("--x", type=float, required=True)
@@ -489,9 +498,9 @@ def run(logic, copy, args):
             raise SystemExit(f"not found: {wav}")
         print(osascript(str(HERE / "import_audio.applescript"), copy.stem, str(wav)))
     elif args.command == "controls-view":
-        print(osascript(str(HERE / "controls_view.applescript"), PLUGIN_WINDOW))
+        print(osascript(str(HERE / "controls_view.applescript"), args.window))
     elif args.command == "close-plugins":
-        close_plugins()
+        close_plugins(args.window)
         print("plug-in windows closed")
     elif args.command == "save":
         save(path)
@@ -503,7 +512,7 @@ def main(argv=None):
     args = parse(argv)
     logic_ax.load_record(args.record)  # fail before touching Logic
     logic = logic_ax.Logic()
-    copy = master_copy(logic, args.record)
+    copy = working_copy(logic, args.record, args.command)
     try:
         run(logic, copy, args)
     except SystemExit as stop:

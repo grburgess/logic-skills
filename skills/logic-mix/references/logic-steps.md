@@ -23,9 +23,9 @@ From the sessions of 2026-12-22. "Worked live" describes the method. "Test copy"
 | Fader, pan, mute | MCP `set_volume`, `set_pan`, `set_master_volume`, `logic_tracks` | unproven, never tried; do not use | As above |
 | EQ band write | `set_eq_band_verified` | failed (3 of 4 calls; 1 worked); do not use | User sets the band |
 | Parameter read and write: Channel EQ, Compressor, Limiter | Controls view over Accessibility (`plugin_params.py`) | test copy, Channel EQ: list; gain, frequency and on/off writes 3 of 3 with exact undo, no other parameter changed; window detection confirmed. Compressor and Limiter: not run with this script (worked live in another session, handover) | User reads and sets the plug-in |
-| Open a plug-in and set its view to Controls | Accessibility (one-off script) | done once, 2026-12-22; no skill script does it | User does it |
-| Plug-in names on every strip, including Stereo Out | mixer Accessibility tree (one-off read) | seen once, 2026-12-22 (MultiMeter, Mastering); no skill command does it; `get_inventory` on Stereo Out unproven | User lists the inserts |
-| Third-party parameters | Controls view | Decapitator set by a click on the value, 2026-12-23 (logic-master); Warmy read 2026-12-23. Other Soundtoys: not tried | User sets them by hand |
+| Open a plug-in and set its view to Controls | `inserts.py open`, then `live.py controls-view --window STRIP` (logic-master) | throwaway copy 2026-12-24: 5 Soundtoys on 3 strips; wrong name refused; the "Plug-ins load as needed" notice closed by the script, but the retry in the same run is newer and not seen live | User does it |
+| Plug-in names on every strip | `inserts.py list` | throwaway copy 2026-12-24: all 19 strips. A loaded name is cut to 10 letters | User lists the inserts |
+| Third-party parameters | `plugin_params.py` | throwaway copy 2026-12-24: Decapitator, EchoBoy, Radiator, SuperPlate read and written; EffectRack read only, contents not visible (`soundtoys.md`). Warmy read 2026-12-23 | User sets them by hand |
 | Insert a plug-in | `logic_mixer insert_plugin` after `get_inventory` with `reveal_mixer` | worked live (5 of 7; also handover) | User inserts it |
 | Insert a plug-in | `insert_verified` | failed; do not use | User inserts it |
 | Close a stuck popup menu | Escape, Logic frontmost | worked live in another session, reported in the handover | Click outside the menu |

@@ -8,7 +8,8 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Make sure only the right copy is open | `logic-mix/scripts/logic_ax.py` (`guard`, `copy-record.json`) | yes |
 | Read all faders, pans, mutes, solos | `logic_ax.py read` | yes |
 | Set a fader, pan or mute, with undo | `logic_ax.py set` | yes |
-| Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter: yes. Others: see the ledger |
+| Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator, SuperPlate: yes. Others: see the ledger |
+| Read or set Soundtoys | the same; `skills/logic-mix/references/soundtoys.md` | yes; not the plug-ins inside an EffectRack |
 | Solo groups and put the solos back | `logic-mix/scripts/group_solo.py` | in scratch form |
 | Bounce a mix | `logic-mix/scripts/bounce.applescript` | yes; its newer File menu order only in the master script |
 | Bounce a master or export at 24-bit | `logic-master/scripts/live.py bounce` | yes; `--approved` not yet |
@@ -18,6 +19,7 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Use a plug-in's menu, close menus | `live.py click --menu`, `escape` | yes |
 | Save the copy | `live.py save` | yes |
 | Copy the master template | `logic-master/scripts/make_master_copy.py` | yes |
+| List every strip's plug-ins, open one | `logic-mix/scripts/inserts.py` | yes |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
 
 Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `compare.py`, `check_delivery.py`
@@ -29,6 +31,11 @@ Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `
 - The bounce range follows the selected regions. Focus the tracks area, then deselect all.
 - The Edit menu changes with the focused pane.
 - Slot buttons are all named "open", "bypass" or "list": name the plug-in too.
+- Third-party sliders take a jump to any value; Logic's own move one step per write. `plugin_params.py` handles both.
+- A menu below the visible part of the Controls list does not open: scroll first. Moving a plug-in window over
+  Accessibility reports success and does nothing.
+- Plug-ins on unused tracks load only when clicked. Loading redraws the strip: look the slot up again.
+- Logic shows some third-party switches as "On (Base Channel N)": go by the raw number.
 - A number box in the inspector has no readable value while open. Read its control after Return.
 - Logic shows a decimal comma here. A plug-in can be dual mono: read left and right.
 - File > New closes a saved project by itself. A locked screen stops all control.

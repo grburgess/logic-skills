@@ -16,10 +16,10 @@
 | Plugin list, Stereo Out | screenshot of the inspector | `get_inventory` fails (`track_index_absent`, 2026-12-23) | User lists the inserts |
 | Bypass | `logic_plugins set_bypass_verified` | 2026-12-23 on Linear EQ: works but reports `readback_mismatch` (the EQ thumbnail switches too). Look, or measure. Other plug-ins unproven | User clicks it |
 | Controls view | `LIVE controls-view` | **Proven 2026-12-24**, after a fix | User sets the view |
-| Read parameters | `plugin_params.py ... list` | 2026-12-23: Vintage Tube EQ, Warmy, Compressor, Adaptive Limiter. Decapitator and Linear Phase EQ not proven | Read the window |
+| Read parameters | `plugin_params.py ... list` | 2026-12-23: Vintage Tube EQ, Warmy, Compressor, Adaptive Limiter. Linear Phase EQ not proven | Read the window |
 | Write: Adaptive Limiter | `plugin_params.py ... set --expect ...` | writes 2026-12-23; `--expect` not run | User sets it |
 | Write: Linear Phase EQ | `LIVE click --window MASTERED --clicks 2 --type V` on the value, normal view | 2026-12-23 | User sets it |
-| Write: Decapitator | the same, Controls view | 2026-12-23 | User sets it |
+| Read and write: Decapitator | `plugin_params.py ... set`; switches: `logic-mix/references/soundtoys.md` | 2026-12-24 on a throwaway mix copy; by click 2026-12-23 on a master | User sets it |
 | Write: Vintage Tube EQ, Warmy, Compressor | `plugin_params.py ... set` | unproven: one parameter first, read back, restore | User sets it |
 | Insert between two plug-ins | see below | 2026-12-23 | User inserts it |
 | Stage bounce | `LIVE bounce <file> <start> <end> --mix <mix.wav> --seconds S` | **Proven 2026-12-24**: the script set the pop-ups and checked the file; two such bounces were sample-identical | User: File > Bounce > Project or Section |
