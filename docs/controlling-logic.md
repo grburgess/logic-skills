@@ -21,6 +21,8 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Make a song's folders, or a test project | `logic-mix/scripts/folders.py` | needs no Logic |
 | Copy the master template | `logic-master/scripts/make_master_copy.py` | yes |
 | List every strip's plug-ins, open one | `logic-mix/scripts/inserts.py` | yes |
+| Read automation; change a track's volume in one section; undo | `logic-mix/scripts/automation.py` | yes; pan and sends read only |
+| Change MIDI notes: timing, length, loudness; undo | `logic-mix/scripts/notes.py` | yes |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
 
 Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `compare.py`, `check_delivery.py`
