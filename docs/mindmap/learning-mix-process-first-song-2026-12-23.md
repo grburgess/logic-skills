@@ -1,7 +1,7 @@
-## Mixing with agents: mute tests pick the lead, preview from stems before touching Logic, late notes must land near a beat division (2026-12-23) (learning-mix-process-too-familiar-2026-12-23) [learning]
+## Mixing with agents: mute tests pick the lead, preview from stems before touching Logic, late notes must land near a beat division (2026-12-23) (learning-mix-process-first-song-2026-12-23) [learning]
 tags: music, mix, logic-mix, learning
 
-From one full mix, [[song-too-familair]] v4 to v5c. One song only, so treat these as strong hints, not laws.
+From one full mix, the first song v4 to v5c. One song only, so treat these as strong hints, not laws.
 
 - **Let the user mute parts to find the lead.** The producer and consultant agents leaned to the piano; the user chose Plucky Sine. Plans built on the guess would have lowered the real lead.
 - **Render the idea from stems first.** Mix minus or plus a scaled stem gives an honest preview with no Logic changes, if a least-squares fit shows the stem subtracts cleanly. It fails when reverb sends are missing from the stem (a group bounce fixed that) or when effects render differently each time. It killed one idea and picked the part 4 fix at no cost.
@@ -12,6 +12,6 @@ From one full mix, [[song-too-familair]] v4 to v5c. One song only, so treat thes
 - **Read the notes before suggesting harmony.** One idea was already in the song.
 - **Page over prose:** the user found a long plan hard to follow; one step at a time with play buttons got clear answers. Pasted answers can contradict each other or the mixer, so read the mixer.
 - **After user edits, bounce and measure again.** Several reported values did not match the faders.
-Full notes: `~/Music/Logic/too familair/too familair - mix notes.md`.
+Full notes: `~/Music/Logic/<song>/<song> - mix notes.md`.
 
 

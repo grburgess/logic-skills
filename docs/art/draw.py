@@ -16,7 +16,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = Path(__file__).parent
-SONG = json.loads((HERE / "too-familiar.json").read_text())
+SONG = json.loads((HERE / "song.json").read_text())
 PAPER, INK, PINK, TEAL, YELLOW = "#ECEAF5", "#1D1440", "#FF4A93", "#12A8A0", "#FFB917"
 W = 1200
 
@@ -133,12 +133,12 @@ def cover():
     letters = text("logic", 52, 172, 150, "display") + text("skills", 52, 300, 150, "display")
     body += letters.replace("<path", f'<path stroke="{PAPER}" stroke-width="16" stroke-linejoin="round"').replace(INK, PAPER) + letters
     body += lines(["Mix and master your songs", "in Logic Pro, with three advisers", "and your ears deciding."], 56, 372, 27, "head")
-    body += lines(["The record is “Too Familiar”, rim to centre,", "one turn every 16 seconds."], 56, 548, 18)
+    body += lines(["Drawn from a real master, rim to centre,", "one turn every 16 seconds."], 56, 548, 18)
     x = 56
     for colour, label in ((PINK, "Bass"), (TEAL, "Mids"), (YELLOW, "Highs")):
         body += disc(x + 8, 604, 8, colour) + text(label, x + 24, 610, 18)
         x += 24 + FACE["body"].width(label, 18) + 26
-    save("cover", h, "logic-skills. A record drawn from the real loudness of the song Too Familiar in three inks: "
+    save("cover", h, "logic-skills. A record drawn from the real loudness of a song in three inks: "
                      "bass, mids and highs.", body)
 
 
@@ -153,7 +153,7 @@ def loop():
     body += stroke(track, PAPER, 2, 'stroke-dasharray="1 13"')
     mix = [(PINK, "Copy", ["the project"]), (TEAL, "Bounce", ["and measure"]), (YELLOW, "Advise", ["on the balance"]),
            (PINK, "Approve", ["after a listen"]), (TEAL, "Change", ["in Logic"]), (PINK, "Pick blind", ["old or new"])]
-    master = [(TEAL, "Check", ["the mix file"]), (TEAL, "Copy", ["master session"]), (YELLOW, "Advise", ["Rubin only"]),
+    master = [(TEAL, "Check", ["the mix file"]), (TEAL, "Copy", ["master session"]), (YELLOW, "Advise", ["producer only"]),
               (PINK, "Approve", ["the plan"]), (TEAL, "Process", ["stage by stage"]), (PINK, "Pick blind", ["on or off"])]
     step = (right - left) / 5
     for i, (colour, head, rest) in enumerate(mix):
@@ -201,22 +201,22 @@ def advisers():
     body = text("Three advisers, one plan", 52, 82, 38, "display")
     body += text("None of them can hear. They get the measurements and your words, and each keeps to one job.", 54, 124, 19)
     people = [
-        (200, "Rick Rubin", ["What the song needs,", "and what can go"], "every mix and master", [118, 40], 0),
-        (600, "Brendan O’Brien", ["Exact moves: faders, pans,", "mutes and named fixes"], "every mix", range(38, 125, 8), 0),
-        (1000, "Trent Reznor", ["Feeling, sound design", "and odd experiments"], "only when you ask", range(40, 122, 14), 5),
+        (200, "The producer", ["What the song needs,", "and what can go"], "every mix and master", [118, 40], 0),
+        (600, "The engineer", ["Exact moves: faders, pans,", "mutes and named fixes"], "every mix", range(38, 125, 8), 0),
+        (1000, "The consultant", ["Feeling, sound design", "and odd experiments"], "only when you ask", range(40, 122, 14), 5),
     ]
     for x, name, job, when, radii, wobble in people:
         body += disc(x, y, r, YELLOW) + rings(x, y, radii, wobble)
         body += disc(x, y, 26, PINK) + f'<circle cx="{x}" cy="{y}" r="5" fill="{PAPER}"/>'
         body += text(name, x, 502, 25, "head", "middle") + lines(job, x, 531, 19, anchor="middle") + text(when, x, 588, 18, "head", "middle")
     body += stroke(f"M{200 + r + 14} {y}H{600 - r - 16}") + arrow(600 - r - 14, y, 0)
-    body += text("his notes", 400, y - 16, 18, anchor="middle")
+    body += text("notes", 400, y - 16, 18, anchor="middle")
     body += stroke(f"M{1000 - r - 14} {y}H{600 + r + 16}", INK, 3, 'stroke-dasharray="2 10"') + text("ideas", 800, y - 16, 18, anchor="middle")
     body += stroke("M200 612V640Q200 660 220 660H980Q1000 660 1000 640V612") + stroke("M600 612V690") + arrow(600, 692, 90)
     body += f'<rect class="ink" x="330" y="702" width="540" height="84" rx="42" fill="{PINK}"/>'
     body += text("One plan, yours to approve", 600, 739, 25, "head", "middle")
     body += text("Where they disagree, you get the choice", 600, 766, 19, anchor="middle")
-    save("advisers", h, "Rick Rubin says what the song needs, Brendan O'Brien turns that into exact moves, Trent Reznor adds "
+    save("advisers", h, "The producer says what the song needs, the engineer turns that into exact moves, the consultant adds "
                         "ideas when asked. Their notes become one plan that you approve.", body)
 
 
@@ -261,8 +261,8 @@ def master():
     for key, x, colour, label in (("mix_peaks", 40, PINK, "Mix in"), ("master_peaks", 960, PINK, "Master out")):
         d, _ = wave([max(v / top, .012) for v in SONG[key]], x, y, 200, 96, colour)
         body += f'<path class="ink" d="{d}" stroke="{colour}" stroke-width="1.6"/>'
-        body += text(label, x + 100, y + 134, 23, "head", "middle") + text("“Too Familiar”", x + 100, y + 160, 19, anchor="middle")
-    names = [("Linear EQ", ["Fix one", "problem note"]), ("Pultec", ["Broad tone:", "weight and air"]), ("Compressor", ["Evenness", "or warmth"]),
+        body += text(label, x + 100, y + 134, 23, "head", "middle")
+    names = [("Linear EQ", ["Fix one", "problem note"]), ("Tube EQ", ["Broad tone:", "weight and air"]), ("Compressor", ["Evenness", "or warmth"]),
              ("Limiter 1", ["Sets the", "loudness"]), ("Limiter 2", ["Catches the", "last peaks"])]
     icons = [  # inside a 104 x 120 plate centred on 0,0: what the stage does to the sound
         "M-38 -8H-10C-3 -8 -4 32 2 32S7 -8 14 -8H38", "M-38 -18C-20 -18 -18 8 0 8S20 -22 38 -22", "M-38 38L2 -4L38 -18",
@@ -276,9 +276,9 @@ def master():
         body += f'<g transform="translate({x} {y})">{stroke(icon, INK, 5)}</g>'
         body += text(name, x, y + 134, 21, "head", "middle") + lines(rest, x, y + 160, 18, anchor="middle")
     body += stroke(f"M{x0 + 2.5 * gap} {y - 112}V{y - 14}", INK, 3, 'stroke-dasharray="2 9"') + arrow(x0 + 2.5 * gap, y - 10, 90)
-    body += text("Decapitator, if you want a hint of dirt", x0 + 2.5 * gap, y - 124, 19, anchor="middle")
+    body += text("Saturation, if you want a hint of dirt", x0 + 2.5 * gap, y - 124, 19, anchor="middle")
     body += lines(["Aim: -12 LUFS, with a -14 version offered to compare.", "Left and right are checked against each other after every stage."], 600, 552, 19, anchor="middle")
-    save("master", h, "The mix passes through a linear EQ, a Pultec, a compressor and two limiters. Each stage stays only if it "
+    save("master", h, "The mix passes through a linear EQ, a tube EQ, a compressor and two limiters. Each stage stays only if it "
                       "wins a blind comparison.", body)
 
 
@@ -290,7 +290,7 @@ def review():
     body += text("Every mix gets a review page. It opens in your browser and stays on your Mac.", 54, 124, 19)
     per_bar = width / (SONG["seconds"] / 2)  # 120 bpm in 4/4: a bar is 2 seconds
     sections = [("Intro", 1, 5), ("Heavy", 5, 29), ("Quiet", 29, 37), ("Heavier", 37, 61), ("Ending", 61, 77),
-                ("LinnDrum", 77, 93), ("Terabytes", 93, 126)]
+                ("Drums back", 77, 93), ("Outro", 93, 126)]
     for name, a, b in sections:
         x, w = x0 + (a - 1) * per_bar, (b - a) * per_bar - 4
         body += f'<rect x="{x:.1f}" y="170" width="{w:.1f}" height="30" rx="6" fill="{INK}"/>'
@@ -308,7 +308,7 @@ def review():
     for x, colour, head, rest in cards:
         body += f'<rect class="ink" x="{x}" y="476" width="344" height="164" rx="16" fill="{colour}"/>'
         body += text(head, x + 24, 518, 25, "head") + lines(rest, x + 24, 552, 20)
-    body += text("A drawing of the page, over the real waveform of “Too Familiar”.", 600, 674, 17, anchor="middle")
+    body += text("A drawing of the page, over the real waveform of a song.", 600, 674, 17, anchor="middle")
     save("review", h, "The review page shows the song as a timeline. You play the bars an adviser's note is about, compare the "
                       "change where a preview exists, and copy your answers into the chat.", body)
 

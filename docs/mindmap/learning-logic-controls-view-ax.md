@@ -1,7 +1,7 @@
 ## Driving Logic Pro 13 live: what works in logic-pro-mcp, and the plug-in Controls view gives exact read/write of parameters over Accessibility (2026-12-22) (learning-logic-controls-view-ax) [learning]
 tags: music, logic-pro, mcp, accessibility
 
-From one real mix session ([[song-too-familair]]) on Logic 13.0.1, macOS 27.2, logic-pro-mcp 3.22.1. Helper: home_setup/self-learning-loop/logic-voice-control/artifacts/controls_view_ax.py (working code, not polished).
+From one real mix session (the first song) on Logic 13.0.1, macOS 27.2, logic-pro-mcp 3.22.1. Helper: home_setup/self-learning-loop/logic-voice-control/artifacts/controls_view_ax.py (working code, not polished).
 
 **MCP: worked**: logic://mixer and logic://tracks, offline_read (also on a copy while Logic is open), get_regions, get_inventory, get_channel_eq_state_verified, get_param_verified, goto_position, mixer insert_plugin (names the slot, leaves others alone), set_eq_band_verified for a gain on an enabled band.
 **MCP: failed**: bounce (timed out in the Save dialog, which was still pointing at the user's own file: cancel it, never press Bounce blind); insert_verified (slot_popup_menu_not_found; insert_plugin worked in the same slot); set_eq_band_verified on Low Cut frequency while that band was off; get_host_parameter_manifest unless the editor is already open; plug-in calls need the Mixer pane visible in the main window (get_inventory with reveal_mixer true), a separate Mixer window is not enough; insert on mono strips may need configuration Mono.

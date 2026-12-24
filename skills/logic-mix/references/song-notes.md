@@ -6,7 +6,7 @@ A sonnet subagent writes both from `changes.md`, `plan.md`, the digest, the meas
 
 ## 1. The notes file
 
-`<song> - mix notes.md`, in the song's Logic folder with its project copies (example: `~/Music/Logic/too familair/too familair - mix notes.md`), never loose in `~/Music/Logic`. One file per song, for mixes and masters. Before making one, look for it by song name (project names differ from titles, so try both):
+`<song> - mix notes.md`, in the song's Logic folder with its project copies (example: `~/Music/Logic/<song>/<song> - mix notes.md`), never loose in `~/Music/Logic`. One file per song, for mixes and masters. Before making one, look for it by song name (project names differ from titles, so try both):
 
 `find ~/Music/Logic -maxdepth 2 -iname '*<song>*mix notes.md'`
 

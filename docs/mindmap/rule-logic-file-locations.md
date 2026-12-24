@@ -8,4 +8,4 @@ The user, 2026-12-24: the Logic folder is only for projects and their audio; no 
 - `~/Music/Logic/<song>/`: project copies and the one notes file. The original stays in place, because copies refer to samples inside it.
 - `~/Documents/production/...`: finished files only (iCloud).
 
-Enforced by logic-skills `skills/logic-mix/scripts/folders.py`; see [[repo-logic-skills]]. First applied to [[song-too-familair]]; undo log: `~/logic-work/moved-2026-12-24.json`.
+Enforced by logic-skills `skills/logic-mix/scripts/folders.py`; see [[repo-logic-skills]]. First applied to the first song; undo log: `~/logic-work/moved-2026-12-24.json`.

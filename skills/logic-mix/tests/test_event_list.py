@@ -137,7 +137,7 @@ def test_position_and_ticks():
     assert automation.place(automation.ticks([37, 1, 1, 1], 4) - 1, 4) == [36, 4, 4, 240]
 
 
-def test_a_ride_like_the_one_in_too_familiar():
+def test_a_ride_like_the_one_in_the_first_song():
     plan = automation.plan_ride(V5C, 37, 60, 2, SCALE)
     assert [p for p, _ in plan["add"]] == [[36, 4, 4, 240], [37, 1, 1, 1], [60, 4, 4, 240], [61, 1, 1, 1]]
     assert [v for _, v in plan["add"]] == [89, 100, 94, 82]  # 89 is what was written live in v5c

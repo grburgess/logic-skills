@@ -57,13 +57,13 @@ Not said yet.
 
 ## Reference tracks
 
-None for "Too Familiar" (user, 2026-12-23).
+None for the first song (user, 2026-12-23).
 
 ## Usual loudness
 
 Target: **-12 LUFS integrated**, the user's default (2026-12-23), unless they say otherwise.
 
-First live run (one song, "Too Familiar"): offered -12 and -14 blind, the user picked **-14**. We offer both (our choice, after one song); the user has not asked for that.
+First live run (one song, the first song): offered -12 and -14 blind, the user picked **-14**. We offer both (our choice, after one song); the user has not asked for that.
 
 Past masters, measured from the user's own files on 2026-12-23 (history, not the target):
 

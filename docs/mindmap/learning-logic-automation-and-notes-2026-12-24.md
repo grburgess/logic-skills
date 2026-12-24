@@ -2,7 +2,7 @@
 
 Mind map node `learning-logic-automation-and-notes-2026-12-24`.
 
-Proven on a throwaway copy of [[song-too-familair]] v5c, Logic 13.0.1 (self-graded). Scripts in [[repo-logic-skills]]: `skills/logic-mix/scripts/automation.py`, `notes.py`, shared `event_list.py`. First done by hand-driven code in v5c on 2026-12-23, which was never saved into the skill; recovered from the session log on 2026-12-24 after the user pointed out it had been done.
+Proven on a throwaway copy of the first song v5c, Logic 13.0.1 (self-graded). Scripts in [[repo-logic-skills]]: `skills/logic-mix/scripts/automation.py`, `notes.py`, shared `event_list.py`. First done by hand-driven code in v5c on 2026-12-23, which was never saved into the skill; recovered from the session log on 2026-12-24 after the user pointed out it had been done.
 
 **Can do:** raise, lower or silence a track's volume in one section (whole bars), and undo it, also after a run cut short. Change timing, length and loudness of MIDI notes. Read pan, send and plug-in automation with names.
 **Cannot:** write pan or send automation, add notes, change pitch, or add the first volume point of a track (one menu command by the user).

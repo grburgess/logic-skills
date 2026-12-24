@@ -2,7 +2,7 @@
 
 Written by the mix and master skills from the user's decisions. Songs: 1.
 
-## Too Familiar (mix, December 2026)
+## First song (mix, December 2026)
 Heavy synth and guitar instrumental with a quiet, low, slowly widening ending. The user asked to hear from you.
 
 | You said | What the user did | Why, if known |

@@ -32,5 +32,5 @@ for name, sos in bands.items():
     out[name] = [round(float(v), 3) for v in rms / np.percentile(rms, 99)]
 for name, x in (("mix_peaks", mix), ("master_peaks", master)):
     out[name] = [round(float(np.abs(c).max()), 3) for c in chunks(x, 150)]
-Path(__file__).with_name("too-familiar.json").write_text(json.dumps(out, separators=(",", ":")))
+Path(__file__).with_name("song.json").write_text(json.dumps(out, separators=(",", ":")))
 print(out["seconds"], {k: (min(v), max(v)) for k, v in out.items() if isinstance(v, list)})

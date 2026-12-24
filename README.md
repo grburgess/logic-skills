@@ -1,4 +1,4 @@
-<img src="docs/art/cover.svg" width="100%" alt="logic-skills: a record drawn from the real loudness of the song Too Familiar, in three inks for bass, mids and highs">
+<img src="docs/art/cover.svg" width="100%" alt="logic-skills: a record drawn from the real loudness of a song, in three inks for bass, mids and highs">
 
 Claude Code skills for making music in Logic Pro, and the code that controls Logic for them. One skill mixes a song, one
 masters it. Three advisers give opinions, scripts turn the knobs, and nothing changes until I say yes.
@@ -18,10 +18,16 @@ The mix skill builds this page for every mix, before it asks for approval. The c
 
 ## The advisers
 
-<img src="docs/art/advisers.svg" width="100%" alt="Rick Rubin says what the song needs, Brendan O'Brien turns that into exact moves, Trent Reznor adds ideas when asked. One plan comes out, for approval.">
+<img src="docs/art/advisers.svg" width="100%" alt="The producer says what the song needs, the engineer turns that into exact moves, the consultant adds ideas when asked. One plan comes out, for approval.">
 
-They are AI agents modelled on published interviews and records, with sources in `producers/`. They are not the real
-people, who have no part in this. `producers/notebooks/` holds what came of their earlier advice, and my taste. The skills
+| Adviser | Modelled on |
+|---|---|
+| The producer | Rick Rubin |
+| The engineer | Brendan O'Brien |
+| The consultant | Trent Reznor |
+
+They are AI agents based on published interviews and records, with sources in `producers/`. They are not the real people,
+who have no part in this and have not endorsed it. `producers/notebooks/` holds what came of their earlier advice, and my taste. The skills
 write it; the advisers only read it.
 
 ## Touching Logic safely
@@ -33,7 +39,7 @@ length or loudness of MIDI notes. Pan and send automation, new notes and audio e
 
 ## The master
 
-<img src="docs/art/master.svg" width="100%" alt="The mix passes through a linear EQ, a Pultec, a compressor and two limiters. Each stage stays only if it wins a blind comparison.">
+<img src="docs/art/master.svg" width="100%" alt="The mix passes through a linear EQ, a tube EQ, a compressor and two limiters. Each stage stays only if it wins a blind comparison.">
 
 ## Where things are
 

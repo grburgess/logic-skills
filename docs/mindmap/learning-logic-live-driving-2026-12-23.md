@@ -1,7 +1,7 @@
 ## Driving Logic 13 by Accessibility, day 2: close the File menu, keep the screen awake, bus stems include their fader, loops must become real copies (2026-12-23) (learning-logic-live-driving-2026-12-23) [learning]
 tags: music, logic-pro, accessibility, learning
 
-Follows [[learning-logic-controls-view-ax]]. Logic 13.0.1, macOS 27.2, from [[song-too-familair]].
+Follows [[learning-logic-controls-view-ax]]. Logic 13.0.1, macOS 27.2, from the first song.
 
 - **File menu items go stale.** Open the menu to refresh it, press Escape, confirm it is closed, then click. A menu left open swallows every key and click, and looks like a broken Save dialog.
 - **Bounce end is not fixed.** The dialog offered bar 125, 128 and 144 on the same song as content changed. Read and set it every time; a wrong end adds long silence.

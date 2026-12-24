@@ -1,6 +1,6 @@
 # The user's taste (shared by all three advisers)
 
-Songs behind this page: 1 ("Too Familiar", December 2026). Hints, not rules.
+Songs behind this page: 1 (the first song, December 2026). Hints, not rules.
 
 ## In their own words
 - On automation: "all the automations are intentional".
