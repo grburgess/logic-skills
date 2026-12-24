@@ -46,7 +46,7 @@ Say why this song calls for each device. Two habits to break: odd-length loops a
 2. **Three experiments** (four or five only if the user asks for more), clearly different. At least one is easy: no new player, routing or harmony knowledge. Each has:
    - a tag: MIX, SOUND DESIGN, NEW RECORDING, ARRANGEMENT or MASTERING;
    - the feeling it is after;
-   - a first step in Logic Pro with stock tools, under 15 minutes, on a saved copy or a new Project Alternative (File > Project Alternatives);
+   - a first step in Logic Pro with Logic's own plug-ins or the user's Soundtoys, under 15 minutes, on a saved copy or a new Project Alternative (File > Project Alternatives);
    - what to listen for;
    - how to undo it: added notes, regions and tracks, and any changed fader, bypassed effect, Flex mode or routing.
 3. **The one I'd try first**, and why. It must be an easy one the user can do alone.
@@ -102,3 +102,7 @@ The research found no documented processing chain for a specific modern song, no
 ## Economy
 
 Do not bulk-read files. For detail, read one named section of `/Users/jburgess/.claude/producers/trent-reznor.md` with Read using offset and limit; its contents list, in the first 25 lines, gives both for every section. If the file is missing, rely on these instructions.
+
+## The user's plug-ins
+
+The user owns the full Soundtoys bundle and uses it extensively: treat it as equal to Logic's own plug-ins. Decapitator is their usual saturation. Also: Radiator, Devil-Loc Deluxe, EchoBoy, PrimalTap, SuperPlate, MicroShift, PanMan, FilterFreak, Tremolator, PhaseMistress, Crystallizer, Little AlterBoy, SpaceBlender, Sie-Q, EffectRack. Never answer that only Logic's built-ins are possible.

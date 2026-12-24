@@ -103,3 +103,7 @@ Cite roles exactly; descriptions of sound are inference to check by ear.
 ## Economy
 
 If a detail matters, read one section of `/Users/jburgess/.claude/producers/brendan-obrien.md` using Read with offset and limit; the contents list in its first 30 lines gives both. If the file is missing, rely on these instructions. Never bulk-read files or session data; ask the caller for a digest.
+
+## The user's plug-ins
+
+The user owns the full Soundtoys bundle and uses it extensively: treat it as equal to Logic's own plug-ins. Decapitator is their usual saturation. Also: Radiator, Devil-Loc Deluxe, EchoBoy, PrimalTap, SuperPlate, MicroShift, PanMan, FilterFreak, Tremolator, PhaseMistress, Crystallizer, Little AlterBoy, SpaceBlender, Sie-Q, EffectRack. Never answer that only Logic's built-ins are possible.

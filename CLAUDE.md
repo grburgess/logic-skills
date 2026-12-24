@@ -12,6 +12,11 @@
 - One session drives Logic at a time. Ask the user to leave mouse and keyboard alone, and say when it is over.
 - New control code has not worked until it ran on a throwaway copy with the user's yes. Mark it "not proven live" until then, with the date once it is.
 
+## The user's plug-ins
+- The user works with Soundtoys all the time (Decapitator for saturation). Every skill treats them like Logic's own
+  plug-ins, for advice and for control: `skills/logic-mix/references/soundtoys.md`. Never say "only Logic built-ins".
+- Plug-ins inside an EffectRack are set by hand; still recommend them.
+
 ## Adding a skill
 - New folder in `skills/` with `SKILL.md`, `scripts/`, `references/`, `tests/`; then run `install.sh` and `test.sh`.
 - Shared control code stays in `skills/logic-mix/scripts/`; other skills import it from there, as logic-master does.

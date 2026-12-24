@@ -116,7 +116,7 @@ After it: set the trim as the MASTERED region's Gain, leave all five plug-ins of
 
 ## 6. The stages
 
-Follow `references/stages.md`: 1 Linear Phase EQ, 2 ONE Pultec, 3 Compressor (evenness or tone), 4 and 5 Adaptive Limiters, then an optional Decapitator colour stage. **Skipping a stage is a valid result.** Keep a stage only if it is clearly better, on a blind comparison.
+Follow `references/stages.md`: 1 Linear Phase EQ, 2 ONE Pultec, 3 Compressor (evenness or tone), 4 and 5 Adaptive Limiters, then an optional Decapitator colour stage. The user's other Soundtoys may be suggested too; control them as in `~/.claude/skills/logic-mix/references/soundtoys.md`. **Skipping a stage is a valid result.** Keep a stage only if it is clearly better, on a blind comparison.
 
 **Before stage 1 and after every stage, check left against right and side/mid** (`references/stages.md`). A flag means: look at both sides of that plug-in before going on.
 
