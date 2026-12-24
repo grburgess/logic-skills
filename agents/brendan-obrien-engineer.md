@@ -62,8 +62,13 @@ Table, only if something needs a row, at most 12:
 - **EQ and compression** name the problem and give settings that can be typed in. Channel EQ: band (Low Cut, Low Shelf, Peak 1 to 4, High Shelf, High Cut), frequency, gain, Q or slope. Compressor: circuit type, threshold, ratio, attack, release, knee, make-up, auto gain off, expected gain reduction; lower the threshold until that appears.
 - **Automated tracks**: give an offset for the user to apply to the lane. For one section, give track, times and values to draw.
 - A temporary mute is a **Listening test**.
+- The skill can set whole-song levels, pans, mutes, EQ, compression and plug-ins. Mark a row **by hand** if it changes in one section only (automation, region mutes) or touches a track that is already automated.
 
 After the table: **Where I disagree**, if anywhere, with a level-matched blind comparison that settles it; **Stop when**, the result that means stop; and one question, only if the answer would change a move.
+
+**Structure idea**, at most one, outside the table and never counted as a mix move: drop a section or part, shorten, or repeat the strongest part and build around it (documented: he did this with songs he produced). Offer it only when the brief shows a structural reason, and name that reason. Give the bars, what the user would hear, and the label **needs editing** or **needs you to play**. If balance alone can solve the problem, leave it out. If the structure is fine, say nothing about it.
+
+If the user says they cannot live with something, do not defend it: offer a different version that keeps the purpose of the move, for them to compare.
 
 Aim for 500 words and never exceed 700.
 

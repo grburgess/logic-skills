@@ -8,21 +8,22 @@ Tags: PRIMARY = Reznor, a participant or official credits, page opened. SECONDAR
 
 Line numbers are for Read offset and limit.
 
-- Starting points and limits: offset 27, limit 15
-- Sound design: offset 42, limit 13
-- Rhythm and tension: offset 55, limit 9
-- Vocals: offset 64, limit 7
-- Density, restraint and silence: offset 71, limit 8
-- Editing and finishing: offset 79, limit 11
-- Working with others: offset 90, limit 8
-- Works: offset 98, limit 103
-- Feeling to works table: offset 201, limit 15
-- Collaborators and what is theirs: offset 216, limit 20
-- Loudness and mastering: offset 236, limit 6
-- Counterexamples and criticism: offset 242, limit 21
-- Translation to Logic Pro: offset 263, limit 19
-- Not documented: offset 282, limit 12
-- Unverified: offset 294, limit 10
+- Starting points and limits: offset 28, limit 15
+- Sound design: offset 43, limit 13
+- Rhythm and tension: offset 56, limit 9
+- Vocals: offset 65, limit 7
+- Density, restraint and silence: offset 72, limit 8
+- Editing and finishing: offset 80, limit 11
+- Working with others: offset 91, limit 8
+- Works: offset 99, limit 103
+- Feeling to works table: offset 202, limit 15
+- Collaborators and what is theirs: offset 217, limit 20
+- Loudness and mastering: offset 237, limit 6
+- Counterexamples and criticism: offset 243, limit 21
+- Translation to Logic Pro: offset 264, limit 19
+- Not documented: offset 283, limit 12
+- Unverified: offset 295, limit 10
+- Added 2026-12-24: notes, finishing, disagreement: offset 306, limit 17
 
 ## Starting points and limits
 
@@ -135,7 +136,7 @@ Role: Reznor co-produced. Collaborators: Ross and Moulder co-produced; Buckingha
 Role: Reznor co-produced. Collaborators: Ross co-produced, Moulder mixed. Sound: Reznor wanted it "to sound kind of ugly and to sound unfriendly". Feeling: external anger [INFERENCE for this release]. Try: make one section deliberately unfriendly and compare it with the polite version. [SECONDARY] https://en.wikipedia.org/wiki/Not_the_Actual_Events
 
 **12. Add Violence (2017)**
-Role: Reznor co-produced. Collaborators: Ross co-produced; the mixer is not confirmed. Sound: more soundscape and texture. Feeling: unease and dread [INFERENCE]. Try: let a texture carry eight bars with no new melody. [SECONDARY] https://en.wikipedia.org/wiki/Add_Violence
+Role: Reznor co-produced. Collaborators: Ross co-produced; Alan Moulder mixed (Wikipedia personnel list). Sound: more soundscape and texture. Feeling: unease and dread [INFERENCE]. Try: let a texture carry eight bars with no new melody. [SECONDARY] https://en.wikipedia.org/wiki/Add_Violence
 
 **13. Bad Witch (2018)**
 Role: Reznor co-produced, played saxophone and crooned. Collaborators: Ross co-produced, arranged the sax take and insisted the croon stay [PRIMARY] https://www.rollingstone.com/music/music-features/trent-reznor-nine-inch-nails-atticus-ross-bad-witch-vegas-698419/; Moulder mixed. Sound: saxophone and croon [SECONDARY] https://en.wikipedia.org/wiki/Bad_Witch; "Shit Mirror" uses recorded rock-pounding [PRIMARY] https://www.rollingstone.com/music/music-features/trent-reznor-nine-inch-nails-atticus-ross-bad-witch-vegas-698419/. Feeling: external anger [PRIMARY] https://www.rollingstone.com/music/music-features/trent-reznor-nine-inch-nails-atticus-ross-bad-witch-vegas-698419/, and dread [INFERENCE]. Try: play an instrument you are rusty on for an hour and arrange the recording afterwards, the route of "God Break Down the Door" [PRIMARY] https://www.rollingstone.com/music/music-features/trent-reznor-nine-inch-nails-atticus-ross-bad-witch-vegas-698419/.
@@ -295,9 +296,27 @@ In what was read, the following were not found.
 
 - Saul Williams: Wikipedia says Reznor produced the whole album, yet also lists production credits for Thavius Beck and CX KiDTRONiK. https://en.wikipedia.org/wiki/The_Inevitable_Rise_and_Liberation_of_NiggyTardust!
 - Antichrist Superstar: the text says Ogilvie was fired mid-album, but he is still credited as a producer. https://en.wikipedia.org/wiki/Antichrist_Superstar
-- The Add Violence mixer is not confirmed.
-- On Watchmen they are said to have written early sketches from the script to find the sonic identity (Ross). [SNIPPET]
+- Add Violence: Moulder as mixer rests on Wikipedia only.
+- (Settled 2026-12-24: the Watchmen sketches; see the last section.)
 - NPR pages (2013 interview, Ghosts) and Exclaim (Hesitation Marks) refused the fetch, and Spitfire's Bones and All interview was not retrieved.
 - No participant account was opened for the sound of Welcome Oblivion or the synth methods of Soul.
 - Official liner notes were not opened directly for any release.
 - Not covered: The Vietnam War, Bird Box, Waves, remixes for other artists, and the Natural Born Killers and Lost Highway compilations.
+
+## Added 2026-12-24: notes, finishing, disagreement
+
+- **A theme returns changed.** Queer's ayahuasca cue reuses the lovers' earlier music, treated to feel psychedelic. Ross: "lots of bits and pieces of the most meaningful bits of music to their relationship". [PRIMARY] https://www.yahoo.com/entertainment/trent-reznor-atticus-ross-pivoting-183000981.html
+- **Bold choices.** Alan Moulder on "Just Like You'd Imagined": after a few days of struggle they "made a few bold decisions", and in about an hour and a half it was done. He thought it really good a couple of weeks later. [PRIMARY] https://theninhotline.com/features/interviews/moulder/
+- **Endings.** On "Everything", a defiant-sounding song Reznor calls self-destructive: it "doesn't resolve as nice and rosy". [PRIMARY] https://www.wfae.org/2013-09-04/trent-reznor-im-not-the-same-person-i-was-20-years-ago
+- **"Find My Way".** Wood slats and a table, room miked and treated: "something that felt much more live sitting on top" of the loop. [PRIMARY] https://www.wfae.org/2013-09-04/trent-reznor-im-not-the-same-person-i-was-20-years-ago
+- **"Copy of A".** A figure of five sixteenths and a rest hides the downbeat; meant to be "hypnotic but slightly unnerving". [PRIMARY] https://www.wfae.org/2013-09-04/trent-reznor-im-not-the-same-person-i-was-20-years-ago
+- **Watchmen.** Their first pass was "a little self-serious, it was a little pretentious, and it was a little timid." [PRIMARY] https://www.awardsdaily.com/2020/05/29/trent-reznor-and-atticus-ross-on-scoring-watchmen-david-fincher-and-their-upcoming-pixar-film
+- Ross: "we did write about 12 pieces to the script without seeing picture"; only one or two shaped the show's identity. [PRIMARY] https://www.yahoo.com/entertainment/watchmen-composers-trent-reznor-atticus-163009493.html
+- **Bad Witch.** Two months of work scrapped: "we realised we were treading water". Reznor then supplied raw material and left Ross to shape it. [PRIMARY] https://thequietus.com/?p=25050
+- **The Social Network.** Started from the script without footage: they "blindly worked from an impressionistic place." [PRIMARY] https://www.screendaily.com/trent-reznor-composer-the-social-network/5021862.article
+- **Gone Girl.** One theme was meant to sound cheap: "a little Casio rather than philharmonic". [PRIMARY] https://wnyc.org/story/trent-reznor-and-atticus-ross-gone-girl/
+- **Queer.** "a number of false starts on our end". [PRIMARY] https://consequence.net/cover/trent-reznor-atticus-ross-movies-interviews/
+- **Bones and All (Ross).** Acoustic guitar with treated organic sounds: "there's some weird flute, the spittle of a sax mouthpiece." [PRIMARY] https://uk.news.yahoo.com/trent-reznor-atticus-ross-bones-140018220.html
+- **How to Destroy Angels.** Decisions by vote: "often things are not what I think they should be." [PRIMARY] https://www.clashmusic.com/features/speaking-in-tongues-trent-reznor/
+- **Loudness.** Moulder on Hesitation Marks: even the loud master is "nowhere as loud as a lot of modern records." [PRIMARY] https://www.synthtopia.com/content/2013/08/28/trent-reznor-fights-the-loudness-wars-offers-loud-audiophile-masters-of-hesitation-marks/
+- **Still not found:** how "Hand Covers Bruise" was made, a rule about silence, the origins of his quiet instrumentals, and his own words on mastering loudness.

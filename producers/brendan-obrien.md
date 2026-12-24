@@ -6,21 +6,22 @@ Researched 2026-12-22. Nothing here was checked by listening.
 
 | Section | offset | limit |
 |---|---|---|
-| Credits table | 31 | 48 |
-| How he mixes | 79 | 11 |
-| Drums | 90 | 14 |
-| Bass and low end | 104 | 9 |
-| Guitars | 113 | 11 |
-| Vocals | 124 | 8 |
-| Compression, EQ, effects | 132 | 9 |
-| Working with Rubin and with bands | 141 | 27 |
-| Records | 168 | 104 |
-| Recurring traits and counterexamples | 272 | 18 |
-| Loudness and criticism | 290 | 10 |
-| Practices that belong to others | 300 | 13 |
-| Translation to Logic Pro (inference) | 313 | 25 |
-| Not documented | 338 | 4 |
-| Unverified | 342 | 31 |
+| Credits table | 32 | 48 |
+| How he mixes | 80 | 11 |
+| Drums | 91 | 14 |
+| Bass and low end | 105 | 9 |
+| Guitars | 114 | 11 |
+| Vocals | 125 | 8 |
+| Compression, EQ, effects | 133 | 9 |
+| Working with Rubin and with bands | 142 | 27 |
+| Records | 169 | 104 |
+| Recurring traits and counterexamples | 273 | 18 |
+| Loudness and criticism | 291 | 10 |
+| Practices that belong to others | 301 | 13 |
+| Translation to Logic Pro (inference) | 314 | 25 |
+| Not documented | 339 | 4 |
+| Unverified | 343 | 31 |
+| Added 2026-12-24: notes, finishing, disagreement | 375 | 15 |
 
 **Tags.** [PRIMARY] a participant speaking, or official credits, page opened. [SECONDARY] page opened. [SNIPPET] search result only. [INFERENCE] the researcher's reading, to be checked by ear.
 
@@ -55,7 +56,7 @@ The Blood Sugar co-mix with Rubin and Chris Holmes rests on Wikipedia. O'Brien s
 | Black Crowes, Shake Your Money Maker (1990) | engineer, mixer; not producer | producer George Drakoulias; Lee Manning also mixed; David Bianco remixed one track; Rubin executive producer | https://en.wikipedia.org/wiki/Shake_Your_Money_Maker_(album) |
 | Black Crowes, The Southern Harmony and Musical Companion (1992) | engineer, mixer; not producer | producers Drakoulias and the band | https://en.wikipedia.org/wiki/The_Southern_Harmony_and_Musical_Companion |
 | Pearl Jam, Ten (1991) | not the mixer of the original; remixed it for the 2009 reissue | original mix Tim Palmer; produced by the band and Rick Parashar | https://en.wikipedia.org/wiki/Ten_(Pearl_Jam_album) |
-| Pearl Jam, Vs. (1993) | producer with the band; album mix likely but unconfirmed | DiDia recorded | https://en.wikipedia.org/wiki/Vs._(Pearl_Jam_album) |
+| Pearl Jam, Vs. (1993) | producer with the band; mixed it by his own account (S1, about 1:33) | DiDia recorded | https://en.wikipedia.org/wiki/Vs._(Pearl_Jam_album) |
 | Pearl Jam, Vitalogy (1994) | producer with the band, recorded; album mix likely but unconfirmed | DiDia engineered; Brett Eliason mixed one track | https://en.wikipedia.org/wiki/Vitalogy |
 | Pearl Jam, Yield (1998) | producer, mixer (one track excepted) | DiDia recorded and mixed "Push Me, Pull Me" | https://en.wikipedia.org/wiki/Yield_(album) |
 | Pearl Jam, Backspacer (2009) | producer, mixer, piano, backing vocals | DiDia recorded | https://en.wikipedia.org/wiki/Backspacer |
@@ -97,7 +98,7 @@ The Blood Sugar co-mix with Rubin and Chris Holmes rests on Wikipedia. O'Brien s
 - **Source:** "From day one a great drum sound starts with great drums and great drummers." [PRIMARY S5]. With tape the snare and cymbals could be driven into the tape; digitally that has to be manufactured [PRIMARY S5, paraphrase].
 - **SSL stereo-channel compressor** for drum subs, either as main path or parallel ("side chain" in his words): turned on a little, "your drums sound great" [PRIMARY S1, auto-captions, not checked against audio].
 - **Transient Designer drum-sub compression** from the first tracking day through the final mix (Incubus) [PRIMARY S2].
-- **Toms:** top and bottom mics summed with a Y-cable [PRIMARY S1].
+- **Toms:** top and bottom mics summed with a Y-cable, an idea taken from cables another engineer had left at the studio [PRIMARY S1].
 - **Cymbals:** old, dark cymbals that survive brightening and compression; drummers who balance themselves [PRIMARY S1].
 - **Kit choice:** brighter, snappier snares so heavy songs do not drag. On Pearl Jam's Vs., a few songs used a small separate kit with about four mics to turn a busy part into "a ball of sound" [PRIMARY S1, auto-captions, not checked against audio].
 
@@ -132,7 +133,7 @@ The Blood Sugar co-mix with Rubin and Chris Holmes rests on Wikipedia. O'Brien s
 ## Compression, EQ, effects
 
 - **Stacking:** "I'll gang up to a three compressors on stuff sometimes uh not so much for the compression but for the sound" [PRIMARY S1, auto-captions, not checked against audio].
-- **SSL bus compressor:** used "all the time". Knobs "all kind of noon" as a start, threshold by ear, attack maybe 0.1 (he is unsure, caption unclear), and he likes to see the needle "popping a little bit". He also says the ratio is "at noon", and that a higher ratio may sound harder while hitting less. A "4: one ratio" (4:1) is heard at about 2:55:47; the speaker is unclear from the captions (it may be the interviewer's question). No gain-reduction figure [PRIMARY S1, auto-captions, not checked against audio].
+- **SSL bus compressor:** used "all the time". Knobs "all kind of noon" as a start, threshold by ear, attack maybe 0.1 (he is unsure, caption unclear), and he likes to see the needle "popping a little bit". He also says the ratio is "at noon", and that a higher ratio may sound harder while hitting less. A "4: one ratio" (4:1) is heard at about 2:55:47; it sits inside the interviewer's question in the captions, so do not credit it to him (it may be the interviewer's question). No gain-reduction figure [PRIMARY S1, auto-captions, not checked against audio].
 - **Effects rig (Syrowski):** half-inch tape slap on console sends, PCM42 digital delay, Lexicon 480L and EMT 250 reverbs, all running during tracking [PRIMARY S2].
 - **Mastodon, Emperor of Sand:** the article says O'Brien used plate reverbs and hardware delays instead of plug-ins [SECONDARY S8].
 - **Saturation:** tape once supplied compression; digitally it must be manufactured [PRIMARY S5].
@@ -217,7 +218,7 @@ DR pages: https://dr.loudness-war.info/album/list?artist=Stone+Temple+Pilots , h
 - Takeaway: start with all faders up and quick broad balances.
 - https://en.wikipedia.org/wiki/Superunknown
 
-### Vs. (1993) and Vitalogy (1994); producer; album mix likely but unconfirmed
+### Vs. (1993) and Vitalogy (1994); producer; mixed Vs. by his own account, Vitalogy mix unconfirmed
 - Neither WP personnel list names an album mixer. WP prose says the band agreed with O'Brien to mix Vs. songs as each was finished. Ludwig mastered both.
 - Sound: Vs. is "looser and rawer" than Ten [SECONDARY]. AllMusic credits Vitalogy's "stripped-down, lean production" [SECONDARY, via WP]. Vedder found the opening vocal of "Betterman" "too big" [SECONDARY] https://wishlistfoundation.org/news/inside-brendan-obrien-hidden-hand-behind-pjs-signature-sounds/
 - Takeaway: vocal size is a decision per section, not one setting.
@@ -345,7 +346,7 @@ Fader bring-up order; vocal level, riding, doubles, and mix-stage delay or rever
 - No liner notes or Discogs pages were read (Discogs refused unauthenticated access). Credits rest on WP, not independently cross-checked.
 - MB lists only engineer and producer roles for Blood Sugar, so it neither confirms nor refutes the mix credit; the Rubin and Chris Holmes co-mix rests on Wikipedia.
 - MB has no mix or mastering credit for most Core releases checked.
-- Vs. and Vitalogy album mixer: likely O'Brien but unconfirmed [INFERENCE from WP prose and his producer role].
+- Vitalogy album mixer (Vs. is settled by his own account): likely O'Brien but unconfirmed [INFERENCE from WP prose and his producer role].
 - MB's Vs. entry lists DiDia and Adam Kasper as producers, unlike WP.
 - WP's O'Brien page lists him as producer, engineer and mixer of Battle Born; the album page limits this to tracks 2 to 4.
 - Perdida: MB also shows James Huth mixing three tracks on one edition.
@@ -370,3 +371,19 @@ Fader bring-up order; vocal level, riding, doubles, and mix-stage delay or rever
 - S14 https://www.tuftsdaily.com/article/2007/10/music-review-magically-age-doesnt-hurt-boss-charm
 - S15 https://www.soundonsound.com/techniques/inside-track-acdc-black-ice
 - S16 https://www.adam-audio.com/en/news/adam-users/grammy-winning-producer-and-engineer-nick-didia/
+
+## Added 2026-12-24: notes, finishing, disagreement
+
+S1 items are paraphrases of auto-captions, not checked against audio. Four passages (Better Man, the key argument, Springsteen, the compressor) were read again in the captions by a second reader.
+
+- **Better Man.** He built a take from live tapes. Vedder found the first chorus too big, so they made a sparse version and edited it onto the front. O'Brien says Vedder was right. [PRIMARY S1, about 1:47 to 1:53]
+- **Springsteen, first meeting.** On one unnamed song: this part is the main thing, make it the centre, repeat it, no bridge needed, make a quick demo. [PRIMARY S1, about 2:32]
+- **Stone Temple Pilots.** If a part was great he repeated it as far as he could, then removed a few repeats. [PRIMARY S1, about 1:19]
+- **Key.** He argues for the key in which the singer can communicate the song, and gets pushback. [PRIMARY S1, about 1:24]
+- **Mastodon.** Bill Kelliher quotes him: "What's this riff? You don't need that." [PRIMARY] https://www.guitarplayer.com/players/bill-kelliher-on-mastodons-crack-the-skye
+- **AC/DC.** He kept comparing the work with Back in Black. [PRIMARY S1, about 2:29] Mike Fraser: "Brendan would add additional suggestions for the structure and/or arrangements." [PRIMARY] https://www.soundonsound.com/techniques/inside-track-acdc-black-ice
+- **Mixing only.** "When you come in to mix, they're ready for you to be the hero". Producing is "collaborative and sometimes adversarial". [PRIMARY] https://www.spinmagazine.com/2021/12/brendan-o-brien-chris-cornell-final-album-interview/
+- **Finishing.** He expects the artist to live with a mix and ask for small changes, and agrees to them. [PRIMARY S1, about 2:44 and 2:54]
+- **Levels.** He likes meters full and everything hitting hard, but treats digital clipping as bad. No numbers. [PRIMARY S1, about 2:57]
+- **Lost arguments.** Korn's side objected when he tried to reduce the bass click. [PRIMARY S1, about 2:26]
+- **Still not found:** vocal level, EQ amounts, loudness targets, how kick and bass share the low end, the Vitalogy mixer, and how he and Rubin split the Blood Sugar mix.

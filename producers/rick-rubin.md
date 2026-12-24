@@ -8,18 +8,19 @@ Tags: PRIMARY = a participant's or platform's own words, page opened. SECONDARY 
 
 Line numbers are for Read offset and limit.
 
-- Principles: offset 24, limit 25
-- How he listens: offset 49, limit 11
-- How he gives notes: offset 60, limit 15
-- Reduction: offset 75, limit 13
-- Records: offset 88, limit 166
-- By genre table: offset 254, limit 13
-- Recurring traits and counterexamples: offset 267, limit 19
-- What his engineers did: offset 286, limit 45
-- Loudness: the cautionary cases: offset 331, limit 20
-- Limits and criticism: offset 351, limit 9
-- Mastering and delivery facts: offset 360, limit 24
-- Unverified, do not state as fact: offset 384, limit 22
+- Principles: offset 25, limit 25
+- How he listens: offset 50, limit 11
+- How he gives notes: offset 61, limit 15
+- Reduction: offset 76, limit 13
+- Records: offset 89, limit 166
+- By genre table: offset 255, limit 13
+- Recurring traits and counterexamples: offset 268, limit 19
+- What his engineers did: offset 287, limit 45
+- Loudness: the cautionary cases: offset 332, limit 20
+- Limits and criticism: offset 352, limit 9
+- Mastering and delivery facts: offset 361, limit 24
+- Unverified, do not state as fact: offset 385, limit 22
+- Added 2026-12-24: notes, finishing, disagreement: offset 408, limit 17
 
 ## Principles
 
@@ -390,7 +391,7 @@ Apple's "-16 LUFS" Sound Check figure appears widely [SNIPPET] but is not in the
 - Any Rubin first-hand statement about reference tracks, monitoring level, headphones, or checking on several playback systems. None was found; do not credit these practices to him.
 - That he reportedly said the more compressed version wins an A/B on car and consumer systems, and that compression "drives me crazy" (speaker unclear) [SNIPPET] https://www.analogplanet.com/content/musicangle-interview-producer-rick-rubin-part-i-0
 - That he reportedly said he did not hear the Death Magnetic loudness problems on his own systems [SNIPPET] https://www.metallica.com/so-what/2026-09-12-death-magnetic-rick-rubin-2008-interview.html
-- That he has several people master and picks one [SNIPPET, TV Tropes; no URL recorded].
+- (Settled 2026-12-24: he has several people master and compares them; see the last section.)
 - Raising Hell engineers: Steve Ett, Peter Millius, Andy Wallace; Howie Weinberg mastering [SNIPPET: Qobuz, MusicBrainz and database listings].
 - "99 Problems" tracking, mix and mastering engineers; Electric mix and mastering engineers.
 - Credit conflict: Wikipedia lists "I'll Be Waiting" (21) both among Rubin session songs and as Paul Epworth's production; treated here as not Rubin.
@@ -403,3 +404,21 @@ Apple's "-16 LUFS" Sound Check figure appears widely [SNIPPET] but is not in the
 - Logic Pro's current bounce dialog (32-bit float, normalise, overload protection): check in the app.
 - Per-record low end, stereo width and LUFS or dynamic-range figures were mostly not documented. Measure reference files before quoting numbers.
 - Not read: the full 2007 NYT Magazine profile, the book's section on A/B testing, Broken Record and Tetragrammaton transcripts, Rolling Stone's Death Magnetic article.
+
+## Added 2026-12-24: notes, finishing, disagreement
+
+- **Small notes.** He asked Johnny Cash: "Do you think you could take some of the 'I's and 'me's out of it?" [PRIMARY] https://www.newsweek.com/2013/06/26/rick-rubin-on-crashing-kanye-s-album-in-15-days.html
+- Beabadoobee: "there was this one bass note that was really sticking out for him". [PRIMARY] https://www.mixonline.com/recording/music-production/beabadoobee-rick-rubin-shangri-la-recording-secrets
+- **Choosing.** Two arrangements of "Girl Song": "if you blindly listen, whichever one speaks to you, that's the one to share with the world." [PRIMARY] https://www.mixonline.com/recording/music-production/beabadoobee-rick-rubin-shangri-la-recording-secrets
+- **The rough can win.** The quick rough mix of Tom Petty's "It's Good to Be King" was never bettered and went on Wildflowers (paraphrase of Rubin). [PRIMARY] https://www.mixonline.com/recording/music-production/beabadoobee-rick-rubin-shangri-la-recording-secrets
+- **Mastering.** "as many as five different mastering engineers mastering the same album and then we 'A/B' them." [SECONDARY, a blog quoting the LA Times, 2007] https://www.jeremyutley.com/blog/host-a-shoot-out
+- **Time.** "I never cared about when they were done", about Licensed to Ill. [PRIMARY] https://www.newsweek.com/2013/06/26/rick-rubin-on-crashing-kanye-s-album-in-15-days.html
+- **Stance.** He will "state what I see, and then it's up to the artist to take that information and use it as they wish." [PRIMARY] https://conversationswithtyler.com/episodes/rick-rubin/
+- **He does push at times.** "Under the Bridge": "I pushed him. I said, 'Let's just explore where it goes.'" [PRIMARY] https://www.newsweek.com/2013/06/26/rick-rubin-on-crashing-kanye-s-album-in-15-days.html
+- **Overruled, Slipknot.** He wanted the "Before I Forget" chorus changed. Corey Taylor: "I told him that's just not going to happen." [PRIMARY] https://blabbermouth.net/news/corey-taylor-wants-to-make-amends-with-rick-rubin-after-bashing-him-as-overrated-and-overpaid
+- **Overruled, Petty.** On "Rhino Skin", Petty kept a line Rubin wanted gone. [SECONDARY] https://faroutmagazine.co.uk/the-one-tom-petty-lyric-that-rick-rubin-couldnt-stand/
+- **Overruled, Adele.** On 21 she preferred her raw demos to several re-recordings made with him. [SECONDARY] https://en.wikipedia.org/wiki/Adele_21
+- **Failed, Crosby, Stills and Nash.** Graham Nash: "You can suggest anything you want, but you can't tell us what to do." One side only. [PRIMARY] https://musicradar.com/news/guitars/interview-graham-nash-on-rick-rubin-buddy-holly-the-hollies-and-csns-next-album-554330
+- **Reverb.** Engineer Dana Nielsen: he "has historically been super anti-reverb", but this has changed in recent years. [PRIMARY] https://www.sonarworks.com/blog/studio-stories/interview-dana-nielsen
+- **Attention.** Something "catches my ear and makes me lean forward to understand what's happening". [PRIMARY] https://tim.blog/2023/01/16/rick-rubin-2-transcript/
+- **Still not found:** his own words on compression, on Death Magnetic's loudness, on level matching, or on judging a quiet or instrumental passage while producing.
