@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# NOT PROVEN LIVE in this form. The method set LinnDrum's volume automation in "Too Familiar" v5c on 2026-12-23.
+# Worked live 2026-12-24 on a throwaway copy (Logic 13.0.1): two rides on LinnDrum (270 points) and one on Studio Grand
+# (30 points, with pan and send automation), each written, read back and undone to the exact start, strip unchanged.
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["pyobjc-framework-ApplicationServices"]
@@ -11,14 +12,17 @@
   uv run automation.py --record copy-record.json apply --plan plan.json --log log.json --approved
   uv run automation.py --record copy-record.json undo  --log log.json --approved
 
-Open the list first: select the track, then Control-Command-E. "ride" changes the volume of one section (whole bars,
-the bar after --to is untouched) and only writes a plan: show it to the user. "apply" needs their yes.
-Levels are Logic's own 0 to 127 steps, so a decibel value is met to the nearest step (about 0.15 dB near 0 dB).
+Open the list first: select the track, then Control-Command-E. "apply" also needs the Mixer window (Tracks view).
+"ride" changes the volume of one section (whole bars, the bar after --to is untouched) and only writes a plan: show it
+to the user. "apply" needs their yes. About 30 seconds per added point. "read" shows pan, sends and plug-in knobs too;
+only volume is written.
+Levels are Logic's own 0 to 127 steps, so a decibel value is met to the nearest step (about 0.2 dB near 0 dB).
 Positions are bar, beat, division, tick, with 4 divisions a beat and 240 ticks a division. --beats is beats a bar.
 """
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -99,22 +103,22 @@ def row_of(position, value, number=VOLUME):
 
 def add_point(events, create, position, value, log):
     """Create a row, then make it a silent volume point, move it, and only then give it its level."""
-    before, _ = events.read()
+    count = len(events.rows())
     events.guard()
     create()
-    after, _ = events.read()
-    fresh = list(after)
-    for row in before:
-        if row in fresh:
-            fresh.remove(row)
-    if len(after) != len(before) + 1 or len(fresh) != 1:
+    time.sleep(0.5)
+    fresh = events.selected()  # Logic selects the point it has just made
+    if len(events.rows()) != count + 1 or len(fresh) != 1 or fresh[0] is None:
         raise Stop(f"adding a point gave {fresh}; stopped. Use Logic's Undo History")
     row = fresh[0]
     log.append({"created": list(row), "for": list(row_of(position, value))})
     if row[CH] != FADER_CHANNEL:
         raise Stop(f"the new point is on channel {row[CH]}; stopped")
-    # by tens and back, so the number never rests on 3 (solo)
-    for field, target in ((VAL, 0), (NUM, 10), (NUM, VOLUME), (3, position[3]), (2, position[2]),
+    if row[NUM] > VOLUME:
+        raise Stop(f"the new point starts as number {row[NUM]}; stopped. Delete it in the list")
+    # Each number the point passes acts on the strip at once. With value 0, going up from 0 one by one to 7 is
+    # harmless (3 is "solo off"). 8 is balance, 9 mute, 10 pan: value 0 there means hard left, and undo does not help.
+    for field, target in ((VAL, 0), (NUM, VOLUME), (3, position[3]), (2, position[2]),
                           (1, position[1]), (0, position[0]), (VAL, value)):
         row = events.change(row, field, target, log)
     return row
@@ -139,19 +143,43 @@ def apply_plan(events, create, plan, log):
     check(events, expected)
 
 
-def undo_plan(events, plan, delete=press_delete_key):
+def follow(row, steps):
+    """Where a point ended up: the steps of an apply that was cut short may have left it anywhere."""
+    for step in steps:
+        if "created" in step:
+            break
+        if tuple(step["from"]) == row:
+            row = tuple(step["to"])
+    return row
+
+
+def undo_plan(events, saved, delete=press_delete_key):
+    """Put back what the log says was done. Returns the points that are no longer where the log left them."""
+    plan, steps = saved["plan"], saved["steps"]
     rows, _ = events.read()
-    expected = list(rows)
-    for position, before, after in plan["change"]:
-        if row_of(position, after) in rows:
-            events.change(row_of(position, after), VAL, before)
-            expected.remove(row_of(position, after))
-            expected.append(row_of(position, before))
-    for position, value in plan["add"]:
-        if row_of(position, value) in rows:
-            events.delete(row_of(position, value), delete)
-            expected.remove(row_of(position, value))
+    expected, missing = list(rows), []
+    made = [i for i, step in enumerate(steps) if "created" in step]
+    changes = steps[made[-1] + 1:] if made else steps
+    for position, before, _ in plan["change"]:
+        old = row_of(position, before)
+        now = follow(old, changes)
+        if now == old:
+            continue
+        if now not in rows:
+            missing.append(now)
+            continue
+        events.change(now, VAL, before)
+        expected.remove(now)
+        expected.append(old)
+    for i in made:
+        now = follow(tuple(steps[i]["created"]), steps[i + 1:])
+        if now not in rows:
+            missing.append(now)
+            continue
+        events.delete(now, delete)
+        expected.remove(now)
     check(events, expected)
+    return missing
 
 
 def check(events, expected):
@@ -162,13 +190,23 @@ def check(events, expected):
 
 
 def create_button(logic, window):
-    """The list's button for a new event."""
-    found = [e for e in walk(logic, window) if logic.get(e, "AXRole") in ("AXButton", "AXMenuButton")
-             and any(word in str(logic.get(e, a)) for a in ("AXDescription", "AXTitle", "AXHelp")
-                     for word in ("Create Event", "Add Event", "Create event", "Add event"))]
-    if len(found) != 1:
-        raise Stop(f"found {len(found)} buttons that add an event; nothing changed")
+    """The list's + button. The menu beside it must say Fader, the kind of event automation uses."""
+    inside = list(walk(logic, window, 0, 3))
+    found = [e for e in inside if logic.get(e, "AXDescription") == "Create new Event"]
+    kinds = [logic.get(e, "AXValue") for e in inside if logic.get(e, "AXRole") == "AXPopUpButton"]
+    if len(found) != 1 or "Fader" not in kinds:
+        raise Stop(f"found {len(found)} + buttons and the menus {kinds}, need one + and Fader; nothing changed")
     return found[0]
+
+
+def strip_state(logic, project, track):
+    """Everything on the track's mixer strip except the volume and the meters. Needs the Mixer window."""
+    strips = [s for s in logic.strips(project) if logic.get(s, "AXDescription") == track]
+    if len(strips) != 1:
+        raise Stop(f"{len(strips)} mixer strips are named {track!r}, need one; nothing changed")
+    moving = ("volume fader", "volume fader level", "knob readout", "peak level meter", "gain reduction meter")
+    found = [(logic.get(e, "AXDescription"), str(logic.get(e, "AXValue"))) for e in walk(logic, strips[0])]
+    return [f for f in found if f[0] not in moving]
 
 
 def write_new(path, data):
@@ -216,7 +254,7 @@ def main():
     if args.command == "read":
         rows, other = events.read()
         print(json.dumps({"track": track, "points": [
-            {"position": r[:4], "channel": r[CH], "number": r[NUM], "value": r[VAL]} for r in rows],
+            {"position": r[:4], "channel": r[CH], "number": r[NUM], "name": events.names[r], "value": r[VAL]} for r in rows],
             "rows_not_readable": other}, indent=1))
     elif args.command == "ride":
         rows, other = events.read()
@@ -229,16 +267,21 @@ def main():
     elif args.command == "apply":
         if Path(args.log).exists():
             raise SystemExit(f"{args.log} exists; choose a new name. Nothing changed")
-        log = []
+        log, before = [], strip_state(logic, project.stem, track)
         try:
             button = create_button(logic, window) if plan["add"] else None
             apply_plan(events, lambda: logic.press(button), plan, log)
         finally:
             write_new(args.log, {"plan": plan, "steps": log})
+        moved = [(a, b) for a, b in zip(before, strip_state(logic, project.stem, track)) if a != b]
+        if moved:
+            raise SystemExit(f"the points are right, but something else on the strip moved: {moved}. Put it back")
         print(f"done and read back: {len(plan['add'])} points added, {len(plan['change'])} changed")
     else:
-        undo_plan(events, plan)
-        print("undone and read back. A level set by hand between two steps comes back to the nearest step")
+        missing = undo_plan(events, saved)
+        if missing:
+            raise SystemExit(f"undone, except these points, which were not where the log left them: {missing}")
+        print("undone and read back")
 
 
 if __name__ == "__main__":

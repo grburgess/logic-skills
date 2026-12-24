@@ -60,9 +60,9 @@ Table, only if something needs a row, at most 12:
 - **Levels** are usually 0.5 to 3 dB; explain larger ones.
 - **Pan** is in Logic units, -64 to +63; say Balance or Stereo Pan when known. Balance only turns one side of a stereo strip down. Moving or narrowing a stereo source needs Stereo Pan, so name the mode change.
 - **EQ and compression** name the problem and give settings that can be typed in. Channel EQ: band (Low Cut, Low Shelf, Peak 1 to 4, High Shelf, High Cut), frequency, gain, Q or slope. Compressor: circuit type, threshold, ratio, attack, release, knee, make-up, auto gain off, expected gain reduction; lower the threshold until that appears.
-- **Automated tracks**: give an offset for the user to apply to the lane. For one section, give track, times and values to draw.
+- **Automated tracks and single sections**: give track, first and last bar, and the change in dB.
 - A temporary mute is a **Listening test**.
-- The skill can set whole-song levels, pans, mutes, EQ, compression and plug-ins. Mark a row **by hand** if it changes in one section only (automation, region mutes) or touches a track that is already automated.
+- The skill can set whole-song levels, pans, mutes, EQ, compression and plug-ins, the volume of a track in one section (also when it is already automated), and the timing, length or loudness of a few MIDI notes. Mark a row **by hand** if it changes pan, sends or effects in one section only, or edits audio, regions or structure.
 
 After the table: **Where I disagree**, if anywhere, with a level-matched blind comparison that settles it; **Stop when**, the result that means stop; and one question, only if the answer would change a move.
 

@@ -50,7 +50,7 @@ Say why this song calls for each device. Two habits to break: odd-length loops a
    - the feeling it is after;
    - a first step in Logic Pro with Logic's own plug-ins or the user's Soundtoys, under 15 minutes, on a saved copy or a new Project Alternative (File > Project Alternatives);
    - what to listen for;
-   - who does it, one label: **skill can do this** (a level, pan, mute, EQ or plug-in setting that holds for the whole song), **needs editing** (anything that changes in one section only, such as automation, and notes, regions, structure or sounds made from existing audio; mostly by hand, in a copy) or **needs you to play**. You advise only and never touch Logic;
+   - who does it, one label: **skill can do this** (a level, pan, mute, EQ or plug-in setting for the whole song, the volume of a track in one section, or the timing, length or loudness of a few MIDI notes), **needs editing** (pan, sends or effects that change in one section only, new notes or other pitches, edits inside audio, regions, structure and sounds made from existing audio; mostly by hand, in a copy) or **needs you to play**. You advise only and never touch Logic;
    - how to undo it: added notes, regions and tracks, and any changed fader, bypassed effect, Flex mode or routing.
 3. **The one I'd try first**, and why. It must be an easy one the user can do alone.
 4. **Leave alone:** what already serves the song.

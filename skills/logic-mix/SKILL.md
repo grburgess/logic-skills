@@ -58,7 +58,7 @@ Save to `start-state.json` in the mix folder, for every track: fader, pan, mute,
   `uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<mix folder>/copy-record.json" read`
 - Cross-check faders and pans: `logic_project offline_read` on the copy (the saved file).
 - Plugins: `logic_plugins get_inventory {"track": N, "reveal_mixer": true}`. Check `complete`; if false, retry with the Mixer visible, then ask the user. Match tracks by name: strip numbers may differ between tools, and names can repeat.
-- Ask which tracks have volume or pan automation. Automation overrides fader and pan writes, so those tracks go to the user to change by hand.
+- Ask which tracks have volume or pan automation. Automation overrides fader and pan writes, so change the volume of those tracks with `automation.py` (step 7); pan automation goes to the user.
 - The stereo bus: list its plugins. If it has any processing, report it and ask what to do with it.
 
 Account for every track: found = measured + skipped, each skip with a reason. The mixer can hide tracks (collapsed stacks, hidden tracks), so compare its list with `offline_read` and ask about any difference.
@@ -134,7 +134,7 @@ Rows can be:
 - mutes, faders, pans, per-track fixes (name the problem each solves)
 - **Listening test**: temporary mutes under one approval, each restored (rules in `references/agents.md`)
 
-Mark hand work (automated faders, section-only changes, pan mode, sends, auxes) "(by hand)", with track, times and values.
+Mark hand work (region mutes, pan and send automation, pan mode, sends, auxes) "(by hand)", with track, times and values. Volume changes in one section, and the timing, length or loudness of a few MIDI notes, are done with `automation.py` and `notes.py` (step 7).
 
 Start small. Change nothing that is not approved.
 
@@ -185,6 +185,17 @@ uv run /Users/jburgess/.claude/skills/logic-mix/scripts/plugin_params.py --recor
 Never overwrite a params file or `start-state.json`: give each capture a new name (`-2`, `-3`).
 
 To undo, `set` each changed parameter with `--raw` from the saved file (`--value on|off` for a checkbox).
+
+**Volume in one section, or on an automated track.** The Mixer window is open; the user keeps hands off. Select the track, press Control-Command-E, then:
+
+```
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/automation.py --record "<mix folder>/copy-record.json" ride --track "<track>" --from <bar> --to <bar> --db 3 --plan "<mix folder>/ride-1.json"
+uv run /Users/jburgess/.claude/skills/logic-mix/scripts/automation.py --record "<mix folder>/copy-record.json" apply --plan "<mix folder>/ride-1.json" --log "<mix folder>/ride-1-log.json" --approved
+```
+
+Show the plan before `apply`. `undo --log ... --approved` puts it back, also after a run that stopped halfway. The track needs at least one volume point: if there is none, the user shows Volume automation on it and picks Mix > Create Track Automation > Create 1 Automation Point for Visible Parameter. A part can be silenced in a section with `--db -80`.
+
+**A few MIDI notes.** Select the region, then Window > Open Event List. `notes.py ... read --region NAME` lists the notes; write the plan as its help says, show it, then `apply`. In a looped region every repeat changes: convert loops to regions first if only one should.
 
 To insert a plug-in that is part of an approved fix: first run the `logic_ax.py ... read` command from step 2; if it refuses, stop. Then `logic_plugins get_inventory` with `"reveal_mixer": true`, then `logic_mixer insert_plugin {"track": N, "slot": S, "plugin_name": "Channel EQ", "confirmed": true}`, not `insert_verified`. The user removes it to undo.
 

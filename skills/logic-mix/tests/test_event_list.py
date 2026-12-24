@@ -22,16 +22,17 @@ NOTES = [(65, 1, 1, 18, 50, 90, 2, 3, 1, 232), (65, 1, 1, 24, 60, 93, 2, 0, 1, 6
 class FakeLogic:
     """A list of rows. Shows `page` rows from the scroll position on, sorts by position after every change."""
 
-    def __init__(self, rows, columns, page=1000, ignore=False):
+    def __init__(self, rows, columns, page=1000, ignore=0):  # ignore=3: every third step does nothing
         self.data = [list(r) for r in rows]
         self.columns, self.page, self.ignore = columns, page, ignore
-        self.scroll, self.selected, self.seen = 0.0, [], []
+        self.scroll, self.selected, self.seen, self.asked = 0.0, [], [], 0
         self.table = {"AXRole": "AXTable"}
         self.bar = {"AXRole": "AXScrollBar", "AXOrientation": "AXVerticalOrientation"}
         self.area = {"AXRole": "AXScrollArea", "children": [self.table, self.bar]}
         self.table["AXParent"] = self.bar["AXParent"] = self.area
         self.window = {"AXRole": "AXWindow", "children": [self.area]}
         self.ax = SimpleNamespace(AXUIElementPerformAction=self.act, AXUIElementSetAttributeValue=self.select)
+        self.app, self.focus, self.front = {}, True, True
         self.sort()
 
     def sort(self):
@@ -41,13 +42,18 @@ class FakeLogic:
         return round(self.scroll * max(0, len(self.data) - self.page))
 
     def get(self, e, attribute):
+        if e is self.app and attribute == "AXFrontmost":
+            return self.front
+        if e is self.app:
+            return {"AXFocusedWindow": self.window, "AXFocusedUIElement": self.table}[attribute] if self.focus else None
         if e is self.bar and attribute == "AXValue":
             return self.scroll
-        if e is self.table and attribute == "AXRows":
-            return [{"AXRole": "AXRow", "row": r, "shown": self.first() <= i < self.first() + self.page}
+        if e is self.table and attribute in ("AXRows", "AXVisibleRows", "AXSelectedRows"):
+            rows = [{"AXRole": "AXRow", "row": r, "AXIndex": i, "shown": self.first() <= i < self.first() + self.page}
                     for i, r in enumerate(self.data)]
-        if e is self.table and attribute == "AXSelectedRows":
-            return [{"AXRole": "AXRow", "row": r, "shown": True} for r in self.selected]
+            if attribute == "AXVisibleRows":
+                return [r for r in rows if r["shown"]]
+            return rows if attribute == "AXRows" else [r for r in rows if any(r["row"] is s for s in self.selected)]
         if "field" in e and attribute == "AXValue":
             return float(e["row"][e["field"]])
         if "field" in e and attribute == "AXValueDescription":
@@ -66,7 +72,8 @@ class FakeLogic:
         return cells
 
     def put(self, e, value):
-        if self.ignore:
+        self.asked += 1
+        if self.ignore and self.asked % self.ignore == 0:
             return
         e["row"][e["field"]] = value
         self.seen.append(tuple(e["row"]))
@@ -83,16 +90,19 @@ class FakeLogic:
             self.put(e, int(value))
 
     def act(self, e, action):
-        self.put(e, e["row"][e["field"]] + (10 if action == "AXIncrement" else -10))
+        if action != "AXRaise":
+            self.put(e, e["row"][e["field"]] + (10 if action == "AXIncrement" else -10))
 
     def select(self, e, attribute, rows):
-        self.selected = [r["row"] for r in rows]
+        if attribute == "AXSelectedRows":
+            self.selected = [r["row"] for r in rows]
 
     def rows(self):
         return sorted(tuple(r) for r in self.data)
 
     def create(self):
         self.data.append([126, 1, 4, 11, 1, 0, 64])
+        self.selected = [self.data[-1]]
         self.sort()
 
     def delete(self):
@@ -104,8 +114,8 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda seconds: None)
 
 
-def events(fake, in_front=lambda: "Logic Pro"):
-    return event_list.EventList(fake, fake.window, fake.columns, in_front)
+def events(fake):
+    return event_list.EventList(fake, fake.window, fake.columns)
 
 
 def test_reading_scrolls_until_every_row_was_seen():
@@ -113,6 +123,11 @@ def test_reading_scrolls_until_every_row_was_seen():
     fake = FakeLogic(rows, automation.COLUMNS, page=9)
     assert events(fake).read() == (rows, 0)
     assert events(fake).find(rows[-1])
+
+
+def test_a_screen_that_is_off_is_not_an_empty_list():
+    with pytest.raises(SystemExit, match="screen is off"):
+        events(FakeLogic(V5C, automation.COLUMNS, page=0)).read()
 
 
 def test_position_and_ticks():
@@ -139,14 +154,36 @@ def test_ride_refuses():
     assert automation.shift(0, 3, SCALE) == 0
 
 
-def test_apply_then_undo_and_never_solo():
+def test_apply_then_undo_and_nothing_but_volume_is_touched():
     fake = FakeLogic(V5C, automation.COLUMNS, page=3)
     plan, log = automation.plan_ride(V5C, 37, 60, 2, SCALE), []
     automation.apply_plan(events(fake), fake.create, plan, log)
     assert fake.rows() == sorted(V5C[:2] + V5C[3:] + [(37, 1, 1, 239, 1, 7, 94), (36, 4, 4, 240, 1, 7, 89),
                                  (37, 1, 1, 1, 1, 7, 100), (60, 4, 4, 240, 1, 7, 94), (61, 1, 1, 1, 1, 7, 82)])
-    assert not [r for r in fake.seen if r[automation.NUM] == 3] and log
-    automation.undo_plan(events(fake), plan, fake.delete)
+    own = [r for r in fake.seen if r[automation.CH] == 1]
+    assert max(r[automation.NUM] for r in own) == 7  # 10 is pan: passing it set LinnDrum hard left on 2026-12-24
+    assert all(r[automation.VAL] == 0 for r in own if 0 < r[automation.NUM] < 7) and log  # 3 is solo
+    assert automation.undo_plan(events(fake), {"plan": plan, "steps": log}, fake.delete) == []
+    assert fake.rows() == sorted(V5C)
+
+
+@pytest.mark.parametrize("part", [0.01, 0.1, 0.3, 0.5, 0.8, 0.98])  # 0.98: while changing the point that existed
+def test_undo_after_an_apply_that_was_cut_short(part):
+    whole = FakeLogic(V5C, automation.COLUMNS)
+    automation.apply_plan(events(whole), whole.create, automation.plan_ride(V5C, 37, 60, 2, SCALE), [])
+    fake = FakeLogic(V5C, automation.COLUMNS, page=3)
+    plan, log, list_ = automation.plan_ride(V5C, 37, 60, 2, SCALE), [], events(fake)
+    guard = list_.guard
+
+    def cut():
+        fake.front = len(fake.seen) < part * len(whole.seen)
+        guard()
+
+    list_.guard = cut
+    with pytest.raises(SystemExit, match="another app"):
+        automation.apply_plan(list_, fake.create, plan, log)
+    fake.front = True
+    assert automation.undo_plan(events(fake), {"plan": plan, "steps": log}, fake.delete) == []
     assert fake.rows() == sorted(V5C)
 
 
@@ -160,15 +197,22 @@ def test_an_old_plan_changes_nothing():
 
 def test_stops_when_another_app_comes_to_the_front():
     fake = FakeLogic(V5C, automation.COLUMNS)
-    with pytest.raises(SystemExit, match="iTerm2 is in front"):
-        events(fake, lambda: "iTerm2").change(V5C[0], 6, 95)
+    fake.front = False
+    with pytest.raises(SystemExit, match="another app is in front"):
+        events(fake).change(V5C[0], 6, 95)
     assert fake.seen == []
 
 
 def test_stops_when_logic_ignores_the_change():
-    fake = FakeLogic(V5C, automation.COLUMNS, ignore=True)
+    fake = FakeLogic(V5C, automation.COLUMNS, ignore=1)
     with pytest.raises(SystemExit, match="Undo History"):
         events(fake).change(V5C[0], 6, 95)
+
+
+def test_a_step_logic_missed_is_repeated():
+    fake = FakeLogic(V5C, automation.COLUMNS, ignore=3)
+    assert events(fake).change(V5C[0], 6, 60)[6] == 60
+    assert (28, 4, 1, 183, 1, 7, 60) in fake.rows()
 
 
 def test_two_equal_rows_are_refused():
@@ -183,6 +227,13 @@ def test_delete_refuses_when_more_is_selected():
     with pytest.raises(SystemExit, match="nothing deleted"):
         events(fake).delete(V5C[0], fake.delete)
     assert fake.rows() == sorted(V5C)
+
+
+def test_no_delete_key_unless_the_list_has_the_keyboard():
+    fake = FakeLogic(V5C, automation.COLUMNS)
+    fake.focus = False
+    with pytest.raises(SystemExit, match="no key pressed"):
+        events(fake).delete(V5C[0], lambda: pytest.fail("pressed Delete"))
 
 
 def test_notes_change_and_come_back():

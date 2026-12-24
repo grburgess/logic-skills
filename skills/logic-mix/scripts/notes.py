@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# NOT PROVEN LIVE in this form. The method moved and softened the piano notes in "Too Familiar" v5 on 2026-12-23.
+# Worked live 2026-12-24 on a throwaway copy (Logic 13.0.1): one note moved, shortened and softened, one made louder,
+# read back and undone to the exact start.
 # /// script
 # requires-python = ">=3.10"
 # dependencies = ["pyobjc-framework-ApplicationServices"]

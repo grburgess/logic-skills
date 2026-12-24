@@ -82,7 +82,7 @@ Aim for 700 words, not counting "Ideas to try". Cut wording, never a producer no
 
 ## Listening tests
 
-Mutes may be tried together, all restored at once, or one at a time under the one approval, each restored before the next. The user does a section-only mute. Drop a test on a part that is silent in that section.
+Mutes may be tried together, all restored at once, or one at a time under the one approval, each restored before the next. A section-only mute is `automation.py ride --db -80`, or the user mutes the region. Drop a test on a part that is silent in that section.
 
 ## Consultant ideas
 

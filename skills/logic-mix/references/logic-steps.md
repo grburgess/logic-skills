@@ -26,6 +26,8 @@ From the sessions of 2026-12-22. "Worked live" describes the method. "Test copy"
 | Open a plug-in and set its view to Controls | `inserts.py open`, then `live.py controls-view --window STRIP` (logic-master) | throwaway copy 2026-12-24: 5 Soundtoys on 3 strips; wrong name refused; the "Plug-ins load as needed" notice closed by the script, but the retry in the same run is newer and not seen live | User does it |
 | Plug-in names on every strip | `inserts.py list` | throwaway copy 2026-12-24: all 19 strips. A loaded name is cut to 10 letters | User lists the inserts |
 | Third-party parameters | `plugin_params.py` | throwaway copy 2026-12-24: Decapitator, EchoBoy, Radiator, SuperPlate read and written; EffectRack read only, contents not visible (`soundtoys.md`). Warmy read 2026-12-23 | User sets them by hand |
+| Volume automation: read, change one section, undo | `automation.py` | throwaway copy 2026-12-24: 2 tracks, 3 plans, all read back and undone exactly. Pan, sends and plug-in automation are read only | User draws it: give track, bars and values |
+| MIDI notes: timing, length, loudness | `notes.py` | throwaway copy 2026-12-24: 2 of 2 and undone. Pitch, new notes and deleting are not offered | User edits them in the Piano Roll |
 | Insert a plug-in | `logic_mixer insert_plugin` after `get_inventory` with `reveal_mixer` | worked live (5 of 7; also handover) | User inserts it |
 | Insert a plug-in | `insert_verified` | failed; do not use | User inserts it |
 | Close a stuck popup menu | Escape, Logic frontmost | worked live in another session, reported in the handover | Click outside the menu |
@@ -45,4 +47,7 @@ From the sessions of 2026-12-22. "Worked live" describes the method. "Test copy"
 - Mono strips may need the Mono configuration when a plug-in is inserted.
 - An open popup menu blocks every later call: close it with Escape while Logic is frontmost.
 - The bounce range follows the selected regions, and selecting a strip selects its regions. `bounce.applescript` first clears the selection, or stops.
-- A captured value for an automated fader is only a snapshot at the playhead position, so it is not an undo value. Before drawing automation, the user saves a backup with File > Save A Copy As; undo with Logic's Undo, or from that backup.
+- A captured value for an automated fader is only a snapshot at the playhead position, so it is not an undo value. `automation.py undo` puts back what it wrote. Before drawing automation by hand, the user saves a backup with File > Save A Copy As.
+- In the event list each number acts on the strip at once: 3 solo, 7 volume, 8 balance, 9 mute, 10 pan. A new point that passed 10 set a track hard left, and undo did not bring the pan back. `automation.py` never goes past 7 and checks the strip.
+- A Delete key goes to the window that has the keyboard. In the Mixer it offers to delete channel strips: check the focus first, as `event_list.py` does.
+- The Mac locks itself after a few minutes without a key press, and Logic then shows no windows to a script. Before a long run: `caffeinate -d -i -u -t 3600 &`, and stop it afterwards.
