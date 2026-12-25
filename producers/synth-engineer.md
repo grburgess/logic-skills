@@ -112,7 +112,7 @@ Line numbers are for Read offset and limit.
 - How much drift or delay is too much. The limits in `synth_check.py` come from made-up audio.
 - Apple's advice for a separate audio track beside External Instrument.
 - EQ or compressor settings for a synth recorded alone: the sources give almost no numbers.
-- What this user wants most from synths; the priorities they gave were for the bass.
+- Synths as texture between distorted guitars: no source opened here speaks about it.
 
 ## Unverified
 

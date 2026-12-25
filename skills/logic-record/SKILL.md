@@ -15,7 +15,7 @@ The safety rules in `/Users/jburgess/.claude/skills/logic-mix/SKILL.md` apply: r
 ## What matters to the user
 
 **Bass**: clarity, sitting right in the mix, sitting right with any kick (2026-12-24). Edits serve those.
-**Synth**: not said yet. Ask what the part is for, and whether loose tuning is meant.
+**Synth**: in their mix of industrial electronic music and rock, usually a bass-like sound or a texture (2026-12-25). Ask which: the bass must be clear, a texture may be dirty. Either may drift on purpose, to unsettle: ask before treating drift as a fault.
 
 ## 1. Project
 
