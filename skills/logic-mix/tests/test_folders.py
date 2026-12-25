@@ -54,6 +54,15 @@ def test_song_from_a_template_leaves_the_template_alone(tmp_path, original):
     assert (made / "ProjectData").read_text() == "recorded" and (original / "ProjectData").read_text() == "music"
 
 
+def test_drums_makes_one_folder_and_touches_no_project(tmp_path, original):
+    folders.main(["drums", "--song", "song", "--version", "1"])
+    assert [p.name for p in (tmp_path / "work/song/drums v1").iterdir()] == ["stems"]
+    assert [p.name for p in (tmp_path / "Logic").iterdir()] == ["song.logicx"]
+    for version, why in (("1", "already exists"), ("../2", "may not")):
+        with pytest.raises(SystemExit, match=why):
+            folders.main(["drums", "--song", "song", "--version", version])
+
+
 @pytest.mark.parametrize("name", ["a/b", "..", ".x", " "])
 def test_unsafe_names(tmp_path, original, name):
     with pytest.raises(SystemExit, match="may not"):

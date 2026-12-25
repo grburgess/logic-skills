@@ -36,6 +36,7 @@ The mix skill builds this page for every mix, before it asks for approval. The c
 | The consultant | Trent Reznor |
 | The bass engineer | Nobody in particular: articles and interviews by Dave Lockwood, Paul White, Justin Meldal-Johnsen and Andrew Scheps |
 | The synth engineer | Nobody in particular: articles and interviews by Dave Lockwood, Tom Flint, Paul Ward, Brendan Gregoriy and Trent Reznor, and the makers' manuals |
+| The drum designer | Nobody in particular, with Nine Inch Nails in the middle: interviews with Trent Reznor, Atticus Ross, Alan Moulder, Sean Beavan, Roger Linn, Stephen Morris, and articles in Sound on Sound and Modern Drummer |
 | The mastering engineer | Nobody in particular: the published methods of Bernie Grundman, Bob Ludwig, Bob Katz and Emily Lazar |
 
 They are AI agents based on published interviews and records, with sources in `producers/`. They are not the real people,
@@ -75,6 +76,7 @@ length or loudness of MIDI notes. Pan and send automation, new notes and audio e
 | `skills/logic-mix` | Balance, pan, EQ and compression on a copy of a song, then a stereo mix WAV |
 | `skills/logic-master` | Master that WAV in a copy of my master session |
 | `skills/logic-record` | Set up and check a recording of a bass or a mono hardware synth, and fit it to the song. Not yet used on a real take |
+| `skills/logic-drums` | Write MIDI drum parts that fit the song, hear two or three over it on a local page, drag the MIDI in. Not yet used on a real song |
 | `agents/`, `producers/` | The advisers, and their sourced dossiers; `logic-intern`, which only does simple jobs from an approved list |
 | `docs/make-an-adviser.md` | How to make your own producer, engineer or consultant |
 | `docs/controlling-logic.md` | **Start here before writing any new Logic code**: what works, which script does it, what does not |

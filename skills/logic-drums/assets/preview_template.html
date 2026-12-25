@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--fog:#e7eaee;--card:#fff;--ink:#1a2133;--muted:#535d75;--line:#d3d8e2;
+  --night:#151a31;--night2:#232a4a;--moon:#eef0f7;--dawn:#f4bd84;--accent:#2c478f;--warn:#b3261e;
+  --serif:"Iowan Old Style","Palatino Nova",Palatino,Georgia,serif;
+  --sans:"Avenir Next",Avenir,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.55 var(--sans);overflow-wrap:break-word}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5vw,44px);margin-top:28px}
+h2{font-size:26px}
+h3{font-size:16px;margin:20px 0 4px}
+p{margin:8px 0;max-width:72ch}
+ul{padding-left:20px;margin:4px 0;max-width:80ch}
+.muted{color:var(--muted);font-size:14px}
+button,textarea,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;line-height:1.35}
+button:hover{border-color:var(--accent)}
+button:disabled{cursor:wait;opacity:.6}
+:focus-visible{outline:3px solid #e0862f;outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dock{position:sticky;top:0;z-index:5;background:var(--night);color:var(--moon);padding:12px 0;margin-top:20px;box-shadow:0 6px 18px #151a3140}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.row+.row{margin-top:8px}
+.dock button{background:var(--night2);color:var(--moon);border-color:#454e7a}
+.dock button[aria-pressed="true"]{background:var(--dawn);border-color:var(--dawn);color:var(--night)}
+#play{min-width:92px;font-weight:700}
+#clock{font-family:var(--mono);min-width:11ch}
+.lab{font-size:13px;color:#b9c0da;min-width:92px}
+.dock label{display:flex;gap:8px;align-items:center;font-size:14px}
+.card{background:var(--card);border-radius:12px;padding:20px 22px 22px;margin:22px 0;scroll-margin-top:190px}
+.card.on{box-shadow:0 0 0 3px var(--dawn)}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.grid{overflow-x:auto;padding-bottom:4px}
+.lane{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:center;min-width:560px}
+.lane span{font:12px var(--mono);color:var(--muted);text-align:right}
+.steps{display:flex;gap:2px;height:18px;margin:1px 0}
+.steps i{flex:1;border-radius:2px;background:#eceff4}
+.steps i.beat{background:#dde2eb}
+.steps i.bar{margin-left:6px}
+.steps i.g{background:linear-gradient(0deg,#9fb0dd 34%,#eceff4 34%)}
+.steps i.s{background:linear-gradient(0deg,#7189cb 60%,#eceff4 60%)}
+.steps i.x{background:#4463b4}
+.steps i.X{background:#14255a}
+.steps i.now{box-shadow:0 0 0 2px var(--dawn)}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:6px;padding:8px}
+#answer{width:100%;min-height:120px;font:13px/1.5 var(--mono)}
+.limits{border-left:4px solid var(--dawn);padding-left:14px;margin:18px 0}
+footer{padding:10px 0 50px}
+@media (max-width:640px){.lab{min-width:100%}.dock{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p>Press play, then switch between the song as it is and each idea while it runs. The song stays equally loud; only the drums come and go.</p>
+</div>
+<div class="dock"><div class="wrap">
+  <div class="row"><button id="play" disabled>Loading</button><span id="clock"></span><span id="parts" class="row"></span></div>
+  <div class="row"><span class="lab">You hear</span><span id="hear" class="row"></span>
+    <button id="alone" aria-pressed="false">Drums alone</button>
+    <label>New drums <input id="level" type="range" min="-12" max="6" step="0.5" value="0"> <span id="leveltext">0 dB</span></label></div>
+</div></div>
+<main class="wrap">
+  <div id="ideas"></div>
+  <h2>Your answer</h2>
+  <p>Paste this into the chat. Nothing is sent from this page.</p>
+  <textarea id="answer" readonly aria-label="Your answer as text"></textarea>
+  <p><button id="copy">Copy</button> <span id="copied" class="muted" role="status"></span></p>
+  <div class="limits"><p><strong>What this preview leaves out.</strong> It plays the real samples of Logic's kits, but without channel strips, room or buses.
+  How soft a soft hit is, and any grit, are estimates. The drum level is a starting point: use the slider before you judge a part as too loud or too weak.</p><ul id="notes"></ul></div>
+</main>
+<footer class="wrap muted">This page and its audio stay on this Mac. Keyboard: space plays and stops, 0 is the song as it is, 1 to 9 are the ideas.</footer>
+<script>
+const D = __DATA__, A = __AUDIO__;
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const letter = i => String.fromCharCode(65 + i);
+const total = D.bars * D.bar;
+const state = {hear: -1, alone: false, playing: false, at: 0, started: 0, loop: null, level: D.ideas.map(() => 0),
+  verdict: D.ideas.map(() => ''), words: D.ideas.map(() => '')};
+let ctx, buffers = {}, live = {}, gains = {};
+
+function bytes(text) { const raw = atob(text), out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out.buffer; }
+async function load() {
+  try {
+    ctx = new AudioContext();
+    await Promise.all(Object.entries(A).map(async ([name, text]) => { buffers[name] = await ctx.decodeAudioData(bytes(text)); }));
+    $('play').disabled = false; $('play').textContent = 'Play';
+  } catch (e) { $('play').textContent = 'No audio'; $('clock').textContent = 'This browser could not read the audio: ' + e.message; }
+}
+function wantedGain(name) {
+  const idea = D.ideas[state.hear];
+  if (name === 'song') return state.alone && idea ? 0 : 1;
+  if (name.startsWith('stem:')) return (state.alone && idea) || (idea && idea.without.includes(name.slice(5))) ? 0 : 1;
+  const i = Number(name.slice(6));
+  return i === state.hear ? 10 ** (state.level[i] / 20) : 0;
+}
+function applyGains() { for (const n in gains) gains[n].gain.setTargetAtTime(wantedGain(n), ctx.currentTime, 0.01); }
+function position() {
+  if (!state.playing) return state.at;
+  let t = state.at + Math.max(0, ctx.currentTime - state.started);
+  if (state.loop && t >= state.loop[1]) t = state.loop[0] + (t - state.loop[0]) % (state.loop[1] - state.loop[0]);
+  return t;
+}
+function halt() { for (const n in live) live[n].stop(); live = {}; gains = {}; }
+async function start() {
+  await ctx.resume(); halt();
+  const when = ctx.currentTime + 0.06;
+  for (const n in buffers) {
+    const source = new AudioBufferSourceNode(ctx, {buffer: buffers[n]}), gain = new GainNode(ctx, {gain: wantedGain(n)});
+    if (state.loop) Object.assign(source, {loop: true, loopStart: state.loop[0], loopEnd: state.loop[1]});
+    source.connect(gain).connect(ctx.destination); source.start(when, state.at);
+    live[n] = source; gains[n] = gain;
+  }
+  state.started = when; state.playing = true; draw();
+}
+function stop() { state.at = position(); if (state.at >= total) state.at = state.loop ? state.loop[0] : 0; state.playing = false; halt(); draw(); }
+function choose(i) { state.hear = i; if (state.playing) applyGains(); draw(); }
+function section(range, button) {
+  const same = button.getAttribute('aria-pressed') === 'true', was = state.playing;
+  if (was) stop();
+  state.loop = same ? null : range; if (!same) state.at = range[0];
+  document.querySelectorAll('#parts button').forEach(b => b.setAttribute('aria-pressed', b === button && !same));
+  if (was) start(); else draw();
+}
+function draw() {
+  $('play').textContent = state.playing ? 'Stop' : 'Play';
+  document.querySelectorAll('#hear button').forEach((b, i) => b.setAttribute('aria-pressed', i - 1 === state.hear));
+  document.querySelectorAll('.card').forEach((c, i) => c.classList.toggle('on', i === state.hear));
+  $('alone').setAttribute('aria-pressed', state.alone); $('alone').disabled = $('level').disabled = state.hear < 0;
+  const level = state.level[state.hear] ?? 0; $('level').value = level; $('leveltext').textContent = (level > 0 ? '+' : '') + level + ' dB';
+  answer();
+}
+function answer() {
+  $('answer').value = [`Drum ideas for ${D.title}:`, ...D.ideas.map((d, i) => `${letter(i)} "${d.name}": ${state.verdict[i] || 'not answered'}`
+    + (state.level[i] ? `, drums ${state.level[i] > 0 ? '+' : ''}${state.level[i]} dB` : '') + (state.words[i].trim() ? `. ${state.words[i].trim()}` : ''))].join('\n');
+}
+function tick() {
+  const t = Math.min(position(), total), bar = Math.min(D.bars, Math.floor(t / D.bar) + 1), inside = t / D.bar - (bar - 1);
+  const place = D.sections.find(s => bar >= s.from && bar <= s.to);
+  if (ctx && !$('play').disabled) $('clock').textContent = `bar ${bar} of ${D.bars}${place ? ', ' + place.name : ''}`;
+  if (state.playing && position() >= total) { stop(); }
+  document.querySelectorAll('.steps i.now').forEach(e => e.classList.remove('now'));
+  if (state.playing && state.hear >= 0) document.querySelectorAll(`#idea${state.hear} .pattern`).forEach(p => {
+    const from = JSON.parse(p.dataset.at).find(r => bar >= r[0] && bar <= r[1]); if (!from) return;
+    const step = Math.floor((((bar - from[0]) % p.dataset.bars) + inside) * p.dataset.steps);
+    p.querySelectorAll('.steps').forEach(s => { if (!s.dataset.own) s.children[step]?.classList.add('now'); });
+  });
+  requestAnimationFrame(tick);
+}
+function pattern(g) {
+  const ranges = g.where === 'none' ? [] : g.where.split(', ').map(r => { const [a, b] = r.split('-').map(Number); return [a, b || a]; });
+  const box = el('div', {className: 'pattern'}); Object.assign(box.dataset, {bars: g.bars, steps: g.steps, at: JSON.stringify(ranges)});
+  box.append(el('h3', {textContent: `${g.name}: bar ${g.where}`}));
+  const grid = el('div', {className: 'grid'});
+  for (const r of g.rows) {
+    const steps = el('div', {className: 'steps'}); if (r.own) steps.dataset.own = 1;
+    [...r.marks].forEach((m, i) => { const inBar = i % g.steps, beat = inBar % (g.steps % 3 ? 4 : g.steps / 4) === 0;
+      steps.append(el('i', {className: [m === '.' ? '' : m, beat ? 'beat' : '', i && !inBar ? 'bar' : ''].join(' ')})); });
+    grid.append(el('div', {className: 'lane'}, el('span', {textContent: r.lane + (r.own ? ' *' : '')}), steps));
+  }
+  box.append(grid);
+  if (g.rows.some(r => r.own)) box.append(el('p', {className: 'muted', textContent: '* repeats at its own length, so it falls differently each time; the picture shows the first time.'}));
+  return box;
+}
+function card(d, i) {
+  const listen = el('button', {textContent: `Hear ${letter(i)}`, onclick: () => { choose(i); if (!state.playing) start(); }});
+  const kits = Object.entries(d.kits).map(([t, k]) => `${t}: ${k}`).join('; ');
+  const set = Object.entries(d.settings).flatMap(([kind, all]) => ['swing', 'late', 'vary'].includes(kind) ? [] :
+    Object.entries(all).map(([t, v]) => `${t}: ${{level: `${v > 0 ? '+' : ''}${v} dB`, tune: `tune ${v > 0 ? '+' : ''}${v} semitones`, grit: `grit ${v} of 10 (a saturation plug-in in Logic)`}[kind]}`));
+  const words = el('textarea', {placeholder: 'What would you change? Name the bar if you can.', oninput: e => { state.words[i] = e.target.value; answer(); }});
+  words.setAttribute('aria-label', `Notes on idea ${letter(i)}`);
+  const row = el('div', {className: 'row'});
+  for (const v of ['use it', 'use it, with changes', 'no']) row.append(el('button', {textContent: v, onclick: e => {
+    state.verdict[i] = state.verdict[i] === v ? '' : v;
+    row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === state.verdict[i])); answer(); }}));
+  return el('section', {className: 'card', id: `idea${i}`},
+    el('div', {className: 'head'}, el('h2', {textContent: `${letter(i)}. ${d.name}`}), listen),
+    el('p', {textContent: d.about}),
+    el('p', {className: 'muted', textContent: `Kits: ${kits}.` + (d.without.length ? ` Played without: ${d.without.join(', ')}.` : '')}),
+    ...d.grids.map(pattern),
+    set.length ? el('h3', {textContent: 'Heard here, to set by hand in Logic'}) : null,
+    set.length ? el('ul', {}, ...set.map(s => el('li', {textContent: s}))) : null,
+    d.sounds.length ? el('h3', {textContent: 'Not heard here, to set in Logic'}) : null,
+    d.sounds.length ? el('ul', {}, ...d.sounds.map(s => el('li', {textContent: s}))) : null,
+    el('h3', {textContent: 'Your verdict'}), row, el('p', {}, words));
+}
+$('title').textContent = D.title;
+$('hear').append(el('button', {textContent: 'Song as it is', onclick: () => choose(-1)}), ...D.ideas.map((d, i) => el('button', {textContent: `With ${letter(i)}`, onclick: () => choose(i)})));
+$('parts').append(...D.sections.map(s => el('button', {textContent: s.name, title: `Repeat bars ${s.from} to ${s.to}`, onclick: e => section([(s.from - 1) * D.bar, s.to * D.bar], e.target)})));
+document.querySelectorAll('#parts button').forEach(b => b.setAttribute('aria-pressed', false));
+$('ideas').append(...D.ideas.map(card));
+$('notes').append(...D.notes.map(n => el('li', {textContent: n})));
+$('play').onclick = () => state.playing ? stop() : start();
+$('alone').onclick = () => { state.alone = !state.alone; if (state.playing) applyGains(); draw(); };
+$('level').oninput = e => { state.level[state.hear] = Number(e.target.value); if (state.playing) applyGains(); draw(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('answer').value); } catch { $('answer').select(); document.execCommand('copy'); } $('copied').textContent = 'Copied.'; };
+addEventListener('pointerup', () => setTimeout(() => { if (/BUTTON|INPUT/.test(document.activeElement.tagName)) document.activeElement.blur(); }));  // so that the space bar still plays and stops
+addEventListener('keydown', e => {
+  if (/TEXTAREA|INPUT|BUTTON/.test(e.target.tagName) && !(e.target.tagName === 'BUTTON' && /\d/.test(e.key)) || $('play').disabled) return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  else if (/^\d$/.test(e.key) && Number(e.key) <= D.ideas.length) choose(Number(e.key) - 1);
+});
+draw(); $('play').textContent = 'Loading'; load(); tick();
+window.page = {state, buffers, position, start, stop, choose, ctx: () => ctx, gains: () => gains};
+</script>
+</body>
+</html>

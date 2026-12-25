@@ -14,6 +14,7 @@ AGENTS = {
     "mastering-engineer": "mastering-engineer",
     "bass-engineer": "bass-engineer",
     "synth-engineer": "synth-engineer",
+    "drum-designer": "drum-designer",
 }
 
 

@@ -4,9 +4,11 @@
   folders.py mix --song SONG --version N --original PROJECT.logicx
   folders.py song --song SONG --original TEMPLATE.logicx
   folders.py throwaway --name NAME --original PROJECT.logicx
+  folders.py drums --song SONG --version N
 
 ~/Music/Logic/<song>/              project copies of a song ("<song> - mix vN.logicx") and its notes file, nothing else
 ~/logic-work/<song>/mix vN/        bounces, stems, measurements, review pages, copy-record.json (also "master vN")
+~/logic-work/<song>/drums vN/      drum ideas: exported stems and MIDI, song map, parts, listening page, MIDI for Logic
 ~/logic-work/throwaway/            test projects, each in its own folder
 ~/Documents/production/...         finished files only (test, mix, master)
 
@@ -72,6 +74,14 @@ def throwaway(name, original):
     print(f"copy: {copy}\nrecord: {folder / 'copy-record.json'}")
 
 
+def drums(song, version):
+    work = WORK / safe(song) / f"drums v{safe(version)}"
+    if work.exists():
+        raise SystemExit(f"already exists, nothing made: {work}")
+    (work / "stems").mkdir(parents=True)
+    print(f"export the stems and MIDI to: {work / 'stems'}\ndrums folder: {work}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -84,7 +94,12 @@ def main(argv=None):
     t.add_argument("--name", required=True)
     for p in (m, s, t):
         p.add_argument("--original", required=True)
+    d = commands.add_parser("drums")
+    d.add_argument("--song", required=True)
+    d.add_argument("--version", required=True)
     args = parser.parse_args(argv)
+    if args.command == "drums":
+        return drums(args.song, args.version)
     original = Path(args.original).resolve()
     if original.suffix != ".logicx" or not original.is_dir():
         raise SystemExit(f"not a Logic project: {original}")
