@@ -117,7 +117,7 @@ Read `references/agents.md` first.
 
 Ask the song's feeling, what bothers the user now, any reference track, and the song's sections with start bars, tempo and meter; unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
 
-Call `rick-rubin-producer` then `brendan-obrien-engineer` every mix, and `trent-reznor-consultant` when that file says. The engineer always receives the phase results and says what, if anything, they change. If the user complains about a live bass or how it sits with the kick, follow steps 4 and 5 of `/Users/jburgess/.claude/skills/logic-record/SKILL.md` (`bass-engineer`) before the engineer's plan, and put its moves into that one plan: no separate approval.
+Call `rick-rubin-producer` then `brendan-obrien-engineer` every mix, and `trent-reznor-consultant` when that file says. The engineer always receives the phase results and says what, if anything, they change. If the user complains about a live bass or how it sits with the kick, follow steps 4 and 5 of `/Users/jburgess/.claude/skills/logic-record/SKILL.md` (`bass-engineer`) before the engineer's plan, and put its moves into that one plan: no separate approval. Do the same with `synth-engineer` for a recorded hardware synth.
 
 If the producer is unavailable, tell the user; do not substitute your own taste.
 
