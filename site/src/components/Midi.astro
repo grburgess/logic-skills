@@ -51,6 +51,7 @@ const bass = steps(data.bass), N = bass.length;
       if (busy) return;
       busy = true; sweep = 0;
       try {
+        if ('audioSession' in navigator) (navigator as any).audioSession.type = 'playback'; // or an iPhone on silent plays nothing
         context ??= new AudioContext(); await context.resume();
         if (!buffers.length) {
           said.textContent = 'Loading';
