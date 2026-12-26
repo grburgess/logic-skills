@@ -85,7 +85,7 @@ tools: Read
 Keep `tools: Read`. An adviser gives opinions; it never touches Logic and never writes its own notebook.
 (`logic-intern` is not an adviser: it may use the shell, but a hook in its file refuses every command except `intern.py`.
 Claude Code skips such hooks for agents kept in a project's own `.claude/agents` until you trust that folder;
-`install.sh` puts it in `~/.claude/agents`, where the hook runs. Change the path in the hook to your own.)
+`install.sh` puts it in `~/.claude/agents`, where the hook runs.)
 
 Then these parts:
 
@@ -102,7 +102,7 @@ Then these parts:
 9. **Its notebook.** Copy this part word for word and change the name. It says that past songs are hints, and that the
    adviser says what it thinks even if you chose differently last time.
 
-Use full paths for the dossier and notebooks (`/Users/<you>/.claude/producers/...`). The existing files have the author's.
+Write the paths of the dossier and notebooks as `~/.claude/producers/...`, as the existing files do.
 
 ## 4. Connect it
 

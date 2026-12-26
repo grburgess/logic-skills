@@ -8,3 +8,6 @@ __pycache__/
 *.partial
 .env
 producers/notebooks/
+site/node_modules/
+site/dist/
+site/.astro/

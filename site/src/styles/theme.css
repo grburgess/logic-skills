@@ -1,0 +1,36 @@
+/* Colours mean who acts: ember is you, brass the advisers, steel the scripts. */
+:root, :root[data-theme='dark'] {
+  --ember: #ee5d40; --brass: #d5a75e; --steel: #87a8be; --display: Michroma, 'Helvetica Neue', sans-serif;
+  --sl-font: 'Helvetica Neue', Helvetica, Arial, sans-serif; --sl-font-mono: Menlo, Consolas, monospace;
+  --sl-color-bg: #0f1217; --sl-color-bg-nav: #0f1217; --sl-color-bg-sidebar: #0f1217; --sl-color-bg-inline-code: #232a33;
+  --sl-color-text: #dfe4e8; --sl-color-white: #f1f4f6; --sl-color-gray-1: #e4e8eb; --sl-color-gray-2: #c5cbd2; --sl-color-gray-3: #a0a7b3;
+  --sl-color-gray-4: #6d7480; --sl-color-gray-5: #2b323c; --sl-color-gray-6: #161b22; --sl-color-black: #0f1217;
+  --sl-color-accent: #ee5d40; --sl-color-accent-high: #ff9a83; --sl-color-accent-low: #3a1a13; --sl-color-text-accent: #ff9a83;
+  --sl-color-hairline: #2b323c; --sl-color-hairline-light: #2b323c; --sl-color-hairline-shade: #2b323c;
+  --sl-text-base: 1.0625rem; --sl-text-sm: 1rem; --sl-text-xs: 1rem; --sl-content-width: 48rem;
+}
+h1, h2, .site-title, .sidebar-content summary .large { font-family: var(--display); font-weight: 400; letter-spacing: -0.045em; line-height: 1.1; text-wrap: balance; }
+.site-title { color: var(--sl-color-white); line-height: 1.6; }
+.site-title span { overflow: visible; }
+h1#_top { font-size: clamp(2.1rem, 5.5vw, 3.9rem); }
+.sl-markdown-content h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin-top: 3.4rem; }
+.sl-markdown-content h3 { font-size: 1.25rem; font-weight: 700; }
+.sidebar-content a[aria-current='page'] { background: none; color: var(--sl-color-white); font-weight: 700; box-shadow: inset 3px 0 0 var(--ember); border-radius: 0; }
+.starlight-aside { border-radius: 10px; border: 0; }
+.starlight-aside--caution { background: #2a1815; color: #ffd9cf; } .starlight-aside--caution .starlight-aside__title { color: #ffd9cf; }
+.starlight-aside--note { background: #2a2417; color: #f3e3c4; } .starlight-aside--note .starlight-aside__title { color: #f3e3c4; }
+.sl-markdown-content img { border-radius: 8px; }
+/* a process: one line, a node per step, coloured by who does it */
+.flow { list-style: none; padding: 0; margin: 1.8rem 0; }
+.flow li { position: relative; margin: 0; padding: 0 0 1.5rem 2.6rem; border-left: 2px solid var(--sl-color-gray-5); margin-left: 9px; }
+.flow li:last-child { border-color: transparent; padding-bottom: 0; }
+.flow li::before { content: ''; position: absolute; left: -10px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 6px var(--sl-color-bg); }
+.flow li.you::before { outline: 1.5px solid var(--ember); outline-offset: 5px; }
+.flow b { display: block; font: 400 1.12rem/1.35 var(--display); letter-spacing: -0.04em; color: var(--c); }
+.you { --c: var(--ember); } .adv { --c: var(--brass); } .scr { --c: var(--steel); }
+.who { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 1.2rem 0 0; } .who span { margin: 0 !important; } .who span::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c); margin-right: 0.5rem; }
+/* the master chain */
+.chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 1.8rem 0; padding: 0; list-style: none; }
+.chain li { margin: 0 !important; background: var(--sl-color-gray-6); border-top: 3px solid var(--steel); border-radius: 0 0 8px 8px; padding: 14px 12px; font-size: 1rem; line-height: 1.4; }
+.chain b { display: block; font: 400 1rem/1.25 var(--display); letter-spacing: -0.05em; margin-bottom: 0.5rem; }
+@media (max-width: 50rem) { .chain { grid-template-columns: minmax(0, 1fr); } }
