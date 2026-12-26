@@ -623,6 +623,17 @@ def test_guard_lets_the_script_through(command):
     assert intern_guard.problem({"tool_name": "Bash", "tool_input": {"command": command, "timeout": 600000}}) is None
 
 
+def test_guard_knows_the_script_by_its_home_path(monkeypatch):
+    """The agent's file names the script as ~/..., so that it works on any Mac. A ~ anywhere else is refused."""
+    monkeypatch.setenv("HOME", str(SCRIPTS.parent))
+    ask = lambda command: intern_guard.problem({"tool_name": "Bash", "tool_input": {"command": command}})
+    assert ask("uv run ~/scripts/intern.py --record '/a/b.json' list") is None
+    for command in ("uv run ~/scripts/other.py --record x list", "uv run '~/scripts/intern.py' --record x list",
+                    "uv run ~root/scripts/intern.py --record x list", "uv run ~/scripts/intern.py --record ~/x list",
+                    "uv run ~/scripts/intern.py --record x list; ls", "~/scripts/intern.py list x y"):
+        assert ask(command), command
+
+
 def test_guard_wants_the_long_timeout_for_a_run():
     assert "600000" in intern_guard.problem({"tool_name": "Bash", "tool_input": {"command": f"{GOOD} run intern-1.json --code x"}})
 

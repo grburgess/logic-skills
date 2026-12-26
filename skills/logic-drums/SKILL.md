@@ -10,7 +10,7 @@ Status 2026-12-25: tested on made-up songs with Logic's real drum samples. **Not
 
 This skill does not control Logic. The user exports and drags; the rules in the repo's `CLAUDE.md` still apply: the MIDI goes into a copy, never the original.
 
-`PY` is `/Users/jburgess/micromamba/bin/python3`. `mix/` is `/Users/jburgess/.claude/skills/logic-mix/scripts/`.
+`PY` is `uv run --no-project --with numpy --with scipy python`. `mix/` is `~/.claude/skills/logic-mix/scripts/`.
 
 ## 1. Ask
 
@@ -85,4 +85,4 @@ Moving, shortening or softening single notes later: `mix/notes.py`, as in logic-
 
 ## 9. Notes
 
-Follow `/Users/jburgess/.claude/skills/logic-mix/references/song-notes.md`; the notebook is `drum-designer.md`. Keep the picked part's text file: it is the easiest thing to change next time.
+Follow `~/.claude/skills/logic-mix/references/song-notes.md`; the notebook is `drum-designer.md`. Keep the picked part's text file: it is the easiest thing to change next time.

@@ -18,11 +18,14 @@ def problem(call):
     if call.get("tool_name") != "Bash":
         return "the intern has only the shell"
     command = str(call.get("tool_input", {}).get("command", ""))
-    bare = re.sub(r"'[^']*'", " x ", command)  # what the shell would interpret
+    home = command.startswith("uv run ~/")  # the one ~ allowed: the shell turns it into the home folder
+    bare = re.sub(r"'[^']*'", " x ", command.replace("~", "", 1) if home else command)  # what the shell would interpret
     if re.search(r"[^\w ./=:,@+-]", bare) or "\n" in command or "\r" in command:
         return ("one plain command on one line; put names, paths with spaces and the list in single quotes "
                 "(an apostrophe inside is \\u0027 in JSON)")
     words = shlex.split(command)
+    if home:
+        words[2] = str(Path(words[2]).expanduser())
     if words[:2] != ["uv", "run"] or len(words) < 4 or Path(words[2]).resolve() != SCRIPT:
         return f"only: uv run {SCRIPT} --record <file> list | plan | run"
     if call["tool_input"].get("run_in_background"):

@@ -18,7 +18,7 @@ deletes. It only works on folders that hold a `copy-record.json`.
 1. List (changes nothing). `<list>.json` goes in your session scratchpad, with a new name each time:
 
 ```
-/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/cleanup.py "<working folder>" --delivered "<delivered WAV>" --final "<the picked final file>" --finished --save "<scratchpad>/<list>.json"
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/cleanup.py "<working folder>" --delivered "<delivered WAV>" --final "<the picked final file>" --finished --save "<scratchpad>/<list>.json"
 ```
 
 With no final file in the folder, use `--final-seconds S` (the delivered length in the handoff) instead of `--final`.
@@ -32,7 +32,7 @@ It refuses unless the delivered WAV is in `production/{personal,other}/{mix,mast
 4. On yes, apply the list they saw:
 
 ```
-/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/cleanup.py --apply --list "<scratchpad>/<list>.json"
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/cleanup.py --apply --list "<scratchpad>/<list>.json"
 ```
 
 It refuses the whole run if any listed file changed. Report where the files are in the Trash, and that the space is
@@ -47,7 +47,7 @@ logic-master). They have no delivered WAV. Check Logic has it closed, then list,
 folder and its size, ask once, and `--apply --list` as above:
 
 ```
-/Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/cleanup.py --throwaway "/Users/jburgess/logic-work/throwaway/throwaway - NAME" --save "<scratchpad>/<list>.json"
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/cleanup.py --throwaway "$HOME/logic-work/throwaway/throwaway - NAME" --save "<scratchpad>/<list>.json"
 ```
 
 The **whole folder goes, its test project too**, the one case where a `.logicx` is moved. It is refused unless

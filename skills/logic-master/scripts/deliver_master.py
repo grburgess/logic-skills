@@ -10,7 +10,7 @@ import itertools
 import shutil
 from pathlib import Path
 
-DEST = "/Users/jburgess/Documents/production/personal/master"
+DEST = str(Path.home() / "Documents/production/personal/master")
 
 
 def main():

@@ -1,6 +1,6 @@
 # Pultec stage: Vintage Tube EQ or Warmy EP1A
 
-Tags: **M** measured (Warmy 2.1.2 rendered offline outside Logic; Logic's EQ only as below, on one song), **S** sourced (maker, manual, engineer or review), **I** inferred. Full research with links: `/Users/jburgess/coding/home_setup/self-learning-loop/logic-master-skill/artifacts/research-pultec.md`.
+Tags: **M** measured (Warmy 2.1.2 rendered offline outside Logic; Logic's EQ only as below, on one song), **S** sourced (maker, manual, engineer or review), **I** inferred. Full research with links, in the author's own notes and not in this repo: `~/coding/home_setup/self-learning-loop/logic-master-skill/artifacts/research-pultec.md`.
 
 ## Rules
 

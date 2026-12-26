@@ -11,7 +11,7 @@ Before touching Logic, read `references/logic-steps.md` (what is proven live, th
 
 ## 0. Safety
 
-The safety rules in `/Users/jburgess/.claude/skills/logic-mix/SKILL.md` apply here: read its "Rules" and "Preconditions" first. The ones that matter most:
+The safety rules in `~/.claude/skills/logic-mix/SKILL.md` apply here: read its "Rules" and "Preconditions" first. The ones that matter most:
 
 1. **Copy only.** Never open or edit the master template or an original project. Only the user, or a session they ask, changes the template.
 2. **Never click "Don't Save"**, and never answer a save or replace prompt. The user answers it.
@@ -25,7 +25,7 @@ Ask whether another session is using Logic. If yes or unsure, nothing touches or
 **Copy check, before every Logic read or write** (every `logic_plugins`, `logic_mixer` or other project call). With the Mixer open:
 
 ```
-uv run /Users/jburgess/.claude/skills/logic-mix/scripts/logic_ax.py --record "<master folder>/copy-record.json" read
+uv run ~/.claude/skills/logic-mix/scripts/logic_ax.py --record "<master folder>/copy-record.json" read
 ```
 
 It refuses unless the only open project is the recorded copy. **If it refuses, stop**: no read, no write. `scripts/live.py` and `plugin_params.py` run the same check themselves. **No writing while any other project is open, an untitled one too.**
@@ -56,7 +56,7 @@ The project is `~/Music/Logic/<song>/<song> - master vN.logicx`. The master fold
 | Blind copies and `key/` | `blind-<what>/` |
 | Final files | `final/` |
 
-Run audio scripts with `/Users/jburgess/micromamba/bin/python3`, written `PY` below. `scripts/` means `/Users/jburgess/.claude/skills/logic-master/scripts/`; `mix/` means `/Users/jburgess/.claude/skills/logic-mix/scripts/`. `LIVE` means `uv run scripts/live.py --record "<master folder>/copy-record.json"`.
+Run audio scripts with `uv run --no-project --with numpy --with scipy python`, written `PY` below. `scripts/` means `~/.claude/skills/logic-master/scripts/`; `mix/` means `~/.claude/skills/logic-mix/scripts/`. `LIVE` means `uv run scripts/live.py --record "<master folder>/copy-record.json"`.
 
 ## 1. Intake, on every mix
 
@@ -72,7 +72,7 @@ If the fault is in the mix, send it back as in `references/intake.md`. A clipped
 ## 2. Copy the template and load the mix
 
 Never open the template:
-`/Users/jburgess/Music/Audio Music Apps/Project Templates/master session.logicx`
+`~/Music/Audio Music Apps/Project Templates/master session.logicx`
 
 1. List open projects (logic-mix "Preconditions"). No project named `master session` or `<song> - master vN` may be open.
 2. `PY scripts/make_master_copy.py <mix.wav> --song "<song>" --version N`. It copies the template on disk into the song's Logic folder and writes `copy-record.json` in the master folder; if it refuses an existing target, use the next N.
@@ -166,8 +166,8 @@ After the user approves, deliver with `scripts/deliver_master.py` (`references/d
 
 ## 11. Song notes, mind map and adviser notebooks
 
-The user's standing rule: do this last, following `/Users/jburgess/.claude/skills/logic-mix/references/song-notes.md`. Append a dated "Master vN" section to the song's one notes file. The master is not finished without it; if the user stops early, write it anyway and mark it unfinished.
+The user's standing rule: do this last, following `~/.claude/skills/logic-mix/references/song-notes.md`. Append a dated "Master vN" section to the song's one notes file. The master is not finished without it; if the user stops early, write it anyway and mark it unfinished.
 
 ## 12. Clean up
 
-The last step, as in `/Users/jburgess/.claude/skills/logic-mix/references/cleanup.md`: list the leftovers, tell the user in plain words, ask once, and move only what they approve to the Trash. Only after the master is approved; the song's mix folders are a separate list. A no goes in the handoff. A test run of the song "throwaway" has no delivered WAV: use the throwaway list there. Keep temporary files in your session scratchpad and remove your own at the end.
+The last step, as in `~/.claude/skills/logic-mix/references/cleanup.md`: list the leftovers, tell the user in plain words, ask once, and move only what they approve to the Trash. Only after the master is approved; the song's mix folders are a separate list. A no goes in the handoff. A test run of the song "throwaway" has no delivered WAV: use the throwaway list there. Keep temporary files in your session scratchpad and remove your own at the end.

@@ -40,4 +40,4 @@ Only after the user approves the final file:
 
 `PY scripts/deliver_master.py "<master folder>/final/<file>.wav" --song "<song>"`
 
-It copies to `/Users/jburgess/Documents/production/personal/master/<song>_master.wav`. It never overwrites: if the name exists it writes `<song>_master_v2.wav`, and so on. `--dest` changes the folder. Tell the user the path it prints.
+It copies to `~/Documents/production/personal/master/<song>_master.wav`. It never overwrites: if the name exists it writes `<song>_master_v2.wav`, and so on. `--dest` changes the folder. Tell the user the path it prints.

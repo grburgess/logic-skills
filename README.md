@@ -93,9 +93,9 @@ git clone https://github.com/grburgess/logic-skills.git ~/coding/projects/logic-
 
 `install.sh` puts links in `~/.claude/`. This repo is the only copy: editing a skill in either place edits this one.
 
-Needs macOS, Logic Pro, `uv`, `ffmpeg`, Python with numpy, scipy and pytest, and Accessibility permission for the
-terminal. Tested on Logic 13.0.1 and macOS 27.2. Paths to my own folders and Python are written into the skills:
-change them for another machine.
+Needs macOS, Logic Pro, Claude Code, `uv`, `ffmpeg`, and Accessibility permission for the terminal. `uv` fetches the
+Python packages. Tested on Logic 13.0.1 and macOS 27.2, on one Mac. Songs go in `~/Music/Logic`, working files in
+`~/logic-work`, finished files in `~/Documents/production`. Mastering needs a master session of your own.
 
 ## Add a skill or improve one
 

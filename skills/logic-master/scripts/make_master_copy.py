@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "logic-mix" / "scripts"))
 import folders  # noqa: E402
 
-TEMPLATE = "/Users/jburgess/Music/Audio Music Apps/Project Templates/master session.logicx"
+TEMPLATE = str(Path.home() / "Music/Audio Music Apps/Project Templates/master session.logicx")
 
 
 def main():

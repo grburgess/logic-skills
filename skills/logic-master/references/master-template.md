@@ -1,6 +1,6 @@
 # Master template: "master session"
 
-- Path: `/Users/jburgess/Music/Audio Music Apps/Project Templates/master session.logicx` (always this name; saved 2026-12-21)
+- Path: `~/Music/Audio Music Apps/Project Templates/master session.logicx` (always this name; saved 2026-12-21)
 - Described 2026-12-23: chain and purposes by the user; settings read (nothing written) from a fresh project made from it.
 
 ## Tracks and routing
@@ -41,7 +41,7 @@ History: until 2026-12-23 the right side had True Peak off and Remove DC on, in 
 
 - Setting a value with Couple on moves both sides by the same amount and keeps their difference.
 - The L / R / Couple buttons move about 20 px when the window opens at another width, and a click can miss: look which is lit, and read back, before every write.
-- Backup of the earlier template: `/Users/jburgess/logic-work/template backups/`. Only the user, or a session they ask, changes the template.
+- Backup of the earlier template: `~/logic-work/template backups/`. Only the user, or a session they ask, changes the template.
 
 ## The user's habits
 
@@ -82,5 +82,5 @@ Default: not decided yet (see `delivery.md`). Saved in both limiters: -0.3 dB. T
 
 ## Delivery formats
 
-- Finished masters go to `/Users/jburgess/Documents/production/personal/master/` (user, 2026-12-23).
+- Finished masters go to `~/Documents/production/personal/master/` (user, 2026-12-23).
 - Format (chosen by us, the user asked for "whatever format is best WAV", 2026-12-23): 24-bit WAV at the mix's own sample rate, dithered, no sample-rate conversion. Reason: 24-bit keeps far more range than a finished master needs, and not converting adds no processing.

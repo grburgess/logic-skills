@@ -8,9 +8,9 @@ description: Set up, check and prepare a recording of a bass guitar (DI) or a mo
 From a new track to a clean take that sits in the mix. Two instruments, same seven steps; where they differ, the step says **Bass** or **Synth**.
 Status: the measuring is tested on made-up audio only; neither half is proven live on a real take yet.
 
-The safety rules in `/Users/jburgess/.claude/skills/logic-mix/SKILL.md` apply: read its "Rules" and "Preconditions" first. Work only on the copy in `copy-record.json`, never the original or template; never answer a save prompt; one session drives Logic; never edit raw audio in place.
+The safety rules in `~/.claude/skills/logic-mix/SKILL.md` apply: read its "Rules" and "Preconditions" first. Work only on the copy in `copy-record.json`, never the original or template; never answer a save prompt; one session drives Logic; never edit raw audio in place.
 
-`PY` is `/Users/jburgess/micromamba/bin/python3`. `mix/` is `/Users/jburgess/.claude/skills/logic-mix/scripts/`.
+`PY` is `uv run --no-project --with numpy --with scipy python`. `mix/` is `~/.claude/skills/logic-mix/scripts/`.
 
 ## What matters to the user
 
@@ -57,4 +57,4 @@ If an agent is unavailable, say so; do not replace it with your own taste.
 
 ## 7. Notes
 
-Follow `/Users/jburgess/.claude/skills/logic-mix/references/song-notes.md`; the notebooks are `bass-engineer.md` and `synth-engineer.md`.
+Follow `~/.claude/skills/logic-mix/references/song-notes.md`; the notebooks are `bass-engineer.md` and `synth-engineer.md`.
