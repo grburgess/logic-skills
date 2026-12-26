@@ -3,7 +3,8 @@
 import data from '../data/drums.json';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const steps = (row: string) => [...row.replace(/ /g, '')];
-const names: Record<string, string> = { kick: 'Kick', snare: 'Snare', hat: 'Hat', open: 'Open hat', metal: 'Metal' };
+const names: Record<string, string> = { kick: 'Kick', snare: 'Snare', hat: 'Hat', hat_open: 'Open hat', cowbell: 'Cowbell' };
+const loud: Record<string, number> = { g: 30, s: 60, x: 90, X: 118 }; // as in drum_part.py
 const bass = steps(data.bass), N = bass.length;
 ---
 <figure class="midi not-content" data-files={JSON.stringify(data.ideas.map((i) => base + 'listen/' + i.file))} data-seconds={(N / 4) * (60 / data.bpm)}>
@@ -17,11 +18,11 @@ const bass = steps(data.bass), N = bass.length;
     <div class="lane bass"><b>Bass</b><div class="cells">{bass.map((c, s) => c !== '.' && <i style={`left:${(s / N) * 100}%;width:${(1.6 / N) * 100}%`} data-s={s}></i>)}</div></div>
     {data.ideas.map((idea, k) => {
       const rows = Object.entries(idea.rows).map(([lane, row]) => [lane, steps(row)] as const);
-      const all = [...Array(N).keys()].flatMap((s) => { const hits = rows.filter(([, r]) => r[s] !== '.'); return hits.length ? [{ s, v: Math.max(...hits.map(([, r]) => +r[s])) }] : []; });
+      const all = [...Array(N).keys()].flatMap((s) => { const hits = rows.filter(([, r]) => r[s] !== '.'); return hits.length ? [{ s, v: Math.max(...hits.map(([, r]) => loud[r[s]])) }] : []; });
       const kicks = rows.find(([l]) => l === 'kick')![1].map((c, s) => c !== '.' ? s : -1).filter((s) => s >= 0), met = kicks.filter((s) => bass[s] !== '.');
       return <div class="idea" hidden={k > 0} role="img" aria-label={`${idea.name}, ${idea.title}. Two bars. ` + rows.map(([l, r]) => `${names[l]}: ${r.filter((c) => c !== '.').length} hits`).join(', ')}>
-        {rows.map(([lane, row]) => <div class="lane"><b>{names[lane]}</b><div class="cells">{row.map((c, s) => c !== '.' && <i class={lane === 'kick' && bass[s] !== '.' ? 'met' : ''} style={`left:${(s / N) * 100}%;width:${(0.86 / N) * 100}%;--v:${+c / 9}`} data-s={s}></i>)}</div></div>)}
-        <div class="lane loud"><b>How hard</b><div class="cells">{all.map(({ s, v }) => <i style={`left:${((s + 0.3) / N) * 100}%;height:${(v / 9) * 100}%`} data-s={s}></i>)}</div></div>
+        {rows.map(([lane, row]) => <div class="lane"><b>{names[lane]}</b><div class="cells">{row.map((c, s) => c !== '.' && <i class={lane === 'kick' && bass[s] !== '.' ? 'met' : ''} style={`left:${(s / N) * 100}%;width:${(0.86 / N) * 100}%;--v:${loud[c] / 118}`} data-s={s}></i>)}</div></div>)}
+        <div class="lane loud"><b>How hard</b><div class="cells">{all.map(({ s, v }) => <i style={`left:${((s + 0.3) / N) * 100}%;height:${(v / 118) * 100}%`} data-s={s}></i>)}</div></div>
         <p class="caption"><strong>{idea.title}.</strong> {idea.says} <span class="count">{met.length} of {kicks.length} kicks land on a bass note: they have a white edge.</span></p>
       </div>;
     })}

@@ -1,10 +1,9 @@
 ---
 // The first idea of src/data/drums.json in the text format of skills/logic-drums/scripts/drum_part.py.
 import data from '../data/drums.json';
-const idea = data.ideas[0], lanes: Record<string, string> = { open: 'hat_open' };
-const loud = (c: string) => (c === '.' ? '.' : +c > 8 ? 'X' : +c > 5 ? 'x' : +c > 3 ? 's' : 'g');
-const text = [`idea: ${idea.title}`, `bpm: ${data.bpm}`, 'metre: 4/4', `bars: ${data.bars}`, `track kit = ${idea.kit}`, 'late kit.snare 8', 'sound kit.snare: Decapitator, drive 4', '', '[main] 2 bars, 16 steps',
-  ...Object.entries(idea.rows).map(([l, r]) => `kit.${(lanes[l] ?? l).padEnd(9)}${[...r.replace(' ', '|')].map((c) => (c === '|' ? ' | ' : loud(c))).join('')}`), '', 'play', `1-${data.bars} main`].join('\n');
+const idea = data.ideas[0];
+const text = [`idea: ${idea.title}`, `bpm: ${data.bpm}`, 'metre: 4/4', `bars: ${data.bars}`, `track kit = ${idea.kit}`, 'sound kit.snare: Decapitator, drive 4', '', '[main] 2 bars, 16 steps',
+  ...Object.entries(idea.rows).map(([l, r]) => `kit.${l.padEnd(9)}${r.replace(' ', ' | ')}`), '', 'play', `1-${data.bars} main`].join('\n');
 ---
 <pre class="part not-content" tabindex="0">{text}</pre>
 <style>.part { background: #0a0c10; border: 1px solid #2b323c; border-radius: 8px; padding: 18px 20px; overflow-x: auto; font: 500 16px/1.6 Menlo, Consolas, monospace; color: #dfe4e8; }</style>

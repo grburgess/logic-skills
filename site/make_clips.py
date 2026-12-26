@@ -98,17 +98,20 @@ def song():
     return {"bass": lay(bass), "synth": lay(synth), "pad": lay(pad), "lead": lay(lead)}
 
 
+LOUD = {"g": 30, "s": 60, "x": 90, "X": 118}
+
+
 def beat(rows, bars=range(BARS)):
-    """rows: {sound: 32 steps, a digit is how hard}"""
+    """rows: {lane: 32 steps}, with the letters of skills/logic-drums/scripts/drum_part.py for how hard"""
     out = {}
     for name, row in rows.items():
-        make = {"kick": kick, "snare": snare, "hat": hat, "open": lambda v: hat(v, True), "metal": metal}[name]
-        out[name] = lay([(bar * 16 + s, make(int(c) / 9)) for bar in bars for s in range(16)
+        make = {"kick": kick, "snare": snare, "hat": hat, "hat_open": lambda v: hat(v, True), "cowbell": metal}[name]
+        out[name] = lay([(bar * 16 + s, make(LOUD[c] / LOUD["X"])) for bar in bars for s in range(16)
                          if (c := row.replace(" ", "")[(bar % 2) * 16 + s]) != "."])
     return out
 
 
-PLAIN = {"kick": "9.....8...7..... 9.....8...78....", "snare": "....9.......9... ....9.......9..4", "hat": "5.3.5.3.5.3.5.33 5.3.5.3.5.3.5.33"}
+PLAIN = {"kick": "X.....x...x..... X.....x...xx....", "snare": "....X.......X... ....X.......X..s", "hat": "s.g.s.g.s.g.s.gg s.g.s.g.s.g.s.gg"}
 IDEA_1, IDEA_2 = (idea["rows"] for idea in DRUMS["ideas"])
 
 
@@ -180,7 +183,7 @@ def main():
     versions = {"drums-without": without}
     for name, rows in (("drums-idea-1", IDEA_1), ("drums-idea-2", IDEA_2)):
         kit = beat(rows)
-        hits = sum(place(x, {"kick": -6, "snare": -8, "metal": -13}.get(k, -16), {"hat": .3, "metal": -.4, "open": .3}.get(k, 0)) for k, x in kit.items())
+        hits = sum(place(x, {"kick": -6, "snare": -8, "cowbell": -13}.get(k, -16), {"hat": .3, "cowbell": -.4, "hat_open": .3}.get(k, 0)) for k, x in kit.items())
         versions[name] = without + hits + room(place(kit["snare"], -12))
     gain = min(.88 / np.abs(x).max() for x in versions.values())
     save({k: x * gain for k, x in versions.items()})

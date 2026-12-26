@@ -1,11 +1,11 @@
 ---
 // The one real master so far, as a scale. Numbers: skills/logic-master/references/gain-staging.md.
 const from = -22, to = -11, X = (v: number) => ((v - from) / (to - from)) * 100;
-const rows = [['The mix', -20.9, null, '−20.9'], ['Trim +6 dB', -14.9, -20.9, '−14.9'], ['Limiter 1, +1.2 dB', -14, -14.9, 'about −14: picked'], ['Limiter 1, +3.3 dB', -12, -14.9, 'about −12']] as const;
+const rows = [['The mix', -20.9, null, '−20.9'], ['Trim +6 dB', -14.9, -20.9, '−14.9'], ['Finished, quieter', -13.9, -14.9, '−13.9, picked'], ['Finished, louder', -12, -14.9, '−12.0']] as const;
 ---
 <figure class="scale not-content">
   {rows.map(([name, v, before, says], i) => <div class={`row r${i}`}><b>{name}</b><div class="track">{before !== null && <i class="was" style={`width:${X(before)}%`}></i>}<i class="is" style={`left:${before === null ? 0 : X(before)}%;width:${before === null ? X(v) : X(v) - X(before)}%`}></i></div><span>{says}</span></div>)}
-  <figcaption>Loudness in LUFS, further right is louder. These are the numbers of the one song mastered so far.</figcaption>
+  <figcaption>Loudness in LUFS, further right is louder. These are the numbers of the one song mastered so far. Limiter 1 had +1.2 dB of gain for the quieter version and +3.3 dB for the louder one.</figcaption>
 </figure>
 <script>
   document.querySelectorAll('.scale').forEach((f) => { f.classList.add('wait'); new IntersectionObserver(([e], me) => { if (e.isIntersecting) { f.classList.remove('wait'); me.disconnect(); } }, { threshold: 0.4 }).observe(f); });
