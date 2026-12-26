@@ -30,10 +30,12 @@ Claude moves real faders in a real project. These rules are built into the scrip
 
 ## What leaves your Mac
 
-Your audio does not. Bounces, stems and previews are measured and played on your own disk.
+Claude uploads no audio. Bounces, stems and previews are measured and played on your own disk. Finished files go to your Documents folder: if iCloud syncs that folder, they go to iCloud too.
 
-Text does. Claude Code sends what it works with to Anthropic, who run Claude: what you type, track and song names, fader values, measurements, and the advisers' notes. If a song title is secret, use another name.
+Text does, and sometimes pictures of your screen. Claude Code sends what it works with to Anthropic, who run Claude: what you type, track and song names, fader values, measurements, and the advisers' notes. Where Logic does not say what is on screen, mostly in mastering, Claude takes a screenshot, so close private windows first. If a song title is secret, use another name.
 
 ## If something goes wrong
 
-Say "undo that". Claude has the old values and puts them back. If a script stops halfway, it reads the state again before doing anything else. The worst case is a spoiled copy: close it without saving and make a new one.
+Say "undo that". Claude has the old values of faders, pans, mutes, plug-in settings, section volumes and MIDI notes, and puts them back. Plug-ins and tracks it added, you remove yourself. If a script stops halfway, it reads the state again before doing anything else. If the copy is spoiled, close it without saving and make a new one.
+
+The rules did fail once. In December 2026 a session clicked "Don't Save" on an original project, after checking only the copy. That is why Claude now stops at every save question. Save your other projects before you start, and keep a backup.

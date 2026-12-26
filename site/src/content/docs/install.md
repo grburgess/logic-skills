@@ -3,7 +3,7 @@ title: Install
 description: What you need, the commands, and what to expect on a Mac that is not mine.
 ---
 :::caution[So far, one Mac]
-This has been used by one person on one Mac, with Logic Pro 13.0.1 and macOS 27.2. A clean install has been tested there, but nobody has reported a second Mac yet. Start with a project you can afford to lose.
+This has been used by one person on one Mac, with Logic Pro 13.0.1 and macOS 27.2. On 26 December 2026 the install script was also run into an empty folder there, but not on a clean Mac. Nobody has reported a second Mac yet. Start with a project you can afford to lose.
 :::
 
 ## What you need
@@ -28,6 +28,8 @@ brew install uv ffmpeg
 brew install monglong0214/logic-pro-mcp/logic-pro-mcp
 ```
 
+Homebrew installs the newest logic-pro-mcp. The intern works only with 3.22.1 and stops, changing nothing, with any other version. See which you have with `brew list --versions logic-pro-mcp`.
+
 ```
 git clone https://github.com/grburgess/logic-skills.git ~/coding/projects/logic-skills
 ~/coding/projects/logic-skills/install.sh
@@ -38,7 +40,7 @@ git clone https://github.com/grburgess/logic-skills.git ~/coding/projects/logic-
 Make the folders for your work, and tell Claude Code about the Logic server:
 
 ```
-mkdir -p ~/logic-work ~/Music/Logic
+mkdir -p ~/logic-work ~/Music/Logic ~/Documents/production/personal/{mix,master}
 claude mcp add --scope user logic-pro \
   -e LOGIC_PRO_MCP_SHARE_DIR=/opt/homebrew/opt/logic-pro-mcp/share/logic-pro-mcp \
   -- /opt/homebrew/opt/logic-pro-mcp/bin/LogicProMCP
@@ -71,15 +73,16 @@ Then type what you want, in your own words: "mix this song", "master this", "wri
 | `~/logic-work/<song>/` | Everything temporary: test bounces, stems, measurements, review pages |
 | `~/Documents/production/` | Finished mixes and masters only |
 
-Your original project stays where it is. These places are set in one file, `skills/logic-mix/scripts/folders.py`; the masters folder is in `skills/logic-master/scripts/deliver_master.py`.
+Your original project stays where it is. To change the first two, edit `skills/logic-mix/scripts/folders.py`. The folder for finished files is named in three places: `skills/logic-mix/SKILL.md`, `skills/logic-mix/scripts/cleanup.py` and `skills/logic-master/scripts/deliver_master.py`.
 
 ## What was made for me
 
 - **The master chain** follows my own template: names of tracks, order of plug-ins, saved presets.
+- **Drum ideas** are played with Logic's own drum kits. Download them in Logic's Sound Library first.
 - **Bass recording** expects the bass on Input 2.
 - **Plug-ins.** The advisers suggest Soundtoys, because I own them, and one tube EQ called Warmy. If you do not, tell Claude so at the start.
 - **Notes.** The last step also writes to a mind map program that I use. Without it, say "skip the mind map".
 
 ## Remove it
 
-Delete the links in `~/.claude/skills`, `~/.claude/agents` and `~/.claude/producers`, then the folder you cloned. Your notebooks are real files in `~/.claude/producers/notebooks`: keep them if you may come back.
+Delete the links in `~/.claude/skills`, `~/.claude/agents` and `~/.claude/producers`, then the folder you cloned. Run `claude mcp remove --scope user logic-pro` to disconnect the Logic server. Your notebooks are real files in `~/.claude/producers/notebooks`: keep them if you may come back.

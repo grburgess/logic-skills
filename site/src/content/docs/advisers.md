@@ -5,7 +5,7 @@ description: Seven advisers and an intern, what each does, and what none of them
 An adviser is an AI agent with one job and a point of view. It reads the numbers and your words, and writes down what it would do. It never touches Logic.
 
 :::note[They are not the real people]
-Three of them are modelled on published interviews with and records by real people. Those people have no part in this, have not endorsed it, and never said these words.
+Three of them are modelled on real people, from published interviews and records. Others draw on published methods. Nobody named on this page has any part in this, has endorsed it, or said these words.
 :::
 
 ## Who they are
@@ -43,6 +43,10 @@ The notebooks are plain text in `~/.claude/producers/notebooks`. They start empt
 
 ## The intern
 
-The intern is not an adviser and has no taste. It does simple jobs in Logic from a list you approved: new, copied and renamed tracks, faders, pans, mutes, outputs, and adding Logic's own plug-ins. It cannot delete, save or bounce. A guard refuses every command except its own.
+The intern is not an adviser and has no taste. It does simple jobs in Logic from a list you approved: new, copied and renamed tracks, faders, pans, mutes, outputs, and adding Logic's own plug-ins. A guard refuses every command except its own.
+
+Use it when you know what you want and do not want to click: "make three audio tracks called Vox 1 to 3" or "set the bass to -8". It answers with a numbered list. After your yes it does the list in order and reports each line.
+
+It stops at the first failure and leaves the rest undone. It cannot delete, undo, save or bounce, and it leaves Soundtoys and plug-in settings alone.
 
 You can also [make your own adviser](/logic-skills/make-an-adviser/).

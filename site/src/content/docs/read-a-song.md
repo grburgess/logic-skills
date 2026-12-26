@@ -24,6 +24,6 @@ It would rather ask than guess. Typical questions are "is this 70 or 140 BPM?" a
 ## Limits
 
 - **Bar 1 is its weak spot.** On the ten songs it was tested with, it put bar 1 in the wrong place on six, and noticed that itself on two of them. Always check it.
-- The tempo is more reliable, and better still when you give the number from Logic.
+- The tempo can come out at half or double. Give the number from Logic if you know it.
 - The names of sections come from rules. "Peak" means loud and full, not the best part.
 - What it learns about your songs stays on your Mac, in `~/.claude/song-read/bank`.

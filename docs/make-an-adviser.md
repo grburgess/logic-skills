@@ -119,8 +119,9 @@ git grep -nE 'rick-rubin|brendan-obrien|trent-reznor' -- ':!agents' ':!producers
 | `skills/logic-master/SKILL.md`, "Models" and step 4 | Who is called on a master |
 | `install.sh` | The list of notebooks to start empty |
 | `skills/logic-mix/tests/test_dossiers.py`, `test_notebooks.py` | The list of names |
+| `site/src/content/docs/advisers.md` and `AGENTS` in `site/check_docs.py` | A row for the website, and the name it has there |
 
-An adviser you only want to talk to needs just the last two rows. Then:
+An adviser you only want to talk to needs just the last three rows. Then:
 
 ```
 ./install.sh

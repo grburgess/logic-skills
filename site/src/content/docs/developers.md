@@ -43,8 +43,9 @@ Read [`docs/controlling-logic.md`](https://github.com/grburgess/logic-skills/blo
 1. Make a folder in `skills/` with `SKILL.md`, `scripts/`, `references/` and `tests/`.
 2. Use the control code in `skills/logic-mix/scripts/`. Do not write it again.
 3. Get folders from `folders.py`. Do not write a path by hand.
-4. Run `install.sh` and `test.sh`.
-5. Try it on a throwaway copy, and call it "not proven live" until then.
+4. Give it a page on this website: a file in `site/src/content/docs/`, a line in the table above, an entry in `SKILLS` in `site/check_docs.py`, and a place in the sidebar in `site/astro.config.mjs`.
+5. Run `install.sh` and `test.sh`. The tests fail until step 4 is done.
+6. Try it on a throwaway copy, and call it "not proven live" until then.
 
 ## Add a listening example
 

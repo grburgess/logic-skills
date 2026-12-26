@@ -55,14 +55,15 @@ Mine has these tracks, and the skill looks for the names:
 | Track | Use |
 |---|---|
 | RAW | The mix with nothing on it, to compare |
-| MASTERED | The chain above, top to bottom, all switched off |
+| MASTERED | The chain above, top to bottom. Claude switches all of it off to begin with |
 | AUTO MASTER | Logic's own Mastering plug-in, to compare. Rarely used |
 | COMP 1, COMP 2 | Other songs to compare with |
 
-MASTERED must be stereo, with its fader at 0. The presets described in `skills/logic-master/references/master-template.md` are mine: start from them or from your own. If your chain is different, tell Claude before it plans.
+MASTERED must be stereo, with its fader at 0. Stereo Out must be at 0 too, with nothing on it that changes the sound. The presets described in `skills/logic-master/references/master-template.md` are mine: start from them or from your own. If your chain is different, tell Claude before it plans.
 
 ## Limits
 
 - **It cannot repair a mix.** One track that is too loud goes back to the mix session.
 - Your song and the template must have the same sample rate.
+- Setting the tube EQs and the Compressor by script is **not proven yet**. You may have to set those by hand.
 - It has mastered one song. The compressor stage was skipped on that run, so its settings are advice and not experience.

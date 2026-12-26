@@ -33,6 +33,7 @@ A pattern for each section, fills, how hard each hit is, the Logic kit to use, a
 
 ## Limits
 
+- **It needs Logic's drum kits on your Mac.** Download them in Logic's Sound Library.
 - **The tempo must be constant.** If it changes, the skill stops and says so.
 - MIDI is read exactly. Audio is an estimate, and soft sounds such as strings are often read wrong.
 - The page plays Logic's samples without your channel strips and reverb. It shows the rhythm and roughly the sound.

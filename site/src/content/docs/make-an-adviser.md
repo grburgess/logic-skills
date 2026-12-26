@@ -30,7 +30,7 @@ confirm before you write the agent.
 <li class="you"><b>Choose one job</b>In one sentence. Two advisers with the same job give you the same notes twice.</li>
 <li class="scr"><b>Research</b>How they listen, what they fix first, what they take out, when they stop. Every line has a source and says how sure it is.</li>
 <li class="scr"><b>Write the instructions</b>Ways of deciding, not a life story. "Ask what the song needs less of" helps. "Won nine Grammys" does not.</li>
-<li class="scr"><b>Connect it</b>Name it in the skills that should call it, run <code>install.sh</code> and <code>test.sh</code>, and start a new session.</li>
+<li class="scr"><b>Connect it</b>Name it in the skills that should call it, in the list of notebooks, in two tests and on this website. The full guide lists the files. Then run <code>install.sh</code> and <code>test.sh</code>, and start a new session.</li>
 <li class="you"><b>Try it</b>On a song you know well, before you trust it.</li>
 </ol>
 

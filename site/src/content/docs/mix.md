@@ -15,7 +15,7 @@ It does not master. It adds nothing to the stereo bus and does not make the song
 <ol class="flow">
 <li class="you"><b>Clear the way</b>Save and close other Logic projects. Claude stops if one has unsaved changes.</li>
 <li class="you"><b>Make the copy</b>File > Save A Copy As, at the place Claude prints. It writes down which file is the original and which is the copy.</li>
-<li class="scr"><b>Read the starting state</b>Every fader, pan, mute and plug-in, so all of it can be put back.</li>
+<li class="scr"><b>Read the starting state</b>Every fader, pan and mute, and which plug-ins are on each track.</li>
 <li class="scr"><b>Bounce</b>The song as it is now. Hands off mouse and keyboard while it runs. Claude says when it is over.</li>
 <li class="you"><b>Export the tracks</b>File > Export > All Tracks as Audio Files, with volume and pan automation on, normalize off and plug-ins left on.</li>
 <li class="scr"><b>Measure</b>Loudness, peaks, frequency balance, when each part plays, and whether parts cancel each other in mono.</li>
@@ -34,10 +34,12 @@ It does not master. It adds nothing to the stereo bus and does not make the song
 |---|---|
 | Faders, pans, mutes | Pan and send automation |
 | Volume of one track in one section | New notes, other than drum parts you drag in |
-| EQ, compression and most Soundtoys settings | Plug-ins inside a Soundtoys EffectRack |
+| Settings of Logic's EQ, Decapitator, EchoBoy, Radiator and SuperPlate | Plug-ins inside a Soundtoys EffectRack |
 | Timing, length and loudness of single MIDI notes | Cutting, moving or fading audio |
 
-Every script change can be undone. The old value is saved before anything moves.
+Everything in the left column can be put back: the old value is saved before anything moves. A plug-in that Claude added, you remove yourself.
+
+Other plug-ins, such as the Compressor and the rest of Soundtoys, have [not been set by script yet](/logic-skills/not-proven/#plug-in-settings). Claude tries one control first and puts it back. If that fails, you set them by hand from the values it gives.
 
 ## Pick blind
 

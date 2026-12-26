@@ -16,7 +16,7 @@ Claude is the assistant you talk to. A skill is a set of written instructions an
 
 <ol class="flow">
 <li class="you"><b>Copy</b>You save a copy of the project, where Claude tells you to. Your original stays closed and unchanged from then on.</li>
-<li class="scr"><b>Bounce and measure</b>Scripts read the faders, pans and plug-ins, bounce the song and measure it. You export the tracks once, so each can be measured on its own.</li>
+<li class="scr"><b>Bounce and measure</b>Scripts read the faders, pans and plug-ins, bounce the song and measure it. You export the tracks, once per round, so each can be measured on its own.</li>
 <li class="you"><b>Say what bothers you</b>Claude asks what the song should feel like, what is wrong now, and whether it has the sections and tempo right.</li>
 <li class="adv"><b>Advise</b>The producer says what the song needs. The engineer turns that into exact moves. You get one plan.</li>
 <li class="you"><b>Approve</b>You open the <a href="/logic-skills/review-page/">review page</a>, play the bars each note is about, and say yes or no.</li>
