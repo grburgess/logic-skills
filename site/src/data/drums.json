@@ -1,0 +1,17 @@
+{
+  "bpm": 104,
+  "bars": 8,
+  "bass": "x.x..xx.x.x..xx. x.x..xx.x.x..xx.",
+  "ideas": [
+    {
+      "name": "Idea 1", "file": "drums-idea-1.mp3", "title": "Push with the bass", "kit": "linndrum",
+      "says": "The kick lands with the bass. The snare stays on two and four.",
+      "rows": { "kick": "9....98...9..... 9....98...9..97.", "snare": "....9.......9... ....9..3....9...", "hat": "6.4.6.4.6.4.6.4. 6.4.6.4.6.4.6...", "open": "................ ..............7." }
+    },
+    {
+      "name": "Idea 2", "file": "drums-idea-2.mp3", "title": "Leave holes", "kit": "linndrum",
+      "says": "Fewer hits. The snare waits for beat three, and metal answers it.",
+      "rows": { "kick": "9.....7..9...... 9.....7..9....6.", "snare": "........9....... ........9.....45", "metal": "..5.......4..... ..5.......4..6..", "hat": "...3...3...3...3 ...3...3...3...3" }
+    }
+  ]
+}

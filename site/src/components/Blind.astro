@@ -1,0 +1,26 @@
+---
+// A toy of one blind comparison: two random names, a pick, then the answer.
+---
+<figure class="blind not-content">
+  <div class="cards"><button type="button"><b>File A</b><span></span></button><button type="button"><b>File B</b><span></span></button></div>
+  <p role="status">One of these has the stage switched on. Pick the one you would like better.</p>
+  <button type="button" class="again" hidden>Shuffle again</button>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>('.blind').forEach((box) => {
+    const cards = [...box.querySelectorAll<HTMLButtonElement>('.cards button')], said = box.querySelector('p')!, again = box.querySelector<HTMLButtonElement>('.again')!, ask = said.textContent!;
+    const names = ['Amber', 'Birch', 'Cedar', 'Delta', 'Ember', 'Fjord', 'Grove', 'Heron']; let on = 0;
+    const deal = () => { on = Math.random() < 0.5 ? 0 : 1; const mixed = [...names].sort(() => Math.random() - 0.5); box.classList.remove('open'); again.hidden = true; said.textContent = ask;
+      cards.forEach((c, i) => { c.disabled = false; c.className = ''; c.querySelector('b')!.textContent = mixed[i]; c.querySelector('span')!.textContent = 'Same loudness'; }); };
+    cards.forEach((c, i) => (c.onclick = () => { box.classList.add('open'); c.classList.add('picked'); again.hidden = false;
+      cards.forEach((d, j) => { d.disabled = true; d.querySelector('span')!.textContent = j === on ? 'Stage on' : 'Stage off'; });
+      said.textContent = i === on ? 'You picked the one with the stage. It stays, and the next stage starts from here.' : 'You picked the one without the stage. The old values go back, and the stage is switched off.'; again.focus(); }));
+    again.onclick = () => { deal(); cards[0].focus(); }; deal();
+  });
+</script>
+<style>
+  .blind { margin: 1.8rem 0; padding: 18px; background: #161b22; border-radius: 12px; display: grid; gap: 14px; justify-items: start; color: #f1f4f6; } .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } p { margin: 0; font-size: 1rem; line-height: 1.45; min-height: 3em; }
+  button { font: 600 16px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; min-height: 46px; padding: 0 18px; border-radius: 4px; border: 1px solid #475160; background: #0f1217; color: #f1f4f6; cursor: pointer; } button:focus-visible { outline: 2px solid #f1f4f6; outline-offset: 3px; }
+  .cards button { min-height: 110px; display: grid; align-content: center; gap: 8px; transition: transform 0.25s, border-color 0.2s; } .cards button:hover:enabled { border-color: #f1f4f6; } .cards b { font: 400 1.25rem/1.2 Michroma, sans-serif; letter-spacing: -0.04em; } .cards span { color: #a0a7b3; } .cards button:disabled { cursor: default; } .cards .picked { border-color: #ee5d40; box-shadow: inset 0 0 0 1px #ee5d40; }
+  @media (prefers-reduced-motion: reduce) { .cards button { transition: none; } }
+</style>

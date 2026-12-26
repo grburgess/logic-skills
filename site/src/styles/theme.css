@@ -29,11 +29,6 @@ h1#_top { font-size: clamp(2.1rem, 5.5vw, 3.9rem); }
 .flow b { display: block; font: 400 1.12rem/1.35 var(--display); letter-spacing: -0.04em; color: var(--c); }
 .you { --c: var(--ember); } .adv { --c: var(--brass); } .scr { --c: var(--steel); }
 .who { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; margin: 1.2rem 0 0; } .who span { margin: 0 !important; } .who span::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c); margin-right: 0.5rem; }
-/* the master chain */
-.chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 1.8rem 0; padding: 0; list-style: none; }
-.chain li { margin: 0 !important; background: var(--sl-color-gray-6); border-top: 3px solid var(--steel); border-radius: 0 0 8px 8px; padding: 14px 12px; font-size: 1rem; line-height: 1.4; }
-.chain b { display: block; font: 400 1rem/1.25 var(--display); letter-spacing: -0.05em; margin-bottom: 0.5rem; }
-@media (max-width: 50rem) { .chain { grid-template-columns: minmax(0, 1fr); } }
 /* listening examples */
 .listen { margin-top: 3.4rem; } .listen h2 { font-size: clamp(1.45rem, 3vw, 2rem); color: var(--sl-color-white); margin: 0 0 0.8rem; } .listen .made { color: var(--sl-color-gray-3); font-size: 1rem; }
 .deck { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--sl-color-gray-6); border-radius: 10px; padding: 16px; margin: 1.1rem 0; }

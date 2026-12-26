@@ -1,0 +1,79 @@
+---
+title: Drum ideas
+description: Two or three written drum parts that fit your song, to hear over it and drag in.
+---
+import Midi from '../../components/Midi.astro';
+import Part from '../../components/Part.astro';
+import Feel from '../../components/Feel.astro';
+
+:::caution[Not used on a real song yet]
+Tested on made-up songs, with Logic's own drum samples. Nobody has dragged the MIDI into Logic yet.
+:::
+
+Use it when a song has no drums, or boring ones. You get two or three parts written for your song, hear them over it, and drag the one you like into Logic as MIDI.
+
+Say "write drums for this song", "new drums around this loop" or "a better fill".
+
+<p class="who"><span class="you">You</span><span class="adv">The advisers</span><span class="scr">Claude and its scripts</span></p>
+
+<Midi />
+
+Two made-up ideas over a made-up song, as MIDI. Press play and switch while it runs. The bass is what the song already had. [The Listen page](/logic-skills/listen/#drums) also has the song without drums.
+
+## What happens
+
+<ol class="flow">
+<li class="you"><b>Answer</b>Sections, tempo, meter, feeling. And one thing it never guesses: may the drums that are there be replaced? Without an answer, they stay.</li>
+<li class="you"><b>Export</b>All tracks as audio, from bar 1. Bass and main riff also as MIDI, if they are MIDI.</li>
+<li class="scr"><b>Map the song</b>Where each part plays its notes in the bar, section by section.</li>
+<li class="adv"><b>Three advisers</b>The producer says what the drums must do and where they stay out. The consultant adds a picture and one or two odd ideas. The drum designer writes the parts.</li>
+<li class="scr"><b>Check</b>Each part is checked against the map and the drum kit it names.</li>
+<li class="you"><b>Listen</b>A page on your Mac plays the song and switches between the ideas while it runs.</li>
+<li class="you"><b>Pick</b>Or ask for one more round of changes.</li>
+<li class="you"><b>Drag it in</b>One MIDI file per track, to bar 1, in a copy of your project.</li>
+</ol>
+
+## What the designer writes
+
+A part is plain text, so you can read it and change it. This is Idea 1 from the strip above:
+
+<Part />
+
+- **Each letter is a sixteenth.** A dot is silence. `|` is a bar line.
+- **`[main]`** is a pattern of two bars. A song has several: verse, chorus, a turn, a single crash.
+- **`play`** says which bars get which pattern. Bars that are not named stay silent.
+- **`track kit`** is the Logic kit. Each track becomes its own MIDI file.
+- **`sound`** is a note for you. The MIDI cannot carry it, so you set it by hand.
+
+A script turns the text into MIDI. If a row is too short, or the kit has no such drum, it stops and names the line.
+
+### How hard, and when
+
+<Feel />
+
+A part can also ask for a little random variation, a level in dB, a tuning in semitones and an amount of dirt from 0 to 10. Loudness, swing, late hits and variation are in the MIDI. You set the level, tuning and dirt by hand.
+
+## How it fits your song
+
+Before anything is written, a script maps where the other parts play, section by section. The advisers get that map as text. After the part is written, the same script counts how the kick and snare meet the other parts. If the designer wrote "the kick follows the bass" and the count says otherwise, it is asked again.
+
+| In your song | What you decide |
+|---|---|
+| There are no drums | Nothing: the part has the space to itself |
+| There is a loop you like | It stays, and the part is written around it |
+| The drums may go | The part replaces them, and the page mutes them while you listen |
+
+## Into Logic
+
+1. In a copy of your project, make a software instrument track for each MIDI file, with the kit named in the part.
+2. Drag the file to **bar 1**. If Logic asks to import a tempo, say no.
+3. Set level, tuning and dirt by hand.
+4. Play one section against the page. If a hit is in another place, or another drum sounds, stop and tell Claude.
+
+## Limits
+
+- **It needs Logic's drum kits on your Mac.** Download them in Logic's Sound Library.
+- **The tempo must be constant.** If it changes, the skill stops and says so.
+- MIDI is read exactly. Audio is an estimate, and soft sounds such as strings are often read wrong.
+- The page plays Logic's samples without your channel strips and reverb. It shows the rhythm and roughly the sound.
+- The style leans towards industrial and rock, with Nine Inch Nails in the middle, because I asked for that.

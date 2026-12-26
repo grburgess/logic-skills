@@ -2,6 +2,10 @@
 title: Master a song
 description: EQ, tube EQ, compression and limiting, one stage at a time, picked blind.
 ---
+import Chain from '../../components/Chain.astro';
+import Loud from '../../components/Loud.astro';
+import Blind from '../../components/Blind.astro';
+
 Use it when a mix is finished. You give it the stereo WAV and a Logic master session of your own, which it copies. You end with a 24-bit master, at a loudness you picked by ear: around -12 or -14 LUFS unless you name another.
 
 Say "master this", "how loud should this be" or "finish this song for release".
@@ -10,19 +14,23 @@ Say "master this", "how loud should this be" or "finish this song for release".
 
 ## The chain
 
-<ol class="chain">
-<li><b>Linear EQ</b>Single problem notes: boom, mud, ring, harshness</li>
-<li><b>Tube EQ</b>Broad tone: weight and air</li>
-<li><b>Com&shy;pressor</b>Evenness, or warmth</li>
-<li><b>Limiter 1</b>Sets the loudness</li>
-<li><b>Limiter 2</b>Catches the last peaks</li>
-</ol>
+The song goes through five plug-ins, from left to right. Choose one to see what it does, and switch it off to compare.
+
+<Chain detail />
+
+The drawing is a made-up signal, not your song and not a plug-in. It exaggerates a little so that you can see it.
 
 Setting the tube EQs and the Compressor by script is **not proven yet**. You may have to set those two stages by hand, from the values Claude gives.
 
 A Soundtoys Decapitator can go in before the limiters, for a hint of dirt.
 
-After each stage you compare it on and off, blind and at the same loudness. It stays only if you clearly prefer it. **Skipping a stage is a good result.**
+### Every stage has to win
+
+After each stage you compare it on and off, blind and at the same loudness. It stays only if you clearly prefer it. **Skipping a stage is a good result.** Try it:
+
+<Blind />
+
+After each stage a script also compares left with right, and the sides with the middle. Some plug-ins hold two settings, one per side, and their window shows only one. On the first master this found a limiter that was set differently on the right.
 
 [Hear a made-up example](/logic-skills/listen/#master) at the same loudness.
 
@@ -43,6 +51,10 @@ After each stage you compare it on and off, blind and at the same loudness. It s
 ## How loud
 
 The aim is **-12 LUFS** unless you say otherwise, with a **-14 LUFS** version beside it. LUFS is a measure of how loud a song feels over its whole length. You compare the two blind. On the one song mastered so far, the quieter one won.
+
+<Loud />
+
+The first step is a trim: the song is turned up or down until it reaches the chain at about -15 LUFS, where the saved settings fit. Limiter 1 does the rest. The louder version needed 2.1 dB more from the limiter, and the peaks pay for that.
 
 The proposed ceiling is -1 dBTP, the highest peak the file may reach.
 

@@ -63,3 +63,7 @@ main::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @media(max-width:760px){.hero{justify-content:flex-end;padding-bottom:44px}main::before{background:linear-gradient(0deg,#0f1217f5 28%,#0f121700 70%);opacity:1}main::after{background:#0f1217;opacity:var(--m,0)}.steps li{grid-template-columns:98px 1fr}}
 
 .foot{position:relative;background:var(--ground);pointer-events:auto}
+/* a section that shows a tool: words on the left, the tool beside them */
+.show{display:grid;grid-template-columns:minmax(260px,.62fr) minmax(0,1.38fr);align-content:center;align-items:center;gap:clamp(28px,4vw,72px)}.show>*{max-width:none;width:100%;margin:0}.show .words{display:grid;gap:20px}
+.show h2{font-size:calc(clamp(42px,5.2vw,84px)*var(--k))}.show figure{border:1px solid #2b323c;box-shadow:0 40px 100px #000a}main canvas{pointer-events:auto}
+@media(max-width:1000px){.show{grid-template-columns:minmax(0,1fr)}}

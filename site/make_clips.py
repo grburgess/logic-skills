@@ -6,6 +6,7 @@
 Everything is computed here. No Logic, no samples, no song of anybody's. Each before/after pair is brought to the same
 loudness, so that louder does not win; in the drum example the song itself keeps its level.
 """
+import json
 import re
 import subprocess
 import tempfile
@@ -16,7 +17,8 @@ from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
 OUT = Path(__file__).parent / "public/listen"
-RATE, BPM, BARS = 48000, 104, 8
+DRUMS = json.loads((Path(__file__).parent / "src/data/drums.json").read_text())  # the drum chapter draws the same data
+RATE, BPM, BARS = 48000, DRUMS["bpm"], DRUMS["bars"]
 STEP = 60 / BPM / 4
 N = int((BARS * 16 * STEP + 1.2) * RATE)
 rng = np.random.default_rng(4)
@@ -74,7 +76,7 @@ def song():
     bass, synth, pad, lead = [], [], [], []
     for bar in range(BARS):
         root, at = ROOTS[bar % 4], bar * 16
-        for s in (0, 2, 5, 6, 8, 10, 13, 14):
+        for s in (i for i, c in enumerate(DRUMS["bass"].split()[bar % 2]) if c != "."):
             t, e = shape(.24, .004, 5)
             bass.append((at + s, low(saw(hz(root - 12), t), 750) * e + .5 * np.sin(2 * np.pi * hz(root - 12) * t) * e))
         for s in range(16):
@@ -107,8 +109,7 @@ def beat(rows, bars=range(BARS)):
 
 
 PLAIN = {"kick": "9.....8...7..... 9.....8...78....", "snare": "....9.......9... ....9.......9..4", "hat": "5.3.5.3.5.3.5.33 5.3.5.3.5.3.5.33"}
-IDEA_1 = {"kick": "9....98...9..... 9....98...9..97.", "snare": "....9.......9... ....9..3....9...", "hat": "6.4.6.4.6.4.6.4. 6.4.6.4.6.4.6...", "open": "................ ..............7."}
-IDEA_2 = {"kick": "9.....7..9...... 9.....7..9....6.", "snare": "........9....... ........9.....45", "metal": "..5.......4..... ..5.......4..6..", "hat": "...3...3...3...3 ...3...3...3...3"}
+IDEA_1, IDEA_2 = (idea["rows"] for idea in DRUMS["ideas"])
 
 
 def place(x, db, pan=0.0):

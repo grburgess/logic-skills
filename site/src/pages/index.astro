@@ -1,6 +1,8 @@
 ---
 import '@fontsource/michroma';
 import '../styles/front.css';
+import Midi from '../components/Midi.astro';
+import Chain from '../components/Chain.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const about = 'Mix and master your songs in Logic Pro with Claude Code. Advisers give opinions, scripts move the faders, and nothing changes until you say yes.';
 ---
@@ -13,7 +15,7 @@ const about = 'Mix and master your songs in Logic Pro with Claude Code. Advisers
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<nav class="top"><b><a href="#start">logic skills</a></b><a href="#song">A song</a><a href="#advisers">Advisers</a><a href="#yes-or-no">Try it</a><a href="#master">Master</a><a href={base + "a-song/"}>Docs</a><a href={base + "listen/"}>Listen</a><a class="btn" href="#install">Install</a></nav>
+<nav class="top"><b><a href="#start">logic skills</a></b><a href="#song">A song</a><a href="#advisers">Advisers</a><a href="#yes-or-no">Try it</a><a href="#drums">Drums</a><a href="#master">Master</a><a href={base + "a-song/"}>Docs</a><a href={base + "listen/"}>Listen</a><a class="btn" href="#install">Install</a></nav>
 <main>
 <section class="hero" id="start"><h1>logic<br>skills</h1><p>Mix and master your songs in Logic Pro, with advisers in the room and your ears deciding.</p><div class="row"><a class="btn go" href="#song">Follow a song through</a><a class="btn" href="#install">Install</a></div></section>
 <section id="song"><h2>You say “mix this song”</h2><p>Everything happens on a copy. Your original is never touched.</p>
@@ -22,7 +24,8 @@ const about = 'Mix and master your songs in Logic Pro with Claude Code. Advisers
 <section class="try" id="yes-or-no"><div class="say"><div><h2>Nothing moves until you say yes</h2><p>Each change needs your approval, the right project open and an old value it can read. Otherwise it stops and asks you.</p><p class="dim">Try it. This is a made-up song, played by your browser. It did not go through Logic.</p></div><div class="note"><h3>Turn the synth down 6 dB?</h3><p><b class="adv">Producer:</b> The lead is the song. Get the synth out of its way.</p><p><b class="adv">Engineer:</b> Synth fader from −2 to −8. Leave the lead alone.</p>
 <div class="ab"><button id="play">Play</button><button id="as" aria-pressed="true">As it is</button><button id="to" aria-pressed="false">With the change</button></div>
 <div class="ab"><button class="go" id="yes">Yes, do it</button><button id="no">No</button></div><div id="log" role="status">Waiting for you</div></div></div><div class="stage"><div class="desk" id="desk"></div></div></section>
-<section id="master"><h2>Then the master, stage by stage</h2><p>Two EQs, a compressor and two limiters. Each stage has to win a blind comparison to stay. Skipping one is fine.</p><p class="dim">You need your own master session in Logic. Mine is not included.</p></section>
+<section class="show" id="drums"><div class="words"><h2>No drums yet? Ask for two ideas</h2><p>The drum designer reads what your bass and riff play, and writes parts that fit. Hear them over your song, then drag the MIDI into Logic.</p><p class="dim">A made-up song. Not used on a real one yet. <a href={base + "drums/"}>How drum ideas work</a></p></div><Midi /></section>
+<section class="show" id="master"><div class="words"><h2>Then the master, stage by stage</h2><p>Two EQs, a compressor and two limiters. Each stage has to win a blind comparison to stay. Skipping one is fine.</p><p class="dim">You need your own master session in Logic. Mine is not included. <a href={base + "master/"}>How mastering works</a></p></div><Chain /></section>
 <section id="install"><h2>Put it on your Mac</h2><pre is:raw tabindex="0">git clone https://github.com/grburgess/logic-skills.git ~/coding/projects/logic-skills
 ~/coding/projects/logic-skills/install.sh</pre><p>The full steps are on the <a href={base + "install/"}>install page</a>: there are a few things to put in place first. Then start Claude Code and say “mix this song”.</p><p class="dim">Used by one person, on one Mac, so far. Recording and drums have not been used on a real song yet.</p><div class="row"><a class="btn go" href={base + "a-song/"}>Read the docs</a><a class="btn" href="https://github.com/grburgess/logic-skills">GitHub</a></div></section>
 <footer class="foot"><span>logic skills</span><a href="https://github.com/grburgess/logic-skills">GitHub</a><a href="https://jmichaelburgess.com">jmichaelburgess.com</a></footer>

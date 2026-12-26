@@ -1,0 +1,96 @@
+---
+// Two drum ideas as a MIDI strip over the song's bass. Drawn from src/data/drums.json, which site/make_clips.py plays.
+import data from '../data/drums.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const steps = (row: string) => [...row.replace(/ /g, '')];
+const names: Record<string, string> = { kick: 'Kick', snare: 'Snare', hat: 'Hat', open: 'Open hat', metal: 'Metal' };
+const bass = steps(data.bass), N = bass.length;
+---
+<figure class="midi not-content" data-files={JSON.stringify(data.ideas.map((i) => base + 'listen/' + i.file))} data-seconds={(N / 4) * (60 / data.bpm)}>
+  <div class="bar">
+    <button type="button" class="play" aria-label="Play the drum idea">Play</button>
+    <div class="pick" role="group" aria-label="Drum idea">{data.ideas.map((i, k) => <button type="button" aria-pressed={k ? 'false' : 'true'}>{i.name}</button>)}</div>
+    <span class="said" role="status"></span>
+  </div>
+  <div class="roll">
+    <div class="ruler" aria-hidden="true">{[1, 2].map((b) => [1, 2, 3, 4].map((q) => <span>{q === 1 ? `Bar ${b}` : q}</span>))}</div>
+    <div class="lane bass"><b>Bass</b><div class="cells">{bass.map((c, s) => c !== '.' && <i style={`left:${(s / N) * 100}%;width:${(1.6 / N) * 100}%`} data-s={s}></i>)}</div></div>
+    {data.ideas.map((idea, k) => {
+      const rows = Object.entries(idea.rows).map(([lane, row]) => [lane, steps(row)] as const);
+      const all = [...Array(N).keys()].flatMap((s) => { const hits = rows.filter(([, r]) => r[s] !== '.'); return hits.length ? [{ s, v: Math.max(...hits.map(([, r]) => +r[s])) }] : []; });
+      const kicks = rows.find(([l]) => l === 'kick')![1].map((c, s) => c !== '.' ? s : -1).filter((s) => s >= 0), met = kicks.filter((s) => bass[s] !== '.');
+      return <div class="idea" hidden={k > 0} role="img" aria-label={`${idea.name}, ${idea.title}. Two bars. ` + rows.map(([l, r]) => `${names[l]}: ${r.filter((c) => c !== '.').length} hits`).join(', ')}>
+        {rows.map(([lane, row]) => <div class="lane"><b>{names[lane]}</b><div class="cells">{row.map((c, s) => c !== '.' && <i class={lane === 'kick' && bass[s] !== '.' ? 'met' : ''} style={`left:${(s / N) * 100}%;width:${(0.86 / N) * 100}%;--v:${+c / 9}`} data-s={s}></i>)}</div></div>)}
+        <div class="lane loud"><b>How hard</b><div class="cells">{all.map(({ s, v }) => <i style={`left:${((s + 0.3) / N) * 100}%;height:${(v / 9) * 100}%`} data-s={s}></i>)}</div></div>
+        <p class="caption"><strong>{idea.title}.</strong> {idea.says} <span class="count">{met.length} of {kicks.length} kicks land on a bass note: they have a white edge.</span></p>
+      </div>;
+    })}
+    <div class="head" aria-hidden="true"><i></i></div>
+  </div>
+</figure>
+<script>
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('.midi').forEach((box) => {
+    const seconds = Number(box.dataset.seconds), files = JSON.parse(box.dataset.files!) as string[];
+    const play = box.querySelector<HTMLButtonElement>('.play')!, picks = [...box.querySelectorAll<HTMLButtonElement>('.pick button')];
+    const ideas = [...box.querySelectorAll<HTMLElement>('.idea')], head = box.querySelector<HTMLElement>('.head i')!, said = box.querySelector('.said')!;
+    const notes = [...box.querySelectorAll<HTMLElement>('.cells i')], N = 32;
+    let context: AudioContext, buffers: AudioBuffer[] = [], gains: GainNode[] = [], sources: AudioBufferSourceNode[] = [];
+    let on = false, busy = false, began = 0, chosen = 0, sweep = 0;
+    const show = (place: number) => { // 0 to 1 over the two bars; -1 is off
+      head.style.opacity = place < 0 ? '0' : '1';
+      if (place >= 0) head.style.left = place * 100 + '%';
+      const s = place * N;
+      notes.forEach((n) => n.classList.toggle('now', place >= 0 && s >= Number(n.dataset.s) && s < Number(n.dataset.s) + 1.3));
+    };
+    const stop = () => { on = false; sources.forEach((s) => s.stop()); play.textContent = 'Play'; play.setAttribute('aria-label', 'Play the drum idea'); show(-1); };
+    const tick = () => { if (!on) return; show((Math.max(0, context.currentTime - began) % seconds) / seconds); requestAnimationFrame(tick); };
+    play.onclick = async () => {
+      if (on) return stop();
+      if (busy) return;
+      busy = true; sweep = 0;
+      try {
+        context ??= new AudioContext(); await context.resume();
+        if (!buffers.length) {
+          said.textContent = 'Loading';
+          buffers = await Promise.all(files.map(async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return context.decodeAudioData(await r.arrayBuffer()); }));
+          said.textContent = '';
+        }
+        gains = buffers.map((_, i) => { const g = context.createGain(); g.gain.value = i === chosen ? 1 : 0; g.connect(context.destination); return g; });
+        began = context.currentTime + 0.05;
+        sources = buffers.map((b, i) => { const s = context.createBufferSource(); s.buffer = b; s.connect(gains[i]); s.start(began, 0, seconds * 4); return s; });
+        sources[0].onended = () => { if (on) stop(); };
+        on = true; play.textContent = 'Stop'; play.setAttribute('aria-label', 'Stop the drum idea'); tick();
+      } catch { said.textContent = 'The sound could not be loaded'; }
+      busy = false;
+    };
+    picks.forEach((b, i) => (b.onclick = () => {
+      chosen = i; picks.forEach((p, j) => p.setAttribute('aria-pressed', String(i === j))); ideas.forEach((d, j) => (d.hidden = i !== j));
+      gains.forEach((g, j) => g.gain.setTargetAtTime(i === j ? 1 : 0, context.currentTime, 0.008));
+    }));
+    if (!quiet) new IntersectionObserver(([e], me) => { // one silent pass when it comes into view
+      if (!e.isIntersecting) return;
+      me.disconnect(); if (on) return; sweep = performance.now();
+      const go = (t: number) => { if (!sweep || on) return; const p = (t - sweep) / 1000 / seconds; if (p >= 1) { sweep = 0; return show(-1); } show(Math.max(0, p)); requestAnimationFrame(go); };
+      requestAnimationFrame(go);
+    }, { threshold: 0.6 }).observe(box);
+  });
+</script>
+<style>
+  .midi { margin: 1.8rem 0; padding: 18px; background: #161b22; border-radius: 12px; pointer-events: auto; --name: 92px; color: #f1f4f6; }
+  .bar, .pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .bar { gap: 14px; margin-bottom: 16px; }
+  button { font: 700 16px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; min-height: 46px; padding: 0 18px; border-radius: 4px; border: 1px solid #475160; background: #0f1217; color: #f1f4f6; cursor: pointer; }
+  .play { background: #ee5d40; border-color: #ee5d40; color: #160805; min-width: 88px; } [aria-pressed='true'] { background: #f1f4f6; color: #0f1217; }
+  button:focus-visible { outline: 2px solid #f1f4f6; outline-offset: 3px; }
+  .roll { position: relative; } .ruler { display: grid; grid-template-columns: repeat(8, 1fr); margin-left: var(--name); color: #a0a7b3; font-size: 16px; line-height: 1.6; } .ruler span { white-space: nowrap; border-left: 1px solid #475160; padding-left: 5px; }
+  .lane { display: grid; grid-template-columns: var(--name) 1fr; align-items: center; margin: 0; } .lane b { font-weight: 500; font-size: 16px; line-height: 1.1; }
+  .cells { position: relative; height: 34px; border-bottom: 1px solid #0f1217; background: repeating-linear-gradient(90deg, #475160 0 1px, transparent 1px 12.5%), repeating-linear-gradient(90deg, #ffffff10 0 1px, transparent 1px 3.125%), #1d232c; }
+  .cells i { position: absolute; top: 5px; bottom: 5px; border-radius: 3px; background: color-mix(in srgb, #d5a75e calc(var(--v) * 100%), #2f3742); transition: filter 0.12s, transform 0.12s; }
+  .bass { margin-bottom: 8px; } .bass i { background: #87a8be; } .met { box-shadow: 0 0 0 2px #f1f4f6; }
+  .cells .now { background: #f1f4f6; transform: scaleY(1.16); }
+  .loud { margin-top: 8px; } .loud .cells { height: 60px; } .loud i { top: auto; bottom: 0; width: 4px; border-radius: 2px 2px 0 0; background: #d5a75e; } .loud .cells .now { transform: none; }
+  .head { position: absolute; top: 26px; bottom: 0; left: var(--name); right: 0; pointer-events: none; } .head i { position: absolute; top: 0; height: 100%; width: 2px; background: #ee5d40; opacity: 0; max-height: 252px; }
+  .caption { margin: 14px 0 0; font-size: 1rem; line-height: 1.5; max-width: 62ch; } .count { color: #a0a7b3; }
+  [hidden] { display: none; }
+  @media (max-width: 50rem) { .midi { padding: 14px 12px; --name: 58px; } .ruler span:not(:nth-child(4n + 1)) { font-size: 0; } .ruler span:nth-child(4n + 1) { overflow: visible; } .met { box-shadow: 0 0 0 1px #f1f4f6; } }
+</style>
