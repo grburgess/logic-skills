@@ -73,7 +73,7 @@ Then type what you want, in your own words: "mix this song", "master this", "wri
 | `~/logic-work/<song>/` | Everything temporary: test bounces, stems, measurements, review pages |
 | `~/Documents/production/` | Finished mixes and masters only |
 
-Your original project stays where it is. To change the first two, edit `skills/logic-mix/scripts/folders.py`. The folder for finished files is named in three places: `skills/logic-mix/SKILL.md`, `skills/logic-mix/scripts/cleanup.py` and `skills/logic-master/scripts/deliver_master.py`.
+Your original project stays where it is. Keep these folders if you can. The first two are set in `skills/logic-mix/scripts/folders.py`, but the skills' instructions name them too, so you would have to change both. The folder for finished files is named in three places: `skills/logic-mix/SKILL.md`, `skills/logic-mix/scripts/cleanup.py` and `skills/logic-master/scripts/deliver_master.py`.
 
 ## What was made for me
 

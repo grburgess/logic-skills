@@ -18,6 +18,8 @@ Say "master this", "how loud should this be" or "finish this song for release".
 <li><b>Limiter 2</b>Catches the last peaks</li>
 </ol>
 
+Setting the tube EQs and the Compressor by script is **not proven yet**. You may have to set those two stages by hand, from the values Claude gives.
+
 A Soundtoys Decapitator can go in before the limiters, for a hint of dirt.
 
 After each stage you compare it on and off, blind and at the same loudness. It stays only if you clearly prefer it. **Skipping a stage is a good result.**
@@ -65,5 +67,4 @@ MASTERED must be stereo, with its fader at 0. Stereo Out must be at 0 too, with 
 
 - **It cannot repair a mix.** One track that is too loud goes back to the mix session.
 - Your song and the template must have the same sample rate.
-- Setting the tube EQs and the Compressor by script is **not proven yet**. You may have to set those by hand.
 - It has mastered one song. The compressor stage was skipped on that run, so its settings are advice and not experience.
