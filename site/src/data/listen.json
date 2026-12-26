@@ -9,7 +9,7 @@
   {
     "id": "drums",
     "title": "Two drum ideas for one song",
-    "listen": "Idea 1 pushes with the bass. Idea 2 leaves holes, puts the snare on beat three and adds metal.",
+    "listen": "Idea 1 pushes with the bass. Idea 2 leaves holes, puts the snare on beat three and adds a cowbell.",
     "made": "The same made-up song. The drum sounds are computed too, so they are not Logic's kits, and the parts were written for this page, not by the drum designer. The song keeps its level in all three.",
     "versions": [{ "label": "Without", "file": "drums-without.mp3" }, { "label": "Idea 1", "file": "drums-idea-1.mp3" }, { "label": "Idea 2", "file": "drums-idea-2.mp3" }]
   },
