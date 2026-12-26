@@ -19,7 +19,7 @@ If the user will not or cannot re-bounce, say what stays in the master (the clip
 
 ## Sections by band
 
-Section times come from the handoff or the song's mix notes; else ask. If inferred, label them so.
+Section times come from the handoff or the song's mix notes. When the handoff has none, read the incoming mix with song-read: `uv run --project ~/.claude/skills/song-read song-read analyze <mix.wav> --out "<master folder>/song-read"`, show its sections and tempo and have the user confirm them; ask whatever it flags, never guess it. `song.md` goes into the digest. When the user corrects a boundary, the tempo or bar 1, record it: `uv run --project ~/.claude/skills/song-read song-read correct <song id> --field sections|tempo|downbeat --was <what song-read said> --now <what the user said> --by logic-master --note "<user's words>" --audio <mix.wav>` (`--audio` adds a song not yet in the bank). If still inferred, label them so.
 
 ```
 PY mix/section_bands.py <mix.wav> --sections "intro=0-8,heavy1=8-56,heavy2=72-120" --ref heavy1

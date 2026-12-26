@@ -40,6 +40,7 @@ All three get:
 - pan mode (`pan_mode` from `read`)
 - sends ("unknown" unless the user lists them)
 - sections with start bars, tempo and meter
+- `song.md` from song-read, as text (not a path), for the producer and the consultant too
 - the user's words
 
 The engineer and consultant also get the producer's notes.

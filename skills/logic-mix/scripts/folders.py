@@ -25,6 +25,7 @@ from pathlib import Path
 PROJECTS = Path.home() / "Music/Logic"
 WORK = Path.home() / "logic-work"
 THROWAWAY = "throwaway"
+SONG_BANK = Path.home() / ".claude" / "song-read" / "bank"   # song facts about the user's own music: local only, never in the repo
 
 
 def safe(name):

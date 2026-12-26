@@ -1,0 +1,5 @@
+{
+ "about": "Template for <bank>/seed.json, the songs `song-read bank seed` builds truth.json from. `bank seed` copies it into the bank once; list the songs there, never here (the repo is public; song names and paths stay local). videos: the folder holding the film projects. songs: {id: entry}; entry: project (folder under videos), audio (the WAV the project's analysis reads, relative to the project), held_out (true: never used to tune a rule), stems (demucs folder under the project, or null); when needed: part (a multi-part project: data/<part>/audio.json and its analysis/sections.json key), section_key (the key of a section's start time in audio.json; default start), breakdown_line (text of the line in analysis/analyze.py whose comment explains the breakdown edges).",
+ "videos": "~/coding/videos",
+ "songs": {}
+}

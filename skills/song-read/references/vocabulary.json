@@ -1,0 +1,4 @@
+{
+ "about": "Template only: the repo ships no words. The user's own words for sections are learned into <bank>/vocabulary.json (local; `song-read vocab fit`), which song.md reads first; this file is used only when the bank has none. word: the word; pattern: per song.json section feature, [min, max] over the sections it was said of, widened 10 %; songs: bank ids it rests on; quotes: the user's words. song.md uses a word only with 3 or more songs and a section inside every range of its pattern.",
+ "words": []
+}

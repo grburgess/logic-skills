@@ -63,7 +63,7 @@ Run audio scripts with `/Users/jburgess/micromamba/bin/python3`, written `PY` be
 1. Read the newest `* handoff.md` naming this WAV, in any `~/logic-work/<song>/mix v*/` folder.
 2. Ask **"What bothers you about this mix?"** before anything is copied. The answer can send the mix back.
 3. `PY scripts/check_intake.py <mix.wav> --expect-seconds S`. S, a minimum, is the mix's approved bounce length, from the handoff; omit if unknown. Tell the user every `FAIL` and `WARN`.
-4. Compare the sections by band (`references/intake.md`): show the table and ask "Is this intended?". It is never a fail on its own.
+4. Compare the sections by band (`references/intake.md`; with no sections in the handoff, song-read supplies them there): show the table and ask "Is this intended?". It is never a fail on its own.
 
 **Every time, even on `PASS`:** read the handoff's stereo bus note; if it does not say, ask "Is anything on Stereo Out, limiting or compressing?" With no handoff, also ask what changed, what to leave alone and known issues.
 
@@ -93,7 +93,7 @@ List each plugin on MASTERED and Stereo Out as **read** or **unreadable, with th
 ## 4. Measure, digest, producer and engineer
 
 1. `PY mix/measure.py <mix.wav> --json > "<master folder>/mix.json"`
-2. A haiku subagent writes `digest.md`, at most 400 words: measurements, section table, chain ledger, known issues, "leave alone", unknowns.
+2. A haiku subagent writes `digest.md`, at most 400 words: measurements, `song.md` from song-read (when it was run), section table, chain ledger, known issues, "leave alone", unknowns.
 3. Ask only what is not yet answered: what should the song feel like, is there a reference track?
 4. **Producer first.** Call `rick-rubin-producer`: "master mode, a mastering engineer takes part", with the digest and the user's words. It returns numbered notes on feel.
 5. **Then the engineer.** Call `mastering-engineer` with the same, the full measurements, the chain as read and the producer's notes. If it says "Back to the mix", follow `references/intake.md`.

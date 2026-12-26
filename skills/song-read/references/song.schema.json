@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "song.json: one read of a song by song-read analyze",
+  "type": "object",
+  "required": ["version", "input", "stems", "grid", "onsets", "bars", "strength", "sections", "arc", "unknowns", "generated_at"],
+  "additionalProperties": false,
+  "$defs": {
+    "num_or_null": {"type": ["number", "null"]},
+    "unit": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "properties": {
+    "version": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "minLength": 1},
+    "stems": {"type": "boolean"},
+    "input": {
+      "type": "object",
+      "required": ["path", "sha256", "duration_s", "sample_rate", "channels"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "sample_rate": {"type": "integer", "minimum": 1},
+        "channels": {"type": "integer", "minimum": 1}
+      }
+    },
+    "grid": {
+      "type": "object",
+      "required": ["bpm", "meter", "beat_period", "first_beat", "bar1_s", "beats", "downbeats", "candidates",
+                   "ambiguous", "steady_beat", "check", "source", "downbeat_flagged", "downbeat_margin", "clarity"],
+      "properties": {
+        "bpm": {"$ref": "#/$defs/num_or_null"},
+        "meter": {"type": "integer", "minimum": 1},
+        "beat_period": {"$ref": "#/$defs/num_or_null"},
+        "first_beat": {"$ref": "#/$defs/num_or_null"},
+        "bar1_s": {"$ref": "#/$defs/num_or_null"},
+        "bar1_index": {"type": "integer", "minimum": 0},
+        "beats": {"type": "array", "items": {"type": "number"}},
+        "downbeats": {"type": "array", "items": {"type": "number"}},
+        "candidates": {"type": "array", "items": {"type": "object", "required": ["bpm"]}},
+        "ambiguous": {"type": "boolean"},
+        "downbeat_flagged": {"type": ["boolean", "null"], "description": "bar 1 is uncertain (small bar-phase margin, ambiguous tempo or suspect grid check): an unknown asks for it. null without a grid"},
+        "downbeat_margin": {"type": ["number", "null"], "description": "standard errors by which the chosen bar phase beats the runner-up; null when bar 1 was given or no other phase is allowed"},
+        "steady_beat": {"type": ["boolean", "null"]},
+        "check": {"type": ["object", "null"], "required": ["verdict"],
+                  "properties": {"verdict": {"enum": ["ok", "suspect"]}, "reason": {"type": "string"}},
+                  "description": "the grid check; null without a grid"},
+        "source": {"enum": ["search", "given"]},
+        "clarity": {"type": ["number", "null"], "description": "pulse clarity of the tempo search (best score over the median score); null when the tempo was given"},
+        "decision": {"type": "string"},
+        "phrase_check": {"type": ["object", "null"], "required": ["verdict", "offset_bars"],
+                         "properties": {"verdict": {"enum": ["ok", "flagged"]}, "offset_bars": {"type": "integer"}},
+                         "description": "does bar 1 sit where the song's changes put phrase starts (bar lines 1, 5, 9, ...)? flagged: another bar phase carries the changes, with a question in unknowns; null without a grid or when bar 1 was given"}
+      }
+    },
+    "onsets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2}
+      }
+    },
+    "bars": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["bar", "start", "rms_db", "low_db", "mid_db", "high_db", "kick", "snare", "hat"],
+        "properties": {
+          "bar": {"type": "integer"},
+          "start": {"type": "number", "minimum": 0},
+          "stems_db": {"type": "object", "additionalProperties": {"type": "number"}}
+        }
+      }
+    },
+    "strength": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bar", "crescendo", "repetition", "novelty", "power"],
+        "additionalProperties": false,
+        "properties": {
+          "bar": {"type": "integer"},
+          "crescendo": {"$ref": "#/$defs/unit"},
+          "repetition": {"$ref": "#/$defs/unit"},
+          "novelty": {"$ref": "#/$defs/unit"},
+          "power": {"$ref": "#/$defs/unit"}
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["index", "start_s", "end_s", "start_bar", "end_bar", "role", "loudness_rel", "density",
+                     "brightness", "low_end", "vocal", "direction", "power_change", "repeats_section"],
+        "additionalProperties": false,
+        "properties": {
+          "index": {"type": "integer", "minimum": 0},
+          "start_s": {"type": "number", "minimum": 0},
+          "end_s": {"type": "number", "minimum": 0},
+          "start_bar": {"type": "integer"},
+          "end_bar": {"type": "integer"},
+          "role": {"enum": ["intro", "groove", "build", "drop", "peak", "break", "breath", "outro", "section"]},
+          "loudness_rel": {"$ref": "#/$defs/unit"},
+          "density": {"type": "number", "minimum": 0},
+          "brightness": {"type": ["number", "null"], "description": "high band (4 kHz+) relative to the whole mix, in dB from the song's median bar: the mean over the section's bars whose mix and high band are both within 40 dB of their loudest bar; null when no bar of the section is"},
+          "low_end": {"$ref": "#/$defs/unit"},
+          "vocal": {"oneOf": [{"$ref": "#/$defs/unit"}, {"type": "null"}]},
+          "direction": {"enum": ["rising", "falling", "holding"]},
+          "power_change": {"type": "number"},
+          "repeats_section": {"type": ["integer", "null"], "minimum": 0}
+        }
+      }
+    },
+    "arc": {
+      "type": "object",
+      "required": ["power", "peak_section", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "power": {"type": "array", "items": {"$ref": "#/$defs/unit"}},
+        "peak_section": {"type": "integer", "minimum": 0},
+        "summary": {"type": "string", "minLength": 1}
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["what", "question"],
+        "additionalProperties": false,
+        "properties": {"what": {"type": "string"}, "question": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -78,13 +78,21 @@ cd "<mix folder>/stems" && find . -name '*.wav' -print0 | xargs -0 -P 4 -I {} sh
 
 With those settings, stem levels include the faders but not bus inserts. A bus that has its own track is the exception: it exports as a stem that already includes its inserts and fader. Otherwise, say the levels are unknown.
 
-5. Check phase between the stems, every mix:
+5. Read the song, then check phase between the stems, every mix. First read the round-0 bounce with song-read, with the stems folder when it was exported and `--bpm` when the project's tempo is known:
+
+```
+uv run --project ~/.claude/skills/song-read song-read analyze "<mix folder>/round-0.wav" [--stems "<mix folder>/stems"] [--bpm N] --out "<mix folder>/song-read"
+```
+
+Show the user its sections and tempo (`song.md`) to confirm, and ask whatever it flags (ambiguous tempo, bar 1, unknowns); never guess it. The confirmed section times feed `--sections` below and in step 9. When the user changes a section boundary, the tempo or bar 1, record it: `uv run --project ~/.claude/skills/song-read song-read correct <song id> --field sections|tempo|downbeat --was <what song-read said> --now <what the user said> --by logic-mix --note "<user's words>" --audio <the WAV song-read read>` (`--audio` adds a song not yet in the bank).
+
+Then check phase:
 
 ```
 /Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/phase.py "<mix folder>/stems" --mix "<mix folder>/round-0.wav" --sections "<name>:<start_s>-<end_s>,<name>:<start_s>-<end_s>" --gain "<stem>=<dB>" --bus "<bus stem>=<stem>,<stem>" --out "<mix folder>/phase-0.json"
 ```
 
-- `--sections` is in seconds. Ask for the start bars now if you do not have them; unanswered, infer them from the active spans and label them inferred.
+- `--sections` is in seconds, the confirmed sections from song-read. If the user has not confirmed them, infer them from the active spans and label them inferred.
 - `--gain`: once for each stem that passes through a bus or stack fader, with that fader's dB. Never give a bus's own stem its own fader again. Leave it out if there is none.
 - `--bus`: once for each exported stem that is the output of other stems (those pairs are not summed). Leave it out if there is none.
 - It also writes `phase-0.md`, and never overwrites.
@@ -101,7 +109,7 @@ A haiku subagent writes `digest.md` from the raw files, one line per track, at m
 - stem LUFS and true peak, required
 - its two strongest bands (the two highest `band_energy_db`)
 
-Then: full-mix measurements, track ledger, the stem export settings, and what is unknown.
+Then: `song.md` from song-read (as text), full-mix measurements, track ledger, the stem export settings, and what is unknown.
 
 From `phase-0.md`, even when nothing is flagged: the flagged pairs (or "none"), one line on the low-end pairs, and the mono fold-down by section.
 
@@ -115,7 +123,7 @@ If measurements and mixer values come from different project versions, ask which
 
 Read `references/agents.md` first.
 
-Ask the song's feeling, what bothers the user now, any reference track, and the song's sections with start bars, tempo and meter; unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
+Ask the song's feeling, what bothers the user now, any reference track, and, for the song's sections with start bars, tempo and meter, whether the song-read result the user confirmed in step 3 is right (ask cold only if song-read could not run); unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
 
 Call `rick-rubin-producer` then `brendan-obrien-engineer` every mix, and `trent-reznor-consultant` when that file says. The engineer always receives the phase results and says what, if anything, they change. If the user complains about a live bass or how it sits with the kick, follow steps 4 and 5 of `/Users/jburgess/.claude/skills/logic-record/SKILL.md` (`bass-engineer`) before the engineer's plan, and put its moves into that one plan: no separate approval. Do the same with `synth-engineer` for a recorded hardware synth. If what bothers the user is the drum part itself, not its level, offer `logic-drums` before the mix: a new part changes the balance.
 
@@ -220,7 +228,7 @@ First compare the picked bounce's sections by band, with the section times in se
 /Users/jburgess/micromamba/bin/python3 /Users/jburgess/.claude/skills/logic-mix/scripts/section_bands.py "<mix folder>/round-N.wav" --sections "<name>=<start_s>-<end_s>,<name>=<start_s>-<end_s>" --ref <name>
 ```
 
-It prints each band per section, the difference from `--ref`, and punch at 60-120 Hz. Show the differences that stand out and ask "Is this intended?". A difference is a fact, never a fail; if the answer is no, plan a fix (steps 6 to 8) before delivering. Without section times, ask, or infer them and label them inferred.
+It prints each band per section, the difference from `--ref`, and punch at 60-120 Hz. Show the differences that stand out and ask "Is this intended?". A difference is a fact, never a fail; if the answer is no, plan a fix (steps 6 to 8) before delivering. The section times are the confirmed song-read sections; without them, ask, or infer them and label them inferred.
 
 Then copy the picked round's bounce (not the blind copy) to `<finished-mixes folder>/<song> mix vN.wav`. The finished-mixes folder is not `<mix folder>`: it is `/Users/jburgess/Documents/production/personal/mix/`, or `/Users/jburgess/Documents/production/other/mix/` for songs for other people; ask if unclear. Never overwrite a file there, and touch no other file in it. Round bounces, stems, working files and the handoff stay in `<mix folder>`. The WAV must be stereo, 32-bit float, at the project's sample rate, normalisation off, no dither, true peak at or below -1 dBTP, at least the range length, plus the tail. If the picked file is too hot, a Stereo Out trim goes through approval like any other; bounce again and tell the user only the level changed.
 
