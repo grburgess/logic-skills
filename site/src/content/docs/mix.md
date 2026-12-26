@@ -26,6 +26,8 @@ It does not master. It adds nothing to the stereo bus and does not make the song
 <li class="you"><b>Pick blind</b>Old against new.</li>
 </ol>
 
+[Hear a made-up example](/logic-skills/listen/#mix) of a mix before and after.
+
 ## What it can change
 
 | By script | By hand, with bars and values given |

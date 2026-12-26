@@ -1,0 +1,23 @@
+[
+  {
+    "id": "mix",
+    "title": "A mix, before and after",
+    "listen": "Before, the synth covers everything and the tune is hard to find. After, the tune leads, the kick has room, and the synth and pad sit to the sides.",
+    "made": "A made-up song, computed by a script. Only levels, pans, a filter on the pad and a little room were changed. It did not go through Logic. Both versions are equally loud.",
+    "versions": [{ "label": "Before", "file": "mix-before.mp3" }, { "label": "After", "file": "mix-after.mp3" }]
+  },
+  {
+    "id": "drums",
+    "title": "Two drum ideas for one song",
+    "listen": "Idea 1 pushes with the bass. Idea 2 leaves holes, puts the snare on beat three and adds metal.",
+    "made": "The same made-up song. The drum sounds are computed too, so they are not Logic's kits, and the parts were written for this page, not by the drum designer. The song keeps its level in all three.",
+    "versions": [{ "label": "Without", "file": "drums-without.mp3" }, { "label": "Idea 1", "file": "drums-idea-1.mp3" }, { "label": "Idea 2", "file": "drums-idea-2.mp3" }]
+  },
+  {
+    "id": "master",
+    "title": "A master, before and after",
+    "listen": "Less mud, more weight and air, and a firmer level. The loudest hits stand out less. It is a small change, as it should be.",
+    "made": "The mix from the first example, with EQ, compression, a little saturation and a limiter, all computed by a script. It did not go through Logic. Both versions are equally loud, so you hear the sound and not the volume.",
+    "versions": [{ "label": "Mix", "file": "master-before.mp3" }, { "label": "Master", "file": "master-after.mp3" }]
+  }
+]

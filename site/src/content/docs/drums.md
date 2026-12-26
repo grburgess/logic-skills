@@ -25,6 +25,8 @@ Say "write drums for this song", "new drums around this loop" or "a better fill"
 <li class="you"><b>Drag it in</b>One MIDI file per track, to bar 1, in a copy of your project.</li>
 </ol>
 
+[Hear two made-up drum ideas](/logic-skills/listen/#drums) over the same song.
+
 ## What a part contains
 
 A pattern for each section, fills, how hard each hit is, the Logic kit to use, and notes on the sound: tuning, dirt, level. You set those last ones by hand.

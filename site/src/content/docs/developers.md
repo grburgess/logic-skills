@@ -46,6 +46,10 @@ Read [`docs/controlling-logic.md`](https://github.com/grburgess/logic-skills/blo
 4. Run `install.sh` and `test.sh`.
 5. Try it on a throwaway copy, and call it "not proven live" until then.
 
+## Add a listening example
+
+Put the files in `site/public/listen/`, WAV or MP3, equally loud and equally long, and add one entry to `site/src/data/listen.json`. The player appears on the [Listen](/logic-skills/listen/) page. All sound together should stay under 8 MB, so MP3 is the better choice for a whole song. `site/make_clips.py` makes the examples that are there now.
+
 ## Tests
 
 `./test.sh` runs all test files at the same time, without touching Logic. One of them fails if a path of somebody's home folder gets into a skill.

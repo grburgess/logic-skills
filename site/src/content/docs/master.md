@@ -22,6 +22,8 @@ A Soundtoys Decapitator can go in before the limiters, for a hint of dirt.
 
 After each stage you compare it on and off, blind and at the same loudness. It stays only if you clearly prefer it. **Skipping a stage is a good result.**
 
+[Hear a made-up example](/logic-skills/listen/#master) at the same loudness.
+
 ## What happens
 
 <ol class="flow">

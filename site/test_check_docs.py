@@ -44,6 +44,7 @@ PAGES = "site/src/content/docs/"
     (lambda r: swap(r / (PAGES + "record.md"), ":::caution[Not used on", ":::note[Used on"), "record.md:1"),
     (lambda r: swap(r / (PAGES + "mix.md"), "(/logic-skills/master/)", "(/logic-skills/mastering/)"), "dead link: mastering"),
     (lambda r: swap(r / (PAGES + "a-song.md"), "#their-notebooks", "#notebooks"), "dead link: advisers#notebooks"),
+    (lambda r: (r / "site/public/listen/mix-after.mp3").unlink(), "no such file: mix-after.mp3"),
     (lambda r: swap(r / (PAGES + "safety.md"), "Claude moves", "/Users/somebody/x Claude moves"), "private: /Users/somebody"),
 ])
 def test_planted_faults_are_found(copy, plant, expect):

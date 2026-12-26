@@ -15,7 +15,7 @@ export default defineConfig({
     components: { ThemeSelect: './src/components/Nothing.astro', ThemeProvider: './src/components/Dark.astro' },
     expressiveCode: { themes: ['github-dark-default'] },
     sidebar: [
-      chapters('Start', ['a-song', 'install']),
+      chapters('Start', ['a-song', 'listen', 'install']),
       chapters('Your song', ['mix', 'review-page', 'master', 'record', 'drums', 'read-a-song']),
       chapters('Who does what', ['advisers', 'safety', 'make-an-adviser']),
       chapters('Under the lid', ['not-proven', 'developers']),

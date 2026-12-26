@@ -3,6 +3,7 @@
 
 Every skill, adviser and agent has its place; every path, script and link the pages name exists; what the repo calls
 unproven is called unproven on its page; nothing private is on a page. Prints page:line for each fault, exit 1."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ UNPROVEN = re.compile(r"not proven live|proven live on a real take yet|no real s
 SAYS_SO = re.compile(r":::caution\[Not used on", re.I)
 PRIVATE = re.compile(r"/Users/(?!<)\w+|home_setup|[\w.]+@(?!v?\d)[\w-]+\.\w+|\b192\.168\.")
 
+EXAMPLES = json.loads((REPO / "site/src/data/listen.json").read_text())
 faults = []
 
 
@@ -24,7 +26,7 @@ def fault(where, line, text):
     faults.append(f"{where}:{line}: {text}")
 
 
-pages = {p.stem: p.read_text() for p in sorted(PAGES.glob("*.md"))}
+pages = {p.stem: p.read_text() for p in sorted(PAGES.glob("*.md*"))}
 pages["index"] = (REPO / "site/src/pages/index.astro").read_text()
 
 for folder in sorted(p.parent.name for p in (REPO / "skills").glob("*/SKILL.md")):
@@ -41,6 +43,11 @@ for agent in sorted(p.stem for p in (REPO / "agents").glob("*.md")):
     if agent not in AGENTS or AGENTS[agent] not in pages["advisers"]:
         fault("advisers.md", 0, f"agent {agent} is not explained: name it in AGENTS")
 
+for example in EXAMPLES:
+    for version in example["versions"]:
+        if not (REPO / "site/public/listen" / version["file"]).exists():
+            fault("listen.json", 0, f"no such file: {version['file']}")
+
 checked = 0
 for name, text in pages.items():
     for n, line in enumerate(text.splitlines(), 1):
@@ -56,7 +63,7 @@ for name, text in pages.items():
                 fault(name, n, f"no such script: {script}")
         for page, anchor in re.findall(r"(?<!grburgess)/logic-skills/([\w-]+)/(?:#([\w-]+))?", line):
             checked += 1
-            heads = {re.sub(r"[^\w -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", pages.get(page, ""), re.M)}
+            heads = {e["id"] for e in EXAMPLES} if page == "listen" else {re.sub(r"[^\w -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", pages.get(page, ""), re.M)}
             if page not in pages or (anchor and anchor not in heads):
                 fault(name, n, f"dead link: {page}#{anchor}")
 

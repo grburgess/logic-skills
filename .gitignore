@@ -11,3 +11,4 @@ producers/notebooks/
 site/node_modules/
 site/dist/
 site/.astro/
+!site/public/listen/*.wav

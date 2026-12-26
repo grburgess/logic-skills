@@ -34,3 +34,10 @@ h1#_top { font-size: clamp(2.1rem, 5.5vw, 3.9rem); }
 .chain li { margin: 0 !important; background: var(--sl-color-gray-6); border-top: 3px solid var(--steel); border-radius: 0 0 8px 8px; padding: 14px 12px; font-size: 1rem; line-height: 1.4; }
 .chain b { display: block; font: 400 1rem/1.25 var(--display); letter-spacing: -0.05em; margin-bottom: 0.5rem; }
 @media (max-width: 50rem) { .chain { grid-template-columns: minmax(0, 1fr); } }
+/* listening examples */
+.listen { margin-top: 3.4rem; } .listen h2 { font-size: clamp(1.45rem, 3vw, 2rem); color: var(--sl-color-white); margin: 0 0 0.8rem; } .listen .made { color: var(--sl-color-gray-3); font-size: 1rem; }
+.deck { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--sl-color-gray-6); border-radius: 10px; padding: 16px; margin: 1.1rem 0; }
+.deck button { font: 700 1rem/1 var(--sl-font); min-height: 46px; padding: 0 18px; border-radius: 4px; border: 1px solid #475160; background: #0f1217; color: var(--sl-color-white); cursor: pointer; }
+.deck .play { background: var(--ember); border-color: var(--ember); color: #160805; min-width: 92px; } .deck [aria-pressed='true'] { background: var(--sl-color-white); color: #0f1217; }
+.deck button:focus-visible, .deck input:focus-visible { outline: 2px solid var(--sl-color-white); outline-offset: 3px; }
+.versions { display: flex; flex-wrap: wrap; gap: 6px; } .deck input { flex: 1 1 160px; min-width: 0; height: 44px; accent-color: var(--ember); }

@@ -1,0 +1,65 @@
+---
+// One player per entry in src/data/listen.json. All versions run together; the buttons only choose which one is heard.
+import examples from '../data/listen.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+{examples.map((e) => (
+  <section class="listen not-content" data-files={JSON.stringify(e.versions.map((v) => base + 'listen/' + v.file))}>
+    <h2 id={e.id}>{e.title}</h2>
+    <p>{e.listen}</p>
+    <div class="deck">
+      <button type="button" class="play" aria-label={`Play: ${e.title}`}>Play</button>
+      <div class="versions" role="group" aria-label="Version">
+        {e.versions.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{v.label}</button>)}
+      </div>
+      <input type="range" min="0" max="1000" value="0" aria-label="Position" />
+      <span class="said" role="status"></span>
+    </div>
+    <p class="made">{e.made}</p>
+  </section>
+))}
+<script>
+  let context: AudioContext | undefined;
+  let stopOther = () => {};
+  document.querySelectorAll<HTMLElement>('.listen').forEach((box) => {
+    const play = box.querySelector<HTMLButtonElement>('.play')!;
+    const versions = [...box.querySelectorAll<HTMLButtonElement>('.versions button')];
+    const line = box.querySelector('input')!, said = box.querySelector('.said')!, title = play.getAttribute('aria-label')!.slice(6);
+    let buffers: AudioBuffer[] = [], gains: GainNode[] = [], sources: AudioBufferSourceNode[] = [];
+    let on = false, busy = false, began = 0, at = 0, chosen = 0, length = 0;
+    const show = () => { play.textContent = on ? 'Pause' : 'Play'; play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'}: ${title}`); };
+    const now = () => (on ? (at + context!.currentTime - began) % length : at);
+    const pause = () => { if (!on) return; at = now(); on = false; sources.forEach((s) => s.stop()); show(); };
+    const start = () => {
+      stopOther(); stopOther = pause;
+      gains = buffers.map((_, i) => { const g = context!.createGain(); g.gain.value = i === chosen ? 1 : 0; g.connect(context!.destination); return g; });
+      sources = buffers.map((b, i) => { const s = context!.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = length; s.connect(gains[i]); s.start(context!.currentTime + 0.03, at); return s; });
+      began = context!.currentTime + 0.03; on = true; show(); requestAnimationFrame(move);
+    };
+    const move = () => { if (!on) return; if (document.activeElement !== line) line.value = String((Math.max(0, now()) / length) * 1000); requestAnimationFrame(move); };
+    play.onclick = async () => {
+      if (on) return pause();
+      if (busy) return;
+      busy = true;
+      try {
+        context ??= new AudioContext();
+        await context.resume();
+        if (!buffers.length) {
+          said.textContent = 'Loading';
+          buffers = await Promise.all((JSON.parse(box.dataset.files!) as string[]).map(async (f) => {
+            const r = await fetch(f); if (!r.ok) throw new Error(f); return context!.decodeAudioData(await r.arrayBuffer());
+          }));
+          length = Math.min(...buffers.map((b) => b.duration));
+          said.textContent = '';
+        }
+        start();
+      } catch { said.textContent = 'The sound could not be loaded'; }
+      busy = false;
+    };
+    versions.forEach((b, i) => (b.onclick = () => {
+      chosen = i; versions.forEach((v, j) => v.setAttribute('aria-pressed', String(i === j)));
+      gains.forEach((g, j) => g.gain.setTargetAtTime(i === j ? 1 : 0, context!.currentTime, 0.008));
+    }));
+    line.onchange = () => { if (!length) return; const was = on; pause(); at = (Number(line.value) / 1000) * length; if (was) start(); line.blur(); };
+  });
+</script>
