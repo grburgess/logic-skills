@@ -36,6 +36,15 @@ class Input(Case):
     def test_same_on_both_sides(self):
         self.assertIn("same signal", self.problems([self.good, self.good], self.notes))
 
+    def test_a_faint_difference_between_the_sides_is_not_stereo(self):
+        """A finished mono synth in a stereo file had sides that differed by 39 dB less than the sound."""
+        other = make.play(make.part(pitches=[41, 46, 38]))
+        other = np.resize(other, len(self.good)) * np.sqrt(np.mean(self.good ** 2) / np.mean(other ** 2))
+        self.assertIn("same signal", self.problems([self.good, self.good + other * 10 ** (-39 / 20)], self.notes))
+        for db in (-25, -10, 0):
+            with self.subTest(db):
+                self.assertIn("true stereo", self.problems([self.good, self.good + other * 10 ** (db / 20)], self.notes))
+
     def test_doubled(self):
         self.notes = make.part(pitches=[36, 43, 39, 48, 41, 46, 38, 44])
         for lag in (3, 8, 15, 23, 37, 50):

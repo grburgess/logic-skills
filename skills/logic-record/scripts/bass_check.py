@@ -30,6 +30,7 @@ from scipy.ndimage import maximum_filter1d
 from scipy.signal import butter, resample_poly, sosfiltfilt, welch
 
 LIMITS = {
+    "unclear_share": 1 / 3,  # above this no edits: 0.45 on one released bass with printed effects, whose count was 48 % too high
     "timing_ms": 12,          # away from the player's own feel
     "feel_ms": 5,             # a steady offset smaller than this is not mentioned
     "tuning_cents": 15,       # away from the take's own tuning
@@ -322,7 +323,12 @@ def take(x, rate, hits, bpm, start, sure=True):
     harmonics = part[(200, 2000)] - part[(40, 200)]
     judged, mains = hum(x, rate)
     pitched = sum(n["hz"] is not None for n in notes)
+    doubtful = sure and unclear.mean() > LIMITS["unclear_share"]
+    if doubtful:
+        edits = [e for e in edits if e["kind"] == "clipping"]
     warnings = [text for wrong, text in (
+        (doubtful, f"{unclear.sum()} of {len(notes)} starts are unclear: the note count is not to be trusted, no level, tuning or timing "
+                   "edits are listed. Usual with effects printed on the bass"),
         (not sure, "too little top to place notes: the count is rough, timing and single-note levels were not judged"),
         (pitched < 0.8 * len(notes), f"tuning was judged on only {pitched} of {len(notes)} notes: the others are too short or unclear"),
         (sure and unclear.any(), f"{unclear.sum()} starts are unclear (finger noise, a double attack or very fast notes), so their timing "

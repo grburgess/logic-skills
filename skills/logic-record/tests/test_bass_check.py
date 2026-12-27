@@ -156,3 +156,25 @@ def test_without_timing_the_planted_late_note_is_missed(tmp_path, monkeypatch):
     assert [round(e["amount"] / 10) for e in found(check(tmp_path, x, kick, bpm=100, start=0.5), "timing")] == [4]
     monkeypatch.setitem(bass_check.LIMITS, "timing_ms", 1e9)
     assert not found(check(tmp_path, x, kick, bpm=100, start=0.5), "timing")
+
+
+@pytest.mark.parametrize("every, listed", [(2, False), (10, True)])
+def test_no_edits_when_the_note_count_is_not_to_be_trusted(tmp_path, monkeypatch, every, listed):
+    """Real audio 2026-12-27: 612 of 1367 starts unclear, about 440 notes not real, and 154 edits listed all the same."""
+    x, times = make.line(0)
+    n = len(times) // 2 * 2 + 1 if len(times) % 2 else len(times) - 1
+    at = int(times[n - 1] * make.RATE)
+    x[at:at + int(0.1 * make.RATE)] *= 0.3  # one planted soft note
+    real = bass_check.find_starts
+
+    def vague(*args, **more):
+        starts, unclear, *rest = real(*args, **more)
+        unclear = unclear.copy()
+        unclear[::every] = True
+        unclear[n - 1] = False
+        return (starts, unclear, *rest)
+
+    monkeypatch.setattr(bass_check, "find_starts", vague)
+    take = check(tmp_path, x, bpm=100, start=0.5)["take"]
+    assert bool(take["edits"]) == listed
+    assert any("not to be trusted" in w for w in take["warnings"]) != listed

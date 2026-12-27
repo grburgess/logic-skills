@@ -29,7 +29,7 @@ LIMITS = {
     "silent_dbfs": -60,      # peak below this: nothing recorded
     "low_peak_dbfs": -30,    # quieter than this: noise comes up with the gain
     "dead_side_db": 40,      # one side this much under the other
-    "same_db": -50,          # left minus right, against the sum: both sides are one signal
+    "same_db": -35,          # left minus right, against the sum: both sides are one signal
     "delay_ms": 3,           # a steady delay smaller than this is left alone
     "late_note_ms": 12,      # one note away from the steady delay
     "search_ms": (-60, 200),  # where a note may start, around its MIDI note
