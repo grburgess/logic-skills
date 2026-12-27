@@ -21,7 +21,9 @@ import kits  # noqa: E402
 LOUD = {"g": 30, "s": 60, "x": 90, "X": 118}  # ghost, soft, normal, accent
 TICKS = 960  # per quarter note, as in Logic
 FEET = {"kick", "kick2", "hat_foot"}
-LIMITS = {"swing": (50, 75), "late": (-60, 60), "vary": (0, 25), "level": (-24, 12), "tune": (-24, 24), "grit": (0, 10)}
+LIMITS = {"swing": (50, 75), "late": (-60, 60), "vary": (0, 25), "level": (-24, 12), "tune": (-24, 24), "grit": (0, 10),
+          "loose": (0, 20)}
+RUSH = 40  # ms, the most a pattern's timing line may push or pull
 
 
 class Bad(SystemExit):
@@ -109,7 +111,7 @@ def read(text):
             made = re.fullmatch(r"\[([\w ]+)\]\s*(\d+) bars?,\s*(\d+) steps?", line)
             if not made:
                 raise Bad(f'line {n}: write "[name] 2 bars, 16 steps"; steps are counted per bar')
-            pattern, playing = {"bars": int(made[2]), "steps": int(made[3]), "rows": []}, False
+            pattern, playing = {"bars": int(made[2]), "steps": int(made[3]), "rows": [], "timing": None}, False
             if made[1] in part.patterns or not pattern["bars"] or not 1 <= pattern["steps"] <= 96:
                 raise Bad(f"line {n}: pattern {made[1]!r} is there twice, or its bars or steps make no sense")
             if pattern["steps"] % part.metre[0] and part.metre[0] % pattern["steps"]:
@@ -128,6 +130,11 @@ def read(text):
             if not 1 <= first <= last <= part.bars:
                 raise Bad(f"line {n}: bars {first}-{last} are not inside the song's bars 1-{part.bars}")
             part.play.append((first, last, bool(made[3]), made[4]))
+        elif pattern and line.split()[0] == "timing":
+            words, beats = line.split()[1:], pattern["bars"] * part.metre[0]
+            if len(words) != beats:
+                raise Bad(f"line {n}: timing needs {beats} numbers, one per beat of the pattern, not {len(words)}")
+            pattern["timing"] = [number(w, n, "timing", -RUSH, RUSH) for w in words]
         elif pattern:
             name, row = (line.split(None, 1) + [""])[:2]
             target(part, name, n)
@@ -162,6 +169,16 @@ def warp(beat, percent):
     return (eighth + moved) / 2
 
 
+def shift(pattern, beat):
+    """ms early (-) or late (+) at this beat of the pattern, in a straight line from one given number to the next."""
+    line = pattern["timing"]
+    if not line:
+        return 0.0
+    at = int(beat)
+    after = line[min(at + 1, len(line) - 1)]
+    return line[at] + (after - line[at]) * (beat - at)
+
+
 def heard(part, bar):
     """[(first bar, pattern)] that play in this bar: the last plain one, and everything added with +."""
     here = [p for p in part.play if p[0] <= bar <= p[1]]
@@ -172,7 +189,7 @@ def lay_out(part):
     """Fill part.hits from the patterns, bar by bar."""
     length = part.bar_beats
     for bar in range(1, part.bars + 1):
-        found = {}  # {(track, lane, place): velocity}
+        found = {}  # {(track, lane, place): (velocity, ms)}
         for first, name in heard(part, bar):
             pattern = part.patterns[name]
             for label, row in pattern["rows"]:
@@ -181,14 +198,18 @@ def lay_out(part):
                     mark = row[((bar - first) * pattern["steps"] + step) % len(row)]
                     if mark != ".":
                         key = (track, lane, step / pattern["steps"])
-                        found[key] = max(found.get(key, 0), LOUD[mark])
-        for (track, lane, place), velocity in sorted(found.items()):
+                        ms = shift(pattern, ((bar - first) % pattern["bars"] + step / pattern["steps"]) * part.metre[0])
+                        found[key] = max(found.get(key, (0, 0.0)), (LOUD[mark], ms), key=lambda hit: hit[0])
+        for (track, lane, place), (velocity, ms) in sorted(found.items()):
             swing, beat = part.setting("swing", track, lane, 50), place * length
             if swing != 50 and abs(beat * 8 - round(beat * 8)) > 1e-6:
                 raise Bad(f"{track}.{lane}, bar {bar}: swing moves sixteenths, but this pattern counts in triplets. "
                           "Take the swing away, or write the triplets out")
             beat = (bar - 1) * length + (warp(beat, swing) if swing != 50 else beat)
-            beat += part.setting("late", track, lane, 0) / 60000 * part.bpm
+            loose = part.setting("loose", track, lane, 0)
+            hand = random.Random(f"loose.{track}.{lane}.{bar}.{place:.5f}").gauss(0, loose)
+            ms += part.setting("late", track, lane, 0) + min(2 * loose, max(-2 * loose, hand))
+            beat += ms / 60000 * part.bpm
             spread = int(part.setting("vary", track, lane, 0))
             velocity += random.Random(f"{track}.{lane}.{bar}.{place:.5f}").randint(-spread, spread)
             part.hits[track].append((max(0.0, beat), lane, min(127, max(1, velocity)), bar, place))

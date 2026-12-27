@@ -1,6 +1,7 @@
 """The MIDI is read back by logic-record's reader, which knows nothing of this writer. Wrong parts write nothing."""
 import json
 
+import numpy as np
 import pytest
 from make_song import kits, steps, toy_kit
 from synth_check import read_midi
@@ -158,3 +159,34 @@ def test_a_part_that_enters_late_keeps_its_empty_bars(tmp_path):
     data = files["m"].read_bytes()
     assert beats(files["m"], 36) == [8, 12]
     assert data.index(b"\x00\xb0\x03\x00") < data.index(b"\x90")  # a silent controller at bar 1, before the first note
+
+
+def off(path, pitch, steps=4):
+    """ms from the nearest step, at 120 bpm (a quarter note is 500 ms)."""
+    return [round((a - round(a * steps) / steps) * 500, 1) for a, _, p, _ in read_midi(path)[0] if p == pitch]
+
+
+def test_loose_moves_every_hit_a_little_and_the_same_way_each_run(tmp_path):
+    """The user, 2026-12-27: "too much on the grid with no human fill"."""
+    text = f"loose m 8\n[a] 1 bar, 16 steps\nm.hat xxxxxxxxxxxxxxxx\nm.kick x...x...x...x...{FILLER}play\n1-4 a\n"
+    files = written(tmp_path, text)
+    hat, kick = off(files["m"], 42), off(files["m"], 36)
+    assert all(abs(v) <= 16.5 for v in hat) and 4 < np.std(hat) < 12 and len(set(hat)) > 30
+    assert hat[4:64:4] != kick[1:]  # hand and foot do not move together
+    assert set(off(files["d"], 38)) == {0.0}  # the other track stays a machine
+    (tmp_path / "again").mkdir()
+    assert files["m"].read_bytes() == written(tmp_path / "again", text)["m"].read_bytes()
+
+
+def test_timing_rushes_a_fill_and_leaves_the_rest_alone(tmp_path):
+    text = ("[a] 1 bar, 16 steps\nm.kick x...x...x...x...\nd.snare ....x.......x...\n"
+            "[fill] 1 bar, 16 steps\ntiming 0 -10 -20 0\nm.kick x.x.x.x.x.x.x.x.\nd.snare ....x.......x...\nplay\n1-4 a\n2 fill\n")
+    kick = off(written(tmp_path, text)["m"], 36)
+    assert kick[:4] == [0] * 4 and kick[4:12] == pytest.approx([0, -5, -10, -15, -20, -10, 0, 0], abs=0.4) and kick[12:] == [0] * 8
+
+
+@pytest.mark.parametrize("line, said", [("timing 0 5 5", "4 numbers"), ("timing 0 0 0 90", "from -40 to 40"), ("timing 0 0 a 0", "must be a number")])
+def test_wrong_timing_writes_nothing(tmp_path, line, said):
+    with pytest.raises(SystemExit, match=said):
+        written(tmp_path, f"[a] 1 bar, 16 steps\n{line}\nm.kick x...x...x...x...{FILLER}play\n1-4 a\n")
+    assert not (tmp_path / "out").exists()

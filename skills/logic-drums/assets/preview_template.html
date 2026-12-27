@@ -175,7 +175,7 @@ function pattern(g) {
 function card(d, i) {
   const listen = el('button', {textContent: `Hear ${letter(i)}`, onclick: () => { choose(i); if (!state.playing) start(); }});
   const kits = Object.entries(d.kits).map(([t, k]) => `${t}: ${k}`).join('; ');
-  const set = Object.entries(d.settings).flatMap(([kind, all]) => ['swing', 'late', 'vary'].includes(kind) ? [] :
+  const set = Object.entries(d.settings).flatMap(([kind, all]) => ['swing', 'late', 'vary', 'loose'].includes(kind) ? [] :
     Object.entries(all).map(([t, v]) => `${t}: ${{level: `${v > 0 ? '+' : ''}${v} dB`, tune: `tune ${v > 0 ? '+' : ''}${v} semitones`, grit: `grit ${v} of 10 (a saturation plug-in in Logic)`}[kind]}`));
   const words = el('textarea', {placeholder: 'What would you change? Name the bar if you can.', oninput: e => { state.words[i] = e.target.value; answer(); }});
   words.setAttribute('aria-label', `Notes on idea ${letter(i)}`);

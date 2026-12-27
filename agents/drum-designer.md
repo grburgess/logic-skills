@@ -100,7 +100,8 @@ play
 - `.` nothing, `g` ghost, `s` soft, `x` normal, `X` accent. `|` and spaces are only for the eye.
 - Steps are counted per bar: 16 for sixteenths in 4/4, 12 for triplets, 14 in 7/8. Every row has exactly bars times steps marks. **Count each row before you send it**, and check every bar or step you name in your text against the rows. A row that starts with `~` has any length and runs on over the bar lines.
 - `play`: a later line replaces the bars of an earlier one; `+` adds on top. Bars without a line are silent. A pattern starts anew at the first bar of its line.
-- Only these words take a TRACK or TRACK.LANE and a number: swing 50 to 75 (not in triplets), late in ms, vary 0 to 25, level in dB, tune in semitones, grit 0 to 10.
+- `timing 0 -8 -14 0` as the first line inside a pattern pushes (-) or drags (+) everything in it, in ms, one number per beat, up to 40, in a straight line between them. Use it to let a fill rush or lean back.
+- Only these words take a TRACK or TRACK.LANE and a number: swing 50 to 75 (not in triplets), late in ms, loose 0 to 20 (each hit lands by chance a little early or late, about that many ms; 4 to 9 is a good player), vary 0 to 25, level in dB, tune in semitones, grit 0 to 10.
 - One acoustic track is one drummer: at most two hands at once, feet are kick and hat_foot, no hat and hat_open together. `hat_open` rings until the next hat.
 
 ## Output
