@@ -14,6 +14,10 @@ It lists what stands out. Whether that is a fault, and what to do, is for the ea
 If bass or kick has almost nothing above 600 Hz, `starts_sure` is false: the count is rough, and no timing or level edits
 are given. Read `warnings` first.
 
+Levels are judged against the notes around them, and every limit widens with how much the player varies. With --bpm, a
+fault that a looped region repeats is listed once, with `repeats`. One real take, 2026-12-27: 312 edits before this, 41
+after; the player heard none of the ten that were tried.
+
 Known limits, all from made-up audio, not from records:
 - A note more than 50 cents off counts as the next note. Tuning is mostly not judged in 16ths from about 150 bpm.
 - A quiet note under a louder ringing one can be missed, and a lateness under 20 ms there is not judged.
@@ -33,8 +37,8 @@ LIMITS = {
     "unclear_share": 1 / 3,  # above this no edits: 0.45 on one released bass with printed effects, whose count was 48 % too high
     "timing_ms": 12,          # away from the player's own feel
     "feel_ms": 5,             # a steady offset smaller than this is not mentioned
-    "tuning_cents": 15,       # away from the take's own tuning
-    "level_db": 4,            # a single note against the median note
+    "tuning_cents": 15,       # away from the take's own tuning, or 3 times the take's own spread if that is more
+    "level_db": 4,            # a single note against the notes around it, or 3 times their spread if that is more
     "ghost_db": 11,           # quieter than this is a ghost note: played so, counted, not an edit
     "together_ms": 18,        # a steady offset larger than this may be the files, not the player
     "boom_db": 5,             # one pitch against the others, in its lows, most times it is played
@@ -248,6 +252,41 @@ def reference(starts, hits, bpm, start):
     return out
 
 
+def spread(values):
+    return 1.4826 * float(np.median(np.abs(np.array(values) - np.median(values)))) if len(values) else 0.0
+
+
+def over_neighbours(levels, reach=16):
+    """dB of each note over the notes before it or after it, whichever is nearer: a quieter section is not a fault.
+    And how much the player varies: the spread around the notes on both sides."""
+    def usual(part):  # the median of the notes that are not ghosts, also where every second one is
+        return np.median([v for v in part if v > np.percentile(part, 80) - LIMITS["ghost_db"]])
+
+    out, around = [], []
+    for i, level in enumerate(levels):
+        sides = [part for part in (levels[max(0, i - reach): i], levels[i + 1: i + 1 + reach]) if len(part) >= reach // 2]
+        out.append(float(min((level - usual(part) for part in sides or [levels]), key=abs)))
+        around.append(level - usual(levels[max(0, i - reach): i + 1 + reach]))
+    return out, spread([v for v in around if v >= -LIMITS["ghost_db"]])
+
+
+def once(edits, bpm):
+    """A looped region repeats its faults: the same edit whole bars later is counted on the first one."""
+    if not bpm:
+        return edits
+    bar, kept = 240 / bpm, []
+    for e in sorted(edits, key=lambda e: e["time_s"]):
+        for k in kept:
+            away = (e["time_s"] - k["time_s"]) / bar
+            if e["kind"] == k["kind"] != "clipping" and e["why"] == k["why"] and round(away) >= 1 \
+                    and abs(away - round(away)) * bar < 0.005 and abs(e["amount"] - k["amount"]) <= 0.5:
+                k["repeats"] = k.get("repeats", 0) + 1
+                break
+        else:
+            kept.append(e)
+    return kept
+
+
 def take(x, rate, hits, bpm, start, sure=True):
     starts, unclear = find_starts(x, rate)
     sure = sure and not dark(x, rate)
@@ -263,10 +302,11 @@ def take(x, rate, hits, bpm, start, sure=True):
     cents = [c if c is None or c <= 50 else c - 100 for c in cents]
     known = [c for c in cents if c is not None]
     tuning = float(np.median(known)) if known else None
+    limit = max(LIMITS["tuning_cents"], 3 * spread(known))
     for n, c in zip(notes, cents):
         if c is not None:
             n["note"] = note_name(n["hz"] / 2 ** (c / 1200))
-            if abs(c - tuning) >= LIMITS["tuning_cents"]:
+            if abs(c - tuning) >= limit:
                 edit("tuning", n["time_s"], c - tuning, "cents", f"{n['note']}, against the rest of the take")
 
     # timing
@@ -275,9 +315,8 @@ def take(x, rate, hits, bpm, start, sure=True):
     feel, hidden = {"median_ms": None, "spread_ms": None}, []
     if len(known) >= 4:
         middle = float(np.median(known))
-        spread = 1.4826 * float(np.median(np.abs(np.array(known) - middle)))
-        feel = {"median_ms": round(middle, 1), "spread_ms": round(spread, 1)}
-        limit = max(LIMITS["timing_ms"], 3 * spread)
+        feel = {"median_ms": round(middle, 1), "spread_ms": round(spread(known), 1)}
+        limit = max(LIMITS["timing_ms"], 3 * spread(known))
         for i, (t, (o, by)) in enumerate(zip(starts, offsets)):
             if not sure or unclear[i] or o is None or abs(o - middle) < limit:
                 continue
@@ -303,16 +342,15 @@ def take(x, rate, hits, bpm, start, sure=True):
                 boom.append({"note": name, "hz": round(float(np.median([n["hz"] for n in group])), 1),
                              "over_db": round(float(np.median(over)), 1), "times": len(group)})
     booming = {b["note"] for b in boom}
-    levels = [n["level_db"] for n in notes if n.get("note") not in booming]
+    judged_notes = [(n, vague) for n, vague in zip(notes, unclear) if n.get("note") not in booming]
+    over, varies = over_neighbours([n["level_db"] for n, _ in judged_notes])
+    limit = max(LIMITS["level_db"], 3 * varies)
     ghosts = []
-    if levels:  # the median of the notes that are not ghosts, also where every second one is
-        usual = float(np.median([v for v in levels if v > np.percentile(levels, 80) - LIMITS["ghost_db"]]))
-    for n, vague in zip(notes, unclear):
-        over = n["level_db"] - usual if levels else 0
-        if over < -LIMITS["ghost_db"]:
+    for (n, vague), v in zip(judged_notes, over):
+        if v < -LIMITS["ghost_db"]:
             ghosts.append(place(n["time_s"], bpm, start) or f"{n['time_s']:.2f} s")
-        elif sure and not vague and n.get("note") not in booming and abs(over) >= LIMITS["level_db"]:
-            edit("level", n["time_s"], over, "dB", "against the median note")
+        elif sure and not vague and abs(v) >= limit:
+            edit("level", n["time_s"], v, "dB", "against the notes around it")
 
     flat = clipped(x, rate)
     for t in flat[:50]:
@@ -346,7 +384,7 @@ def take(x, rate, hits, bpm, start, sure=True):
             "bands_against_40_200_db": {f"{lo}-{hi}": round(v - part[(40, 200)], 1) for (lo, hi), v in part.items()
                                         if (lo, hi) not in ((40, 200), (200, 2000))},
             "harmonics_db": round(harmonics, 1), "dull": bool(harmonics < LIMITS["dull_db"]),
-            "edits": sorted(edits, key=lambda e: e["time_s"])}
+            "edits": sorted(once(edits, bpm), key=lambda e: e["time_s"])}
 
 
 def place(t, bpm, start):

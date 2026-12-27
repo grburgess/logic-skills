@@ -178,3 +178,35 @@ def test_no_edits_when_the_note_count_is_not_to_be_trusted(tmp_path, monkeypatch
     take = check(tmp_path, x, bpm=100, start=0.5)["take"]
     assert bool(take["edits"]) == listed
     assert any("not to be trusted" in w for w in take["warnings"]) != listed
+
+
+# --- from the first real song, 2026-12-27: 312 edits on a take the player was happy with, none of ten flagged notes heard ---
+
+def test_a_quieter_section_is_not_a_row_of_level_edits(tmp_path):
+    x, times = make.line(0, gain={**{i: -6 for i in range(32, 64)}, 10: 8, 50: 2})  # 50 is 8 dB over its neighbours
+    edits = found(check(tmp_path, x), "level")
+    assert [int(np.abs(times - e["time_s"]).argmin()) for e in edits] == [10, 50], edits
+    assert all(abs(e["amount"] - 8) < 2.5 for e in edits)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_an_uneven_player_sets_the_limits(tmp_path, seed):
+    """Levels and pitch that wander on every note are how it is played; what leaves that is still found."""
+    rng = np.random.default_rng(200 + seed)
+    gain = {i: float(v) for i, v in enumerate(np.clip(rng.normal(0, 2.2, 64), -4.8, 4.8))}
+    cents = {i: float(v) for i, v in enumerate(np.clip(rng.normal(0, 8, 64), -17, 17))}
+    x, times = make.line(seed, gain={**gain, 40: 10}, cents={**cents, 20: 42})
+    report = check(tmp_path, x)
+    level, tuning = found(report, "level"), found(report, "tuning")
+    near = lambda edits, i: any(abs(e["time_s"] - times[i]) < 0.03 for e in edits)  # noqa: E731
+    assert near(level, 40) and near(tuning, 20)
+    assert len(level) <= 2 and len(tuning) <= 2, (level, tuning)
+
+
+def test_a_looped_fault_is_one_edit(tmp_path):
+    """A region looped four times has one place to repair, not four."""
+    x, times = make.line(0, bars=2, bpm=120, gain={5: 8})
+    head, loop = x[: make.RATE // 2], x[make.RATE // 2: make.RATE // 2 + 4 * make.RATE]
+    x = np.concatenate([head] + [loop] * 4 + [np.zeros(make.RATE)])
+    edits = found(check(tmp_path, x, bpm=120, start=0.5), "level")
+    assert len(edits) == 1 and edits[0]["repeats"] == 3 and abs(edits[0]["time_s"] - times[5]) < 0.03

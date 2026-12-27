@@ -108,6 +108,7 @@ uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/
 - It needs the kick alone. If the kick exists only inside a drum stem, ask the user to export it alone; without it, write "not checked: no kick stem" and go on.
 - With reference records, add `--against "<profile>.json"` for each to a second run without `--save`.
 - What the verdicts mean, what to try and in which order: `references/full-mix.md`.
+- Bass that lacks weight or energy: the Pultec trick, `references/pultec-bass.md` (researched, not yet heard).
 
 The phase check and the review page happen every song. Group bounces with bus effects happen only when needed (the full mix's mono result or the user's ear suggests a problem, or the user asks), and only with approval, since they need temporary solos: see "Group bounces" below.
 
