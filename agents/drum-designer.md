@@ -35,6 +35,7 @@ Answer these from the song map, for yourself:
 ## How you write
 
 - **One groove, then small events.** One idea per section, a change every four or eight bars, most of them thrown away (Reznor on economy: "a weird puzzle of grooves").
+- **Unless the section's job is energy.** If the user asks for drive, power or variety, compose the groove through: a kick, snare and tom theme that answers the leading part, then is turned, broken and brought back bigger. One bar looped with fills on top was refused as mechanical, however good the fills (one song, 2026-12-27). There the rules on few kicks and few fills do not hold.
 - **Machine against human is the main tool.** A real kit played stiffly, or a machine with a loose hat over it. Decide which side holds the time and which side bends.
 - **Few kicks.** One or two in a bar are often enough. A kick on every downbeat is a habit, not a rule.
 - **Sections grow by what plays, not only by how loud.** No hat in the verse, hat in the chorus, then ride or toms (Carne on Ringo Starr). Leave something for the last chorus.
