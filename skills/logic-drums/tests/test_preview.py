@@ -1,6 +1,7 @@
 """The listening page: hits where the MIDI has them, the song equally loud with and without drums, honest about its limits."""
 import json
 import re
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -118,3 +119,11 @@ def test_stems_that_are_missing_double_or_unnamed(tmp_path):
 def test_a_missing_sample_is_said(tmp_path):
     with pytest.raises(SystemExit, match="Sound Library"):
         preview.one_shot((0, 127, 0, 0, RATE, str(tmp_path / "gone.wav")), 0)
+
+
+def test_the_player_is_made_by_the_click():
+    """Safari, 2026-12-27: a player made while the page loads stayed silent after Play, with no message."""
+    page = (Path(preview.__file__).parents[1] / "assets/preview_template.html").read_text()
+    load, start = page.split("async function load()")[1].split("\n}")[0], page.split("function start()")[1].split("\n}")[0]
+    assert "OfflineAudioContext" in load and "new AudioContext" not in load
+    assert "new AudioContext" in start and "await" not in start

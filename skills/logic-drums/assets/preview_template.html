@@ -91,8 +91,8 @@ let ctx, buffers = {}, live = {}, gains = {};
 function bytes(text) { const raw = atob(text), out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out.buffer; }
 async function load() {
   try {
-    ctx = new AudioContext();
-    await Promise.all(Object.entries(A).map(async ([name, text]) => { buffers[name] = await ctx.decodeAudioData(bytes(text)); }));
+    const reader = new OfflineAudioContext(2, 1, 44100);
+    await Promise.all(Object.entries(A).map(async ([name, text]) => { buffers[name] = await reader.decodeAudioData(bytes(text)); }));
     $('play').disabled = false; $('play').textContent = 'Play';
   } catch (e) { $('play').textContent = 'No audio'; $('clock').textContent = 'This browser could not read the audio: ' + e.message; }
 }
@@ -111,8 +111,9 @@ function position() {
   return t;
 }
 function halt() { for (const n in live) live[n].stop(); live = {}; gains = {}; }
-async function start() {
-  await ctx.resume(); halt();
+function start() {
+  halt(); if (ctx) ctx.close();
+  ctx = new AudioContext(); ctx.resume();  // made in the click: Safari may never wake one made earlier
   const when = ctx.currentTime + 0.06;
   for (const n in buffers) {
     const source = new AudioBufferSourceNode(ctx, {buffer: buffers[n]}), gain = new GainNode(ctx, {gain: wantedGain(n)});
@@ -146,7 +147,7 @@ function answer() {
 function tick() {
   const t = Math.min(position(), total), bar = Math.min(D.bars, Math.floor(t / D.bar) + 1), inside = t / D.bar - (bar - 1);
   const place = D.sections.find(s => bar >= s.from && bar <= s.to);
-  if (ctx && !$('play').disabled) $('clock').textContent = `bar ${bar} of ${D.bars}${place ? ', ' + place.name : ''}`;
+  if (!$('play').disabled) $('clock').textContent = `bar ${bar} of ${D.bars}${place ? ', ' + place.name : ''}`;
   if (state.playing && position() >= total) { stop(); }
   document.querySelectorAll('.steps i.now').forEach(e => e.classList.remove('now'));
   if (state.playing && state.hear >= 0) document.querySelectorAll(`#idea${state.hear} .pattern`).forEach(p => {
