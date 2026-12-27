@@ -33,12 +33,18 @@ reference records), `section_bands.py`, `compare.py`, `check_delivery.py`
 (logic-mix); `lr_check.py`, `side_mid.py`, `tone_level.py`, `null_check.py`, `loudness_plan.py` (logic-master).
 
 ## Traps that cost time
+- System Events `click at` and `entire contents` on the Tracks window can hang for minutes in a big project (81 tracks) and hold up every
+  later AppleScript. Logic itself still answers: read it with `logic_ax.py`, click with `live.py click`. Never walk the Browser's list (thousands of rows).
 - File menu items are stale until the menu has been opened. Open it, close it, then click.
 - Logic drops empty time at the start of an imported MIDI file: a part for bar 53 landed at bar 1. `drum_part.py` writes a
   silent controller at bar 1 against that. After an import, read where the region starts (its AXHelp).
 - Every MIDI import asks "Also import tempo information?", also for a file without a tempo. It is a replace question: ask the user once.
 - `intern.py add-plugin` cannot add the Vintage EQs: the server looks under EQ, they are under EQ > Vintage EQ Collection. By hand, or
   `live.py click --menu` level by level (worked once, 2026-12-27).
+- Load a drum kit on an imported MIDI track (it comes as a piano): instrument slot's list button, Drums > Drum Kit Designer > Stereo, or Sampler >
+  Sampler (Multi-Sample) > Stereo; then the kit in the plug-in window's settings menu. In a long menu press the item by its exact name. Bypass
+  the piano's effects. The Browser's search goes by similarity and did not find a kit by name. Worked once for each, 2026-12-27.
+- An open plug-in window stays in front of the Tracks window: close it before an import.
 - Export of one track as audio has no name field: the file gets the track's name. Press Export with AXPress, a click can get lost.
 - An open menu blocks AppleScript to Logic. Close it with Escape while Logic is in front.
 - The bounce range follows the selected regions. Focus the tracks area, then deselect all.

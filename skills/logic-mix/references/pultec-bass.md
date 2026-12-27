@@ -1,6 +1,6 @@
 # The Pultec trick on bass, with Logic's Vintage Tube EQ
 
-**Status 2026-12-27: measured in Logic and judged blind once, one bass, one listener: Forward had the most energy, Classic was the worst, Deep and the bass as it was could hardly be told apart.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
+**Status 2026-12-27: measured in Logic and judged blind once, one bass, one listener: Forward had the most energy, Classic was the worst, Deep and the bass as it was could hardly be told apart. In the end the listener kept Dip 0.3 kHz 5 and Low Peak 1 kHz 6.5 (Drive 4, Silky), together with 4 dB less at 1 kHz (Q 0.8) in the guitars and synth that covered the bass.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
 
 ## What it does
 - Boost and Atten on the same low frequency do not cancel. The cut starts about half an octave above the boost, so the result is a low shelf with a wide dip above it (**S**, Sound On Sound, plots of a real EQP-1A).
