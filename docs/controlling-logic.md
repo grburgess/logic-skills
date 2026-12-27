@@ -46,6 +46,13 @@ reference records), `section_bands.py`, `compare.py`, `check_delivery.py`
   the piano's effects. The Browser's search goes by similarity and did not find a kit by name. Worked once for each, 2026-12-27.
 - An open plug-in window stays in front of the Tracks window: close it before an import.
 - Export of one track as audio has no name field: the file gets the track's name. Press Export with AXPress, a click can get lost.
+- Grouping tracks into stacks (one song, 2026-12-27, Logic 13.0.1; no script in the repo yet, worked by hand-made scripts on a throwaway copy first):
+  - Select headers with Command-clicks, then Track > Create Track Stack… A summing stack may hold other summing stacks, closed ones too.
+  - It sends its tracks to a new bus. Tracks that went to the user's own bus would skip it: first give that bus's aux a track (Mixer: Options >
+    Create Tracks for Selected Channel Strips) and select it with them. Then their outputs stayed. Read every output back.
+  - Close all stacks before dragging a header: a drop on an open stack puts the track inside and changes its output.
+  - Row numbers change after every step: look tracks up by name. The Color window floats over the headers: close it before the next click.
+  - Bounce twice before and once after. Samplers and drummers vary by themselves: here up to 0.15 dB per section and band.
 - An open menu blocks AppleScript to Logic. Close it with Escape while Logic is in front.
 - The bounce range follows the selected regions. Focus the tracks area, then deselect all.
 - The Edit menu changes with the focused pane.
