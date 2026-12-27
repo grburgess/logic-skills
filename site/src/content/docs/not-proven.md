@@ -10,11 +10,14 @@ Software that moves your faders should say how much it has been tried. This is t
 |---|---|
 | Mixing | Used on one real song, start to finish |
 | Mastering | Used on the same song. The compressor stage was not tried |
-| Volume in one section, MIDI note changes | Worked on a throwaway copy, with undo |
-| The intern | Worked on one throwaway copy, each job three times or more |
+| Volume in one section, MIDI note changes | Volume worked on two test copies, note changes on one. Undo was tried on one |
+| The intern | Worked on two test copies. On the second it stopped at its first job, was repaired, then did 16 of 16. Asked five tricky requests without Logic, it refused or asked back where it should |
 | Reading a song | Tested on ten songs. Bar 1 wrong on six |
 | Recording bass | **Made-up audio only** |
 | Recording a synth | **Made-up audio only** |
+| Checking kick against bass, comparing with records | Tested on made-up audio. The comparison also ran on real mixes and records, the kick check on the separate tracks of two released songs, which had one drum track and no kick alone. **Not used in a mix yet** |
+| Asking one adviser one question | Test material only. **No real song yet** |
+| The second mix engineer, the arranger, the sound designer | **No real song yet** |
 | Drum ideas | **Made-up songs only.** The MIDI has not been dragged into Logic |
 | Playing a group of tracks alone, to bounce it | Worked as a rough script. The tidy version has not run in Logic |
 | Starting a new song from a template | **Not opened in Logic yet** |

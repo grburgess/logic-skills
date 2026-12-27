@@ -333,6 +333,9 @@ class Keys(intern.Headers):
     def ready(self):
         return self.is_ready
 
+    def focus(self):  # does not help unless a test says so
+        self.is_ready = self.is_ready or getattr(self, "focus_helps", False)
+
     def selected(self):
         return list(self.now)
 
@@ -346,6 +349,15 @@ def test_select_steps_to_the_track():
     keys.select(8)
     keys.select(7)
     assert keys.now == [7] and keys.pressed == [True, True, True, False]
+
+
+def test_select_puts_the_keyboard_in_the_tracks_area_itself(monkeypatch):
+    """Live 2026-12-27: a click had left the keyboard in a track's name, and the whole list stopped at job 1."""
+    monkeypatch.setattr(intern, "wait_for", lambda read, good, seconds=10: read())
+    keys = Keys([5], ready=False)
+    keys.focus_helps = True
+    keys.select(6)
+    assert keys.now == [6]
 
 
 @pytest.mark.parametrize("keys, presses", [(Keys([5], ready=False), 0), (Keys([2, 5]), 0), (Keys([5], step=2), 1),

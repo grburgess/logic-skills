@@ -114,7 +114,7 @@ git grep -nE 'rick-rubin|brendan-obrien|trent-reznor' -- ':!agents' ':!producers
 
 | Where | What to change |
 |---|---|
-| `skills/logic-mix/references/agents.md` | Its role, when it is called, what it is given, and how its notes join the plan |
+| `skills/logic-mix/references/agents.md` | Its seat in the table "Seats", its role, when it is called, what it is given, and how its notes join the plan |
 | `skills/logic-mix/SKILL.md`, step 5 | Who is called on a mix, and in what order |
 | `skills/logic-master/SKILL.md`, "Models" and step 4 | Who is called on a master |
 | `install.sh` | The list of notebooks to start empty |
@@ -142,6 +142,9 @@ and, if it replaces one, to the old one too. Look for:
 - **Can you act on it today?** Each note needs a track, a direction and an amount.
 
 Fix the instructions and run the same brief again. One run proves little, so repeat it before you decide.
+
+A running session can keep the instructions it loaded earlier, so an edited adviser may still answer from the old text. Test in a new session,
+or let a general agent read the edited file and act on it. To check, ask the adviser to name a heading or bullet that you just added.
 
 ## 6. Let the songs teach it
 

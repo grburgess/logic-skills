@@ -23,7 +23,9 @@ on run argv
 		my stopOnPrompt()
 		set trackWindows to name of (windows whose name ends with "- Tracks")
 		if (count of trackWindows) is not 1 then error "expected one Tracks window"
-		if item 1 of trackWindows is not (projectName & ".logicx - Tracks") then error "front project is " & item 1 of trackWindows
+		if item 1 of trackWindows is not (projectName & " - Tracks") and item 1 of trackWindows is not (projectName & ".logicx - Tracks") then error "front project is " & item 1 of trackWindows
+		set metronome to my metronomeState()
+		if metronome is "on" then error "the metronome is on and its click would be in the file: switch it off (K), then bounce; nothing bounced"
 
 		-- a region selection limits the bounce range
 		-- the Edit menu follows the focused pane: "Select" is there only when the tracks area has focus
@@ -113,8 +115,24 @@ on run argv
 		delay 3
 		my stopOnPrompt()
 	end tell
-	return "bounce started: " & outPath & " (wait until the file stops growing)"
+	return "bounce started: " & outPath & " (wait until the file stops growing; metronome " & metronome & ")"
 end run
+
+-- "on", "off", or "unknown" when the control bar does not show the button. A click that is on goes into the bounced file.
+on metronomeState()
+	tell application "System Events" to tell process "Logic Pro"
+		set trackWindow to first window whose name ends with "- Tracks"
+		repeat with bar in toolbars of trackWindow
+			repeat with g in groups of bar
+				if exists (first checkbox of g whose description is "Metronome") then
+					if (value of (first checkbox of g whose description is "Metronome") as text) is "1" then return "on"
+					return "off"
+				end if
+			end repeat
+		end repeat
+	end tell
+	return "unknown"
+end metronomeState
 
 on stopOnPrompt()
 	tell application "System Events" to tell process "Logic Pro"

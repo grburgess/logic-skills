@@ -18,7 +18,7 @@ It does not master. It adds nothing to the stereo bus and does not make the song
 <li class="scr"><b>Read the starting state</b>Every fader, pan and mute, and which plug-ins are on each track.</li>
 <li class="scr"><b>Bounce</b>The song as it is now. Hands off mouse and keyboard while it runs. Claude says when it is over.</li>
 <li class="you"><b>Export the tracks</b>File > Export > All Tracks as Audio Files, with volume and pan automation on, normalize off and plug-ins left on.</li>
-<li class="scr"><b>Measure</b>Loudness, peaks, frequency balance, when each part plays, and whether parts cancel each other in mono.</li>
+<li class="scr"><b>Measure</b>Loudness, peaks, frequency balance, when each part plays, whether parts cancel each other, and whether the lows add up each time the kick hits.</li>
 <li class="you"><b>Answer a few questions</b>The feeling, what bothers you, a reference song if you have one, and whether the sections are right.</li>
 <li class="adv"><b>Two advisers, one plan</b>The producer first, then the engineer. The consultant joins if you want ideas.</li>
 <li class="you"><b>Listen and approve</b>On the <a href="/logic-skills/review-page/">review page</a>. The yes itself is said in the chat.</li>

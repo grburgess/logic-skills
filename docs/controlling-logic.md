@@ -11,7 +11,7 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator, SuperPlate: yes. Others: see the ledger |
 | Read or set Soundtoys | the same; `skills/logic-mix/references/soundtoys.md` | yes; not the plug-ins inside an EffectRack |
 | Solo groups and put the solos back | `logic-mix/scripts/group_solo.py` | in scratch form |
-| Bounce a mix | `logic-mix/scripts/bounce.applescript` | yes; its newer File menu order only in the master script |
+| Bounce a mix | `logic-mix/scripts/bounce.applescript` | yes; stops when the metronome is on |
 | Bounce a master or export at 24-bit | `logic-master/scripts/live.py bounce` | yes; `--approved` not yet |
 | Import a WAV onto the selected track | `live.py import` | yes |
 | Set region Gain | `live.py click --expect Gain --type` | yes |
@@ -28,7 +28,8 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Start a new song from a template | `logic-mix/scripts/folders.py song` | needs no Logic; not yet opened in Logic |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
 
-Audio checks that need no Logic: `measure.py`, `phase.py`, `section_bands.py`, `compare.py`, `check_delivery.py`
+Audio checks that need no Logic: `measure.py`, `phase.py`, `low_end.py` (kick, bass and drum layers at the hits), `sound_profile.py` (a mix against
+reference records), `section_bands.py`, `compare.py`, `check_delivery.py`
 (logic-mix); `lr_check.py`, `side_mid.py`, `tone_level.py`, `null_check.py`, `loudness_plan.py` (logic-master).
 
 ## Traps that cost time

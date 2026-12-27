@@ -268,3 +268,17 @@ def test_nothing_is_written_without_approval(module, monkeypatch, tmp_path):
                                      "--log", str(tmp_path / "log.json"), *extra])
     with pytest.raises(SystemExit, match="yes"):
         module.main()
+
+
+@pytest.mark.parametrize("shown", ["song mix v1", "song mix v1.logicx"])
+def test_the_list_window_is_found_with_and_without_logicx(shown):
+    """Live 2026-12-27: Logic left ".logicx" out of the title and the list was not found."""
+    class Windows:
+        def windows(self):
+            return [f"{shown} - Track Automation Root Folder:Riff - Event List", f"{shown} - Tracks",
+                    "song mix v10 - Track Automation Root Folder:Riff - Event List"]
+
+        def get(self, window, attribute):
+            return window
+
+    assert event_list.list_window(Windows(), "song mix v1.logicx", ":Riff - Event List").startswith(f"{shown} - ")

@@ -1,11 +1,11 @@
 ---
 title: The advisers
-description: Seven advisers and an intern, what each does, and what none of them can know.
+description: Ten advisers and an intern, what each does, and what none of them can know.
 ---
 An adviser is an AI agent with one job and a point of view. It reads the numbers and your words, and writes down what it would do. It never touches Logic.
 
 :::note[They are not the real people]
-Three of them are modelled on real people, from published interviews and records. Others draw on published methods. Nobody named on this page has any part in this, has endorsed it, or said these words.
+Six of them are modelled on real people, from published interviews and records. Others draw on published methods. Nobody named on this page has any part in this, has endorsed it, or said these words.
 :::
 
 ## Who they are
@@ -18,6 +18,9 @@ Three of them are modelled on real people, from published interviews and records
 | **The mastering engineer** | Is the mix ready? Then the plan for each stage | Every master | Published methods of Bernie Grundman, Bob Ludwig, Bob Katz and Emily Lazar |
 | **The bass engineer** | Clear bass that fits the kick, and an edit list | Bass takes and bass problems | Articles and interviews, nobody in particular |
 | **The synth engineer** | Setting up, judging and placing a hardware synth | Synth takes and synth problems | Articles, interviews and manuals, nobody in particular |
+| **The second mix engineer** | Sits in for the mix engineer: dense synths and guitars, drums that cut through | When you ask for them | Alan Moulder |
+| **The arranger** | What to print, cut, strip and bring back in what you already have | When the song stands still | Atticus Ross |
+| **The sound designer** | Two or three sounds only this song has, as recipes | When it feels empty or plain | Keith Hillebrandt |
 | **The drum designer** | Two or three drum parts | Drum ideas | Interviews and articles, with Nine Inch Nails in the middle |
 
 They run on Claude Opus, the larger model. Reading and measuring is done by smaller, cheaper ones.
@@ -30,6 +33,16 @@ They run on Claude Opus, the larger model. Reading and measuring is done by smal
 <li class="scr"><b>Claude makes one plan</b>No producer note disappears without a reason. Where they disagree, both views are shown.</li>
 <li class="you"><b>You choose</b></li>
 </ol>
+
+## Swap them
+
+Say "use the second mix engineer" when you start a mix. For a single question outside a mix, [ask one of them](/logic-skills/ask/). Only one engineer writes the plan. If you want both, you get one plan, and where they disagree you choose by ear.
+
+The last three were added in December 2026 and have not been used on a real song yet.
+
+## Give them records to go by
+
+Pick records you love and give Claude the files. It measures tone, width and how far the hits stand out, and passes the numbers to the advisers together with your words about the record. They still cannot hear it. The numbers stay on your Mac, and the audio is not copied.
 
 ## None of them can hear
 

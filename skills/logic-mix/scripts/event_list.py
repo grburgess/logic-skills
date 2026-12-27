@@ -241,8 +241,10 @@ class EventList:
 
 
 def list_window(logic, project, title_part):
+    stem = project.removesuffix(".logicx")  # Logic shows a project's title with or without it
     found = [w for w in logic.windows()
-             if str(logic.get(w, "AXTitle") or "").startswith(project) and title_part in str(logic.get(w, "AXTitle"))]
+             if str(logic.get(w, "AXTitle") or "").startswith((f"{stem} - ", f"{stem}.logicx - "))
+             and title_part in str(logic.get(w, "AXTitle"))]
     if len(found) != 1:
         raise Stop(f"expected one window with {title_part!r} in its title, found {len(found)}; nothing changed")
     return found[0]

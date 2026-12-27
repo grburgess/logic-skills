@@ -9,7 +9,7 @@ Takes one song to right levels, balance and pan, a clear lead, nothing fighting,
 
 Before touching Logic, read `references/logic-steps.md` (live status, manual fallbacks).
 
-`<mix folder>` is the full path of the mix folder (step 1). `measure.py`, `phase.py`, `build_review.py`, `compare.py`, `section_bands.py` and `check_delivery.py` need numpy and scipy: run them with `uv run --no-project --with numpy --with scipy python`. `logic_ax.py` and `plugin_params.py` run with `uv run`.
+`<mix folder>` is the full path of the mix folder (step 1). `measure.py`, `phase.py`, `low_end.py`, `sound_profile.py`, `build_review.py`, `compare.py`, `section_bands.py` and `check_delivery.py` need numpy and scipy: run them with `uv run --no-project --with numpy --with scipy python`. `logic_ax.py` and `plugin_params.py` run with `uv run`.
 
 ## Rules
 
@@ -27,7 +27,7 @@ Before touching Logic, read `references/logic-steps.md` (live status, manual fal
 |---|---|
 | Reading raw output, project reads, inventories, digests | haiku subagent |
 | Running steps and scripts | sonnet (this session, or a sonnet subagent) |
-| Mix judgement | only the three agents in `references/agents.md`, each on its own model setting |
+| Mix judgement | only the agents in `references/agents.md`, each on its own model setting |
 
 Opus never reads raw dumps or project files.
 
@@ -78,10 +78,10 @@ cd "<mix folder>/stems" && find . -name '*.wav' -print0 | xargs -0 -P 4 -I {} sh
 
 With those settings, stem levels include the faders but not bus inserts. A bus that has its own track is the exception: it exports as a stem that already includes its inserts and fader. Otherwise, say the levels are unknown.
 
-5. Read the song, then check phase between the stems, every mix. First read the round-0 bounce with song-read, with the stems folder when it was exported and `--bpm` when the project's tempo is known:
+5. Read the song, then check phase between the stems, every mix. First read the round-0 bounce with song-read, without the stems (it takes only a folder of four, named vocals, drums, bass and other), and with `--bpm` when the project's tempo is known:
 
 ```
-uv run --project ~/.claude/skills/song-read song-read analyze "<mix folder>/round-0.wav" [--stems "<mix folder>/stems"] [--bpm N] --out "<mix folder>/song-read"
+uv run --project ~/.claude/skills/song-read song-read analyze "<mix folder>/round-0.wav" [--bpm N] --out "<mix folder>/song-read"
 ```
 
 Show the user its sections and tempo (`song.md`) to confirm, and ask whatever it flags (ambiguous tempo, bar 1, unknowns); never guess it. The confirmed section times feed `--sections` below and in step 9. When the user changes a section boundary, the tempo or bar 1, record it: `uv run --project ~/.claude/skills/song-read song-read correct <song id> --field sections|tempo|downbeat --was <what song-read said> --now <what the user said> --by logic-mix --note "<user's words>" --audio <the WAV song-read read>` (`--audio` adds a song not yet in the bank).
@@ -97,6 +97,18 @@ uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/
 - `--bus`: once for each exported stem that is the output of other stems (those pairs are not summed). Leave it out if there is none.
 - It also writes `phase-0.md`, and never overwrites.
 
+Then the lows at the kick hits, and the mix's own profile, every mix:
+
+```
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/low_end.py --kick "<mix folder>/stems/<kick>.wav" --low "<mix folder>/stems/<bass>.wav" --layers "<mix folder>/stems/<kick>.wav,<mix folder>/stems/<kick sample>.wav" --mix "<mix folder>/round-0.wav" --out "<mix folder>/low-end-0.json"
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/sound_profile.py "<mix folder>/round-0.wav" --sections "<name>=<start_s>-<end_s>,<name>=<start_s>-<end_s>" --save "<mix folder>/profile-0.json"
+```
+
+- `--low`: once for each part with notes below about 120 Hz. `--layers`: once for each drum made of several tracks, the main one first; leave it out if there is none. Paths inside `--layers` cannot contain a comma.
+- It needs the kick alone. If the kick exists only inside a drum stem, ask the user to export it alone; without it, write "not checked: no kick stem" and go on.
+- With reference records, add `--against "<profile>.json"` for each to a second run without `--save`.
+- What the verdicts mean, what to try and in which order: `references/full-mix.md`.
+
 The phase check and the review page happen every song. Group bounces with bus effects happen only when needed (the full mix's mono result or the user's ear suggests a problem, or the user asks), and only with approval, since they need temporary solos: see "Group bounces" below.
 
 ## 4. Digest
@@ -111,7 +123,7 @@ A haiku subagent writes `digest.md` from the raw files, one line per track, at m
 
 Then: `song.md` from song-read (as text), full-mix measurements, track ledger, the stem export settings, and what is unknown.
 
-From `phase-0.md`, even when nothing is flagged: the flagged pairs (or "none"), one line on the low-end pairs, and the mono fold-down by section.
+From `low-end-0.md`, every verdict and the kick lift; from `profile-0.json`, balance and width by section and the warnings. From `phase-0.md`, even when nothing is flagged: the flagged pairs (or "none"), one line on the low-end pairs, and the mono fold-down by section.
 
 Before calling any agent, `wc -w` it and check every track has each field or a stated reason. Being over the word limit is a note to the user, not a stop. If a required field is missing, redo it once; if still missing, report it. No raw file goes further.
 
@@ -121,11 +133,11 @@ If measurements and mixer values come from different project versions, ask which
 
 ## 5. Ask, then get agent notes
 
-Read `references/agents.md` first.
+Read `references/agents.md` and `references/full-mix.md` first.
 
-Ask the song's feeling, what bothers the user now, any reference track, and, for the song's sections with start bars, tempo and meter, whether the song-read result the user confirmed in step 3 is right (ask cold only if song-read could not run); unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
+Ask the song's feeling, what bothers the user now, any reference records (up to five, with the files if the user has them: `references/full-mix.md`, "Reference records"), whether someone other than the normal engineer should sit in (seats in `references/agents.md`), and, for the song's sections with start bars, tempo and meter, whether the song-read result the user confirmed in step 3 is right (ask cold only if song-read could not run); unanswered, these are "unknown". Ask anything that blocks the plan before the plan. If unanswered, go on: put the question at the top and mark the rows that depend on it.
 
-Call `rick-rubin-producer` then `brendan-obrien-engineer` every mix, and `trent-reznor-consultant` when that file says. The engineer always receives the phase results and says what, if anything, they change. If the user complains about a live bass or how it sits with the kick, follow steps 4 and 5 of `~/.claude/skills/logic-record/SKILL.md` (`bass-engineer`) before the engineer's plan, and put its moves into that one plan: no separate approval. Do the same with `synth-engineer` for a recorded hardware synth. If what bothers the user is the drum part itself, not its level, offer `logic-drums` before the mix: a new part changes the balance.
+Call `rick-rubin-producer`, then the engineer (`brendan-obrien-engineer`, or `alan-moulder-engineer` if the user swapped), every mix, and the ideas and sound design seats when that file says. The engineer always receives the phase results and says what, if anything, they change. If the user complains about a live bass or how it sits with the kick, follow steps 4 and 5 of `~/.claude/skills/logic-record/SKILL.md` (`bass-engineer`) before the engineer's plan, and put its moves into that one plan: no separate approval. Do the same with `synth-engineer` for a recorded hardware synth. If what bothers the user is the drum part itself, not its level, offer `logic-drums` before the mix: a new part changes the balance.
 
 If the producer is unavailable, tell the user; do not substitute your own taste.
 
@@ -201,9 +213,11 @@ uv run ~/.claude/skills/logic-mix/scripts/automation.py --record "<mix folder>/c
 uv run ~/.claude/skills/logic-mix/scripts/automation.py --record "<mix folder>/copy-record.json" apply --plan "<mix folder>/ride-1.json" --log "<mix folder>/ride-1-log.json" --approved
 ```
 
-Show the plan before `apply`. `undo --log ... --approved` puts it back, also after a run that stopped halfway. The track needs at least one volume point: if there is none, the user shows Volume automation on it and picks Mix > Create Track Automation > Create 1 Automation Point for Visible Parameter. A part can be silenced in a section with `--db -80`.
+Show the plan before `apply`. `undo --log ... --approved` puts it back, also after a run that stopped halfway. The track needs at least one volume point. If there is none: select the track, Mix > Show Automation, check that its lane says Volume, then Mix > Create Track Automation > Create 1 Automation Point for Visible Parameter. In the event list the menu beside + must say "Fader" (a new list says "Notes"). A run that stopped before writing still leaves its log: use a new log name. A part can be silenced in a section with `--db -80`.
 
 **A few MIDI notes.** Select the region, then Window > Open Event List. `notes.py ... read --region NAME` lists the notes; write the plan as its help says, show it, then `apply`. In a looped region every repeat changes: convert loops to regions first if only one should.
+
+**New, duplicate or renamed tracks, a track's output, Logic's own plug-ins** can also go to `logic-intern`: call it with the record, the track names and the approved rows; show the list it returns; after the user's yes call it again with the file name and code. So a second bass for harmonics is no hand work: the intern duplicates the track (without its regions, which the user copies over). Sends and new auxes stay by hand.
 
 To insert a plug-in that is part of an approved fix: first run the `logic_ax.py ... read` command from step 2; if it refuses, stop. Then `logic_plugins get_inventory` with `"reveal_mixer": true`, then `logic_mixer insert_plugin {"track": N, "slot": S, "plugin_name": "Channel EQ", "confirmed": true}`, not `insert_verified`. The user removes it to undo.
 
@@ -218,7 +232,7 @@ uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/
 
 3. Give the user the two random file names. Ask them to turn the monitors up once for both, and not touch the level between them. Do not open `key/` or hint which is which until they pick.
 
-The user's ear decides. If they prefer the old one, undo from `changes.md` and that round's `start-state.json`. At most 3 rounds (steps 5 to 8), then stop and ask how to go on. Before a new round, capture again, export stems to `stems-N/` (N = the round whose bounce they belong to), redo the phase check (`phase-N.json`) and the digest, and build `review-N` (`--round N`); never overwrite an earlier round's files.
+The user's ear decides. If they prefer the old one, undo from `changes.md` and that round's `start-state.json`. At most 3 rounds (steps 5 to 8), then stop and ask how to go on. Before a new round, capture again, export stems to `stems-N/` (N = the round whose bounce they belong to), redo the phase check (`phase-N.json`), `low-end-N.json`, `profile-N.json` and the digest, and build `review-N` (`--round N`); never overwrite an earlier round's files.
 
 ## 9. Deliver
 
@@ -228,7 +242,9 @@ First compare the picked bounce's sections by band, with the section times in se
 uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/section_bands.py "<mix folder>/round-N.wav" --sections "<name>=<start_s>-<end_s>,<name>=<start_s>-<end_s>" --ref <name>
 ```
 
-It prints each band per section, the difference from `--ref`, and punch at 60-120 Hz. Show the differences that stand out and ask "Is this intended?". A difference is a fact, never a fail; if the answer is no, plan a fix (steps 6 to 8) before delivering. The section times are the confirmed song-read sections; without them, ask, or infer them and label them inferred.
+Run `low_end.py` and `sound_profile.py` on the picked round too if they were not, and say in one line each what became of the six points of `references/full-mix.md`; a cancelling pair that was not mended goes in the handoff.
+
+`section_bands.py` prints each band per section, the difference from `--ref`, and punch at 60-120 Hz. Show the differences that stand out and ask "Is this intended?". A difference is a fact, never a fail; if the answer is no, plan a fix (steps 6 to 8) before delivering. The section times are the confirmed song-read sections; without them, ask, or infer them and label them inferred.
 
 Then copy the picked round's bounce (not the blind copy) to `<finished-mixes folder>/<song> mix vN.wav`. The finished-mixes folder is not `<mix folder>`: it is `~/Documents/production/personal/mix/`, or `~/Documents/production/other/mix/` for songs for other people; ask if unclear. Never overwrite a file there, and touch no other file in it. Round bounces, stems, working files and the handoff stay in `<mix folder>`. The WAV must be stereo, 32-bit float, at the project's sample rate, normalisation off, no dither, true peak at or below -1 dBTP, at least the range length, plus the tail. If the picked file is too hot, a Stereo Out trim goes through approval like any other; bounce again and tell the user only the level changed.
 

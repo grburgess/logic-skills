@@ -310,7 +310,7 @@ def validate_path(mix, stems, gains, buses, track, sl, bounce=None):
         def linked(other):
             f, coh = coherence(rest, other, SR, nperseg=16384)
             _, power = welch(rest, SR, nperseg=16384)
-            return (coh * power)[(f >= 20) & (f < 10000)]
+            return (np.nan_to_num(coh) * power)[(f >= 20) & (f < 10000)]  # silence gives 0/0: nothing is left
 
         # unrelated signals still look slightly alike in a finite window; time-shifted copies measure that
         chance = np.mean([linked(np.roll(x, int(shift * SR))) for shift in (8, 16, 24)], axis=0)

@@ -32,6 +32,10 @@ def load_mono(path, sr=SR):
 
 def load_stems(folder, n, sr=SR):
     """The four demucs stems of a folder as mono, each padded or cut to n samples (the mix length)."""
+    missing = [f"{k}.wav" for k in STEMS if not (Path(folder) / f"{k}.wav").exists()]
+    if missing:
+        raise SystemExit(f"--stems needs a folder with exactly vocals.wav, drums.wav, bass.wav and other.wav; missing: "
+                         f"{', '.join(missing)}. For stems with other names, such as Logic's export, leave --stems out.")
     out = {}
     for k in STEMS:
         y = load_mono(Path(folder) / f"{k}.wav", sr)[:n]

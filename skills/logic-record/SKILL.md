@@ -44,7 +44,7 @@ Once per take. Tell the user how many notes were found; if that is clearly wrong
 ## 5. Advice
 
 1. Call `bass-engineer` or `synth-engineer` with the report, the chain as read, what else plays, the user's words, and the producer's notes if there are any. Everything in the prompt, no file paths.
-2. In a full mix, `rick-rubin-producer` speaks first, and moves on other parts, such as the kick, go to `brendan-obrien-engineer`, who fits them into the one mix plan.
+2. In a full mix, `rick-rubin-producer` speaks first, and moves on other parts, such as the kick, go to the mix's engineer (`brendan-obrien-engineer`, or whoever sits there: `logic-mix/references/agents.md`), who fits them into the one mix plan.
 3. Show the user one plan. Ask once for approval.
 
 If an agent is unavailable, say so; do not replace it with your own taste.

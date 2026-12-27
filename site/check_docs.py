@@ -10,10 +10,11 @@ from pathlib import Path
 
 REPO = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 PAGES = REPO / "site/src/content/docs"
-SKILLS = {"logic-mix": "mix", "logic-master": "master", "logic-record": "record", "logic-drums": "drums", "song-read": "read-a-song"}
+SKILLS = {"logic-mix": "mix", "logic-master": "master", "logic-record": "record", "logic-drums": "drums", "logic-ask": "ask", "song-read": "read-a-song"}
 AGENTS = {"rick-rubin-producer": "The producer", "brendan-obrien-engineer": "The mix engineer", "trent-reznor-consultant": "The consultant",
           "mastering-engineer": "The mastering engineer", "bass-engineer": "The bass engineer", "synth-engineer": "The synth engineer",
-          "drum-designer": "The drum designer", "logic-intern": "The intern"}
+          "drum-designer": "The drum designer", "alan-moulder-engineer": "The second mix engineer",
+          "atticus-ross-arranger": "The arranger", "keith-hillebrandt-sound-designer": "The sound designer", "logic-intern": "The intern"}
 UNPROVEN = re.compile(r"not proven live|proven live on a real take yet|no real song yet", re.I)
 SAYS_SO = re.compile(r":::caution\[Not used on", re.I)
 PRIVATE = re.compile(r"/Users/(?!<)\w+|home_setup|[\w.]+@(?!v?\d)[\w-]+\.\w+|\b192\.168\.")

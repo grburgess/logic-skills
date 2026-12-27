@@ -14,6 +14,7 @@ Read [`docs/controlling-logic.md`](https://github.com/grburgess/logic-skills/blo
 | `skills/logic-master` | Mastering |
 | `skills/logic-record` | Bass and synth takes |
 | `skills/logic-drums` | Drum parts |
+| `skills/logic-ask` | One question to one adviser |
 | `skills/song-read` | Tempo, bars and sections. Has its own Python environment |
 | `agents/`, `producers/` | The advisers and the intern, and the advisers' dossiers |
 | `docs/` | The control map, the adviser guide, lessons learned |

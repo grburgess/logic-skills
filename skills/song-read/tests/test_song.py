@@ -2,6 +2,7 @@
 import json
 
 import numpy as np
+import pytest
 
 from conftest import make_track, write
 from songread import cli
@@ -30,6 +31,18 @@ def test_stems_mode(tmp_path):
     assert doc["stems"] and abs(doc["grid"]["bpm"] - 128) < 0.05
     assert "vocal" in doc["onsets"] and len(doc["onsets"]["snare"]) >= 20
     assert set(doc["bars"][2]["stems_db"]) == {"vocals", "drums", "bass", "other"}
+
+
+def test_stems_folder_without_the_four_names_is_refused_in_words(tmp_path, capsys):
+    """Logic's own export has names like "Lead vocal.wav"; it used to end in a libsndfile traceback."""
+    d = tmp_path / "stems"
+    d.mkdir()
+    y = np.zeros(44100, dtype=np.float32)
+    write(d / "Lead vocal.wav", y)
+    mix = write(tmp_path / "mix.wav", y)
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["analyze", str(mix), "--stems", str(d), "--out", str(tmp_path / "out")])
+    assert "vocals.wav" in str(stop.value) and "leave --stems out" in str(stop.value)
 
 
 def test_deterministic(four_floor, four_floor_song):

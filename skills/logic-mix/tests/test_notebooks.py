@@ -15,6 +15,9 @@ AGENTS = {
     "bass-engineer": "bass-engineer",
     "synth-engineer": "synth-engineer",
     "drum-designer": "drum-designer",
+    "alan-moulder-engineer": "alan-moulder",
+    "atticus-ross-arranger": "atticus-ross",
+    "keith-hillebrandt-sound-designer": "keith-hillebrandt",
 }
 
 
@@ -31,6 +34,7 @@ def test_agent_cannot_write(agent):
 
 
 def test_notebooks_are_not_in_the_repo():
+    assert not (REPO / "producers" / "references").exists()  # profiles of the user's reference records
     assert not (REPO / "producers" / "notebooks").exists()
 
 

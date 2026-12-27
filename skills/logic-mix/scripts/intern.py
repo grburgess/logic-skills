@@ -418,6 +418,14 @@ class Headers:
         return bool(get(app, "AXFrontmost") and window and element and get(window, "AXTitle") == self.title
                     and get(element, "AXRole") == "AXGroup" and get(element, "AXDescription") in KEYBOARD_AT)
 
+    def focus(self):
+        """Put the keyboard in the tracks area, as bounce.applescript does. A click on a track's name leaves it in a text field."""
+        get, kids = self.logic.get, self.logic.kids
+        for outer in kids(self.window()):
+            for inner in kids(outer) if get(outer, "AXDescription") == "Tracks" else ():
+                if get(inner, "AXRole") == "AXGroup" and get(inner, "AXDescription") == "Tracks":
+                    self.logic.ax.AXUIElementSetAttributeValue(inner, "AXFocused", True)
+
     def arrow(self, down):
         key(self.logic, 125 if down else 126)
 
@@ -436,6 +444,8 @@ class Headers:
                 return
             if len(now) != 1:
                 raise SystemExit(f"{len(now)} tracks are selected: select one by hand; nothing changed")
+            if not wait_for(self.ready, bool, 1):
+                self.focus()
             if not wait_for(self.ready, bool, 3):
                 raise SystemExit("the keyboard is not in the tracks area or the Mixer pane of the main window: click an "
                                  "empty place there; nothing changed")
