@@ -77,7 +77,7 @@ Send the answer to `drum-designer`: one revised idea. Then steps 5 and 6 into a 
 `PY scripts/drum_part.py <picked>.txt --out "<drums v1>/midi"` writes one MIDI file per track. Then the user, in a copy of the project:
 
 1. New software instrument track per file, with the kit named in the part. For Drum Kit Designer the input mapping stays at GM, its default.
-2. Drag the file to **bar 1**. It has no tempo of its own; if Logic asks to import one, no.
+2. Drag the file to **bar 1**. Logic asks to import a tempo even though the file has none: no. The region must start at bar 1; if it does not, stop.
 3. Set `level`, `tune`, the saturation for `grit` and the `sound` lines by hand. Soundtoys are normal tools here: `logic-mix/references/soundtoys.md`. A lane that needs its own channel gets its own `track` in the part: change that line and write the MIDI again.
 4. Play a section against the preview. If hits are in other places or another drum sounds, stop and compare notes and kit: that would be the first live finding.
 

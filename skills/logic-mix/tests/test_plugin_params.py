@@ -243,3 +243,15 @@ def test_scrolls_until_the_menu_is_visible():
     fake.get = lambda e, a: rect(120 - 100 * bar["AXValue"], 20) if e is popup and a == "AXFrame" else get(e, a)
     plugin_params.scroll_to(fake, popup)
     assert 0.4 <= bar["AXValue"] <= 1
+
+
+def test_dials_that_share_a_name_take_their_section(tmp_path):
+    """Vintage Tube EQ, live 2026-12-27: two halves, each with "In", "Low Freq" and "High Freq"."""
+    logic = FakeLogic([])
+    dial = lambda value: (element("AXSlider", value), element("AXGroup", str(value)))  # noqa: E731
+    rows = [logic.row("Program EQ"), logic.row("Low Boost", *dial(1.0)), logic.row("Low Freq", *dial(2.0)),
+            logic.row("Mid-Range EQ"), logic.row("Low Freq", *dial(3.0)), logic.row("Drive", *dial(4.0))]
+    window = element("AXWindow", children=[element("AXTable", children=rows)])
+    found = {name: plugin_params.shown(logic, controls) for name, controls in plugin_params.parameters_of(logic, window)}
+    assert found == {"Program EQ": None, "Low Boost": "1.0", "Program EQ/Low Freq": "2.0", "Mid-Range EQ": None,
+                     "Mid-Range EQ/Low Freq": "3.0", "Drive": "4.0"}

@@ -8,7 +8,7 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Make sure only the right copy is open | `logic-mix/scripts/logic_ax.py` (`guard`, `copy-record.json`) | yes |
 | Read all faders, pans, mutes, solos | `logic_ax.py read` | yes |
 | Set a fader, pan or mute, with undo | `logic_ax.py set` | yes |
-| Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator, SuperPlate: yes. Others: see the ledger |
+| Read or set plug-in values | `logic-mix/scripts/plugin_params.py` (Controls view) | Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator, SuperPlate, Vintage Tube EQ: yes. Others: see the ledger |
 | Read or set Soundtoys | the same; `skills/logic-mix/references/soundtoys.md` | yes; not the plug-ins inside an EffectRack |
 | Solo groups and put the solos back | `logic-mix/scripts/group_solo.py` | in scratch form |
 | Bounce a mix | `logic-mix/scripts/bounce.applescript` | yes; stops when the metronome is on |
@@ -24,7 +24,7 @@ A map, so nothing is worked out twice. The exact live status, with dates and fal
 | Read automation; change a track's volume in one section; undo | `logic-mix/scripts/automation.py` | yes; pan and sends read only |
 | Change MIDI notes: timing, length, loudness; undo | `logic-mix/scripts/notes.py` | yes |
 | Make, duplicate, rename tracks; arm; add Logic's plug-ins; outputs, from an approved list | `logic-mix/scripts/intern.py`, used by the `logic-intern` agent | live 2026-12-24, one throwaway copy, each job 3 times or more; 1 to 25 s a job |
-| Write new drum MIDI | `logic-drums/scripts/drum_part.py`; the user drags the files in at bar 1 | needs no Logic; dragging in not yet proven live |
+| Write new drum MIDI | `logic-drums/scripts/drum_part.py`; File > Import > MIDI File, playhead at bar 1, tempo question: no | yes, 2026-12-27: 4 files, 331 notes exported again, all identical |
 | Start a new song from a template | `logic-mix/scripts/folders.py song` | needs no Logic; not yet opened in Logic |
 | List a track's plug-ins | logic-pro-mcp `get_inventory` | mostly; fails on Stereo Out |
 
@@ -34,6 +34,12 @@ reference records), `section_bands.py`, `compare.py`, `check_delivery.py`
 
 ## Traps that cost time
 - File menu items are stale until the menu has been opened. Open it, close it, then click.
+- Logic drops empty time at the start of an imported MIDI file: a part for bar 53 landed at bar 1. `drum_part.py` writes a
+  silent controller at bar 1 against that. After an import, read where the region starts (its AXHelp).
+- Every MIDI import asks "Also import tempo information?", also for a file without a tempo. It is a replace question: ask the user once.
+- `intern.py add-plugin` cannot add the Vintage EQs: the server looks under EQ, they are under EQ > Vintage EQ Collection. By hand, or
+  `live.py click --menu` level by level (worked once, 2026-12-27).
+- Export of one track as audio has no name field: the file gets the track's name. Press Export with AXPress, a click can get lost.
 - An open menu blocks AppleScript to Logic. Close it with Escape while Logic is in front.
 - The bounce range follows the selected regions. Focus the tracks area, then deselect all.
 - The Edit menu changes with the focused pane.

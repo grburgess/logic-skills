@@ -13,7 +13,7 @@
 
 First open the plug-in editor and set its view menu to Controls. --value is in the displayed
 unit (Hz, ms, dB, ratio), on/off, or the exact word shown (a menu item, "Tube"); --raw is the slider number printed
-by `list`, for undo. Logic shows some switches as "On (Base Channel N)": set those with --raw.
+by `list`, for undo. A name that comes twice is listed with its section ("Mid-Range EQ/Low Freq"); use it like that. Logic shows some switches as "On (Base Channel N)": set those with --raw.
 --expect (repeatable) refuses the write unless the window shows exactly that; use it where two plug-ins share a
 title, or a plug-in has separate left and right settings. Same copy guard as logic_ax.py. Exit 0 only if the readback matches.
 """
@@ -26,7 +26,7 @@ import time
 from logic_ax import Logic, check_copy, load_record, number, step_to
 
 # Proven live with this script, reading and writing: Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator,
-# SuperPlate (the last four 2026-12-24, see references/soundtoys.md). Reading only: Vintage Tube EQ, Warmy EP1A V2,
+# SuperPlate (the last four 2026-12-24, see references/soundtoys.md), Vintage Tube EQ (2026-12-27). Reading only: Warmy EP1A V2,
 # Compressor, EffectRack (its own bypass and solos; the plug-ins inside it show as "Unassigned"). Not tried: Linear
 # Phase EQ, Limiter and the other Soundtoys, whose names come from the installed Audio Units.
 # A write to an unproven plug-in is tried first on one parameter, read back and restored.
@@ -65,6 +65,17 @@ def rows(logic, element):
                 yield str(labels[0]).rstrip(":"), cells[1:]
         else:
             yield from rows(logic, child)
+
+
+def parameters_of(logic, window):
+    """(name, controls) of every row. Names used twice get their section's heading: "Mid-Range EQ/Low Freq"."""
+    found, heading, out = list(rows(logic, window)), None, []
+    labels = [label for label, _ in found]
+    for label, controls in found:
+        if not controls:
+            heading = label
+        out.append((f"{heading}/{label}" if heading and controls and labels.count(label) > 1 else label, controls))
+    return out
 
 
 def control(logic, controls, *roles):
@@ -259,7 +270,7 @@ def main():
     load_record(args.record)  # fail before touching Logic
     logic = Logic()
     check_copy(args.record, logic.open_projects())
-    parameters = list(rows(logic, find_window(logic, args.window, args.plugin)))
+    parameters = parameters_of(logic, find_window(logic, args.window, args.plugin))
     if not parameters:
         raise SystemExit("no parameters found: set the plug-in's view menu to Controls")
     if args.command == "list":

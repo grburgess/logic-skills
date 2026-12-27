@@ -20,7 +20,8 @@
 | Write: Adaptive Limiter | `plugin_params.py ... set --expect ...` | writes 2026-12-23; `--expect` not run | User sets it |
 | Write: Linear Phase EQ | `LIVE click --window MASTERED --clicks 2 --type V` on the value, normal view | 2026-12-23 | User sets it |
 | Read and write: Decapitator | `plugin_params.py ... set`; switches: `logic-mix/references/soundtoys.md` | 2026-12-24 on a throwaway mix copy; by click 2026-12-23 on a master | User sets it |
-| Write: Vintage Tube EQ, Warmy, Compressor | `plugin_params.py ... set` | unproven: one parameter first, read back, restore | User sets it |
+| Write: Vintage Tube EQ | `plugin_params.py ... set`; values in Hz | 2026-12-27, on a bass in a throwaway copy, all dials used read back | User sets it |
+| Write: Warmy, Compressor | `plugin_params.py ... set` | unproven: one parameter first, read back, restore | User sets it |
 | Insert between two plug-ins | see below | 2026-12-23 | User inserts it |
 | Stage bounce | `LIVE bounce <file> <start> <end> --mix <mix.wav> --seconds S` | **Proven 2026-12-24**: the script set the pop-ups and checked the file; two such bounces were sample-identical | User: File > Bounce > Project or Section |
 | 24-bit export | the same with `--export` | **Proven 2026-12-24**: POW-r #1 set by the script (`--approved` check newer, not run live) | The same, by hand |

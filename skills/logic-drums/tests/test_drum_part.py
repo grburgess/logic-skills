@@ -150,3 +150,11 @@ def test_a_number_sign_a_tab_and_half_bars(tmp_path):
 def test_every_track_gets_its_own_file(tmp_path):
     files = written(tmp_path, ROW + "play\n1-4 a\n")
     assert set(files) == {"m", "d"}
+
+
+def test_a_part_that_enters_late_keeps_its_empty_bars(tmp_path):
+    """Logic drops empty time at the start of a file: live 2026-12-27, a part for bar 53 landed at bar 1."""
+    files = written(tmp_path, f"[a] 1 bar, 16 steps\nm.kick X...............{FILLER}play\n3-4 a\n")
+    data = files["m"].read_bytes()
+    assert beats(files["m"], 36) == [8, 12]
+    assert data.index(b"\x00\xb0\x03\x00") < data.index(b"\x90")  # a silent controller at bar 1, before the first note

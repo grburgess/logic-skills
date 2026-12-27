@@ -230,6 +230,7 @@ def midi(part, track):
     top, bottom = part.metre
     label = f"{part.idea} - {track}".encode("ascii", "replace")
     body = b"\x00\xff\x03" + size(len(label)) + label + b"\x00\xff\x58\x04" + bytes([top, bottom.bit_length() - 1, 24, 8])
+    body += b"\x00\xb0\x03\x00"  # an unused controller at bar 1: Logic drops empty time before the first event
     now = 0
     for at, on, note, velocity in sorted(events):
         body += size(at - now) + bytes([0x90 if on else 0x80, note, velocity])

@@ -1,6 +1,6 @@
 # The Pultec trick on bass, with Logic's Vintage Tube EQ
 
-**Status 2026-12-27: researched, not yet heard or measured in Logic.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
+**Status 2026-12-27: measured in Logic on one bass; the user's ear has not judged yet.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
 
 ## What it does
 - Boost and Atten on the same low frequency do not cancel. The cut starts about half an octave above the boost, so the result is a low shelf with a wide dip above it (**S**, Sound On Sound, plots of a real EQP-1A).
@@ -15,7 +15,20 @@
 | Thick | 100 Hz, boost about 4, atten a little over 4, some 3 kHz | Puremix |
 | Forward | mid unit (MEQ-5): dip 300 Hz, boost 1 kHz | Universal Audio |
 
-Logic's dials are not that dial: Low Boost goes to 13.5 dB and Low Atten to 17.5 dB. Set them, then measure what came out (**I**).
+Logic's panel has the same 0 to 10 dials, and `plugin_params.py` reads and sets them (**M**).
+
+## Measured in Logic (**M**)
+One DI bass, last in the chain, Drive 4 and Silky as loaded, change in dB against the same bass without the plug-in:
+
+| Setting | 40 Hz | 80 Hz | 160 Hz | 300 Hz | 500 Hz | 700 Hz | 1 kHz | 2 kHz | Level |
+|---|---|---|---|---|---|---|---|---|---|
+| all dials at 0 | 0.2 | 0.2 | 0.4 | 0.7 | 1.0 | 0.8 | 0.7 | 0.5 | +0.3 |
+| Deep, 30 Hz 4/4 | 2.9 | 2.5 | 1.7 | 0.0 | -0.6 | -0.9 | -0.6 | 0.0 | +2.2 |
+| Classic, 60 Hz 4/4 | 3.0 | 2.9 | 2.8 | 2.1 | 1.2 | -0.1 | -0.9 | -0.7 | +2.8 |
+| Forward, dip 0.3 kHz 4, low peak 1 kHz 4 | -0.1 | -0.7 | -2.1 | -3.3 | -1.2 | 0.9 | 2.7 | 1.2 | -1.0 |
+| Deep and Forward | 2.6 | 1.7 | -0.8 | -4.0 | -2.9 | -0.8 | 1.4 | 0.7 | +1.0 |
+
+Classic lifts 100 to 300 Hz as well, so it can add mud. The bass moved by less than 1 ms.
 
 ## Choosing
 - Look first where kick and bass are strongest. If both sit at 60 to 90 Hz, start with Deep; Classic and Thick add where the kick already is (**I**).
