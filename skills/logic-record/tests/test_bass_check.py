@@ -210,3 +210,23 @@ def test_a_looped_fault_is_one_edit(tmp_path):
     x = np.concatenate([head] + [loop] * 4 + [np.zeros(make.RATE)])
     edits = found(check(tmp_path, x, bpm=120, start=0.5), "level")
     assert len(edits) == 1 and edits[0]["repeats"] == 3 and abs(edits[0]["time_s"] - times[5]) < 0.03
+
+
+def test_a_string_that_is_sharp_is_said_once(tmp_path):
+    """Real take, 2026-12-27: all 100 low E notes sat 19 cents sharp, and a third of the tuning edits were only that."""
+    x, times = make.line(0, cents={**{i: 22 for i in range(64) if make.LINE[i % 8] == make.E1}, 4: 48, 11: 40})
+    take = check(tmp_path, x)["take"]
+    assert [(n["note"], n["times"]) for n in take["off_notes"]] == [("E0", 24)] and abs(take["off_notes"][0]["cents"] - 22) < 5
+    assert [int(np.abs(times - e["time_s"]).argmin()) for e in take["edits"]] == [4, 11], take["edits"]
+
+
+def test_a_note_that_moves_to_another_is_not_out_of_tune(tmp_path):
+    """The same take: "G#2, 37 cents sharp" was a note that fell 274 cents halfway."""
+    x, times = make.line(1, bars=4, bpm=60, cents={25: 38})
+    a, size = round(times[20] * make.RATE), round(0.45 * make.RATE)
+    first, then = (make.pluck(f, 0.45, np.random.default_rng(9), 38, phase=0.0) for f in (make.G1, make.G1 * 2 ** (-274 / 1200)))
+    later = np.interp(np.arange(size) / make.RATE, (0.27, 0.28), (0, 1))
+    x[a: a + size] = first[:size] * (1 - later) + then[:size] * later
+    take = check(tmp_path, x)["take"]
+    assert [int(np.abs(times - e["time_s"]).argmin()) for e in found({"take": take}, "tuning")] == [25], take["edits"]
+    assert any("move in pitch" in w for w in take["warnings"])

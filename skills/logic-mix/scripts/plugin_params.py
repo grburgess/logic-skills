@@ -26,12 +26,12 @@ import time
 from logic_ax import Logic, check_copy, load_record, number, step_to
 
 # Proven live with this script, reading and writing: Channel EQ, Adaptive Limiter, Decapitator, EchoBoy, Radiator,
-# SuperPlate (the last four 2026-12-24, see references/soundtoys.md), Vintage Tube EQ (2026-12-27). Reading only: Warmy EP1A V2,
+# SuperPlate (the last four 2026-12-24, see references/soundtoys.md), Vintage Tube EQ, Sampler, Drum Kit Designer (2026-12-27). Reading only: Warmy EP1A V2,
 # Compressor, EffectRack (its own bypass and solos; the plug-ins inside it show as "Unassigned"). Not tried: Linear
 # Phase EQ, Limiter and the other Soundtoys, whose names come from the installed Audio Units.
 # A write to an unproven plug-in is tried first on one parameter, read back and restored.
 PLUGINS = ("Channel EQ", "Compressor", "Limiter", "Linear Phase EQ", "Vintage Tube EQ", "Warmy EP1A V2",
-           "Adaptive Limiter",
+           "Adaptive Limiter", "Sampler", "Drum Kit Designer",
            # Soundtoys
            "Crystallizer", "Decapitator", "Devil-Loc", "Devil-Loc Deluxe", "EchoBoy", "EchoBoy Jr", "EffectRack",
            "FilterFreak1", "FilterFreak2", "Little AlterBoy", "Little MicroShift", "Little Plate",

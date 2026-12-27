@@ -16,7 +16,8 @@ are given. Read `warnings` first.
 
 Levels are judged against the notes around them, and every limit widens with how much the player varies. With --bpm, a
 fault that a looped region repeats is listed once, with `repeats`. One real take, 2026-12-27: 312 edits before this, 41
-after; the player heard none of the ten that were tried.
+after; the player heard none of the ten that were tried. Many of
+the 33 tuning edits among those 41 were a low string that was sharp every time or a note that moves: now `off_notes` and a warning.
 
 Known limits, all from made-up audio, not from records:
 - A note more than 50 cents off counts as the next note. Tuning is mostly not judged in 16ths from about 150 bpm.
@@ -38,6 +39,7 @@ LIMITS = {
     "timing_ms": 12,          # away from the player's own feel
     "feel_ms": 5,             # a steady offset smaller than this is not mentioned
     "tuning_cents": 15,       # away from the take's own tuning, or 3 times the take's own spread if that is more
+    "moves_cents": 30,        # one end of a note this far from the whole of it: the note moves, so it has no tuning to judge
     "level_db": 4,            # a single note against the notes around it, or 3 times their spread if that is more
     "ghost_db": 11,           # quieter than this is a ghost note: played so, counted, not an edit
     "together_ms": 18,        # a steady offset larger than this may be the files, not the player
@@ -226,7 +228,10 @@ def notes_of(x, rate, starts):
         body = x[int((a + 0.02) * rate): int((b - 0.01) * rate)]
         first = a + 0.03 if b - a > 0.1 else a  # past the tail of the note before
         f = pitch(body, rate) if len(body) > rate * 0.08 else None
-        notes.append({"time_s": float(a), "hz": f, "level_db": loudest(x, rate, first, min(b, a + 0.25)),
+        size = max(0.4 * (b - a - 0.03), 0.09)  # a slide, a hammer-on or a second note: its two ends differ, and the whole is neither
+        parts = [pitch(x[int(p * rate): int((p + size) * rate)], rate) for p in (a + 0.02, b - 0.01 - size)] if f else []
+        moves = any(p and LIMITS["moves_cents"] < abs(1200 * np.log2(p / f)) < 700 for p in parts)  # further is a misread octave
+        notes.append({"time_s": float(a), "hz": f, "moves": moves, "level_db": loudest(x, rate, first, min(b, a + 0.25)),
                       "low_db": loudest(low, rate, first, min(b, a + 0.25))})
     return notes
 
@@ -302,12 +307,23 @@ def take(x, rate, hits, bpm, start, sure=True):
     cents = [c if c is None or c <= 50 else c - 100 for c in cents]
     known = [c for c in cents if c is not None]
     tuning = float(np.median(known)) if known else None
-    limit = max(LIMITS["tuning_cents"], 3 * spread(known))
+    limit, moving, same = max(LIMITS["tuning_cents"], 3 * spread(known)), [], {}
     for n, c in zip(notes, cents):
         if c is not None:
             n["note"] = note_name(n["hz"] / 2 ** (c / 1200))
-            if abs(c - tuning) >= limit:
-                edit("tuning", n["time_s"], c - tuning, "cents", f"{n['note']}, against the rest of the take")
+            same.setdefault(n["note"], []).append(c)
+    # a note that is off every time is the string, the fret or the hand: said once, and the others judged against that
+    usual = {name: float(np.median(group)) for name, group in same.items() if len(group) >= 8}
+    usual = {name: v for name, v in usual.items() if abs(v - tuning) >= LIMITS["tuning_cents"]}
+    off_notes = [{"note": name, "cents": round(v - tuning, 1), "times": len(same[name])} for name, v in usual.items()]
+    for n, c in zip(notes, cents):
+        if c is None or abs(c - usual.get(n["note"], tuning)) < limit:
+            continue
+        if n["moves"]:
+            moving.append(place(n["time_s"], bpm, start) or f"{n['time_s']:.2f} s")
+        else:
+            edit("tuning", n["time_s"], c - usual.get(n["note"], tuning), "cents", f"{n['note']}, against "
+                 + (f"the other {n['note']}" if n["note"] in usual else "the rest of the take"))
 
     # timing
     offsets = reference(starts, hits, bpm, start)
@@ -371,6 +387,8 @@ def take(x, rate, hits, bpm, start, sure=True):
         (pitched < 0.8 * len(notes), f"tuning was judged on only {pitched} of {len(notes)} notes: the others are too short or unclear"),
         (sure and unclear.any(), f"{unclear.sum()} starts are unclear (finger noise, a double attack or very fast notes), so their timing "
                                  f"and level are not judged: {named([place(t, bpm, start) or f'{t:.2f} s' for t in starts[unclear]])}"),
+        (moving, f"{len(moving)} notes move in pitch (a slide, a hammer-on, or two notes heard as one), so their tuning is not "
+                 f"judged: {named(moving)}"),
         (hidden, f"start hidden by the ringing note before it, so a small lateness is not judged: {named(hidden)}"),
         (ghosts, f"{len(ghosts)} notes are far quieter than the rest, ghost notes or dropped ones: {named(ghosts)}"),
         (not judged, "hum was not judged: no gap of 0.4 s to listen in"),
@@ -379,6 +397,7 @@ def take(x, rate, hits, bpm, start, sure=True):
     ) if wrong]
     return {"warnings": warnings, "notes": len(notes), "with_pitch": pitched, "ghost_notes": len(ghosts),
             "peak_dbfs": round(float(db(np.abs(x).max() ** 2)), 1), "tuning_cents": None if tuning is None else round(tuning, 1),
+            "off_notes": off_notes,
             "starts_sure": sure, "feel": feel, "timed": {by: sum(b == by for _, b in offsets) for by in ("kick", "grid")},
             "hum": mains, "booming": boom, "clipped_spots": len(flat),
             "bands_against_40_200_db": {f"{lo}-{hi}": round(v - part[(40, 200)], 1) for (lo, hi), v in part.items()

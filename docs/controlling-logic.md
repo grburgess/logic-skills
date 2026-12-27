@@ -38,6 +38,8 @@ reference records), `section_bands.py`, `compare.py`, `check_delivery.py`
 - File menu items are stale until the menu has been opened. Open it, close it, then click.
 - Logic drops empty time at the start of an imported MIDI file: a part for bar 53 landed at bar 1. `drum_part.py` writes a
   silent controller at bar 1 against that. After an import, read where the region starts (its AXHelp).
+- Exporting several regions as one MIDI file puts one empty bar in front (two files, 2026-12-27); a single region came out in place (four files).
+  `synth_check.py --empty-bar` and `song_map.py ... @0` take it off. Loops, aliases and muted regions come out empty.
 - Every MIDI import asks "Also import tempo information?", also for a file without a tempo. It is a replace question: ask the user once.
 - `intern.py add-plugin` cannot add the Vintage EQs: the server looks under EQ, they are under EQ > Vintage EQ Collection. By hand, or
   `live.py click --menu` level by level (worked once, 2026-12-27).

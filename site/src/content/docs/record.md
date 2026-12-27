@@ -3,7 +3,7 @@ title: Record bass and synth
 description: Set up the track, check the take, and fit it to the song.
 ---
 :::caution[Not used on a real take yet]
-The measuring has been tested on made-up audio only. Nobody has recorded a real bass or synth with it yet.
+The checker has read one real bass part and one real synth recording. It listed far too many bass notes, was repaired, and still has to pass a blind listening test. Nobody has made a new recording with it yet.
 :::
 
 Use it to record a bass guitar plugged straight into your interface, or a mono hardware synth played from MIDI. You end with a checked take, a list of edits, and advice for its place in the mix.

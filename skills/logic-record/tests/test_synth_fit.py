@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "scripts")]
-from synth_case import Case, make  # noqa: E402
+from synth_case import Case, make, synth  # noqa: E402
 
 LONG = [36, 43, 39, 48, 41, 46, 38, 44, 37, 45, 42]  # does not repeat on the bar
 
@@ -23,6 +23,17 @@ class Fit(Case):
                     with self.subTest((beats, pitches)):
                         self.assertEqual(r["edits"], [])
                         self.assertTrue(any("do not fit" in w for w in r["warnings"]))
+
+    def test_an_empty_bar_in_front_of_the_midi_is_taken_off(self):
+        """Logic 13 put one in front of an export of several regions, 2026-12-27; a repaired file was made by hand."""
+        notes = make.part(pitches=LONG)
+        moved = make.write_midi(self.folder / "late.mid", [(a + 4, b + 4, p) for a, b, p in notes], 100)
+        audio = make.write(self.folder / "late.wav", make.play(notes, delay=12))
+        plain = self.run_on(make.play(notes, delay=12), notes)
+        r = synth.check(audio, moved, empty_bar=True)
+        self.assertFalse([w for w in r["warnings"] if "do not fit" in w])
+        self.assertEqual((r["notes"], r["delay"], r["trim"]), (plain["notes"], plain["delay"], plain["trim"]))
+        self.assertAlmostEqual(r["tuning"]["offset_cents"], plain["tuning"]["offset_cents"], delta=0.3)
 
     def test_belonging_together_is_not_doubted(self):
         for kw in ({}, {"vibrato": 20}, {"detune": 12}, {"skip": (12, 30)}, {"transpose": -12}):

@@ -255,3 +255,8 @@ def test_dials_that_share_a_name_take_their_section(tmp_path):
     found = {name: plugin_params.shown(logic, controls) for name, controls in plugin_params.parameters_of(logic, window)}
     assert found == {"Program EQ": None, "Low Boost": "1.0", "Program EQ/Low Freq": "2.0", "Mid-Range EQ": None,
                      "Mid-Range EQ/Low Freq": "3.0", "Drive": "4.0"}
+
+
+def test_the_drum_instruments_are_known():
+    """Set and read back live on 2026-12-27, with the names added in a scratch copy."""
+    assert {"Sampler", "Drum Kit Designer"} <= set(plugin_params.PLUGINS)

@@ -78,8 +78,8 @@ length or loudness of MIDI notes. Pan and send automation, new notes and audio e
 |---|---|
 | `skills/logic-mix` | Balance, pan, EQ and compression on a copy of a song, then a stereo mix WAV |
 | `skills/logic-master` | Master that WAV in a copy of my master session |
-| `skills/logic-record` | Set up and check a recording of a bass or a mono hardware synth, and fit it to the song. Not yet used on a real take |
-| `skills/logic-drums` | Write MIDI drum parts that fit the song, hear two or three over it on a local page, drag the MIDI in. Not yet used on a real song |
+| `skills/logic-record` | Set up and check a recording of a bass or a mono hardware synth, and fit it to the song. The checks have read one real bass and one real synth; no new recording made with it yet |
+| `skills/logic-drums` | Write MIDI drum parts that fit the song, hear two or three over it on a local page, drag the MIDI in. Used on one real song |
 | `skills/logic-ask` | Ask one adviser one question, without starting a mix. Not yet used on a real song |
 | `agents/`, `producers/` | The advisers, and their sourced dossiers; `logic-intern`, which only does simple jobs from an approved list |
 | `docs/make-an-adviser.md` | How to make your own producer, engineer or consultant |

@@ -161,3 +161,10 @@ def test_swung_notes_are_not_called_between_the_steps(tmp_path, percent):
 def test_a_slightly_wrong_tempo_is_not_mapped_without_a_word(tmp_path):
     part = one(write_midi(tmp_path / "e.mid", [(i / 2 * 1.003, i / 2 * 1.003 + 0.2, 42) for i in range(128)]), bars=17, drums=True)
     assert any(word in " ".join(part["notes"]) for word in ("slightly off", "DOES NOT FIT", "lie between"))
+
+
+def test_an_empty_bar_in_front_of_a_midi_file_is_taken_off(tmp_path):
+    """Logic 13 put one in front of exports of several regions, 2026-12-27: "@0" puts them back."""
+    path = write_midi(tmp_path / "b.mid", [(b * 4 + s, b * 4 + s + 0.2, 36) for b in range(1, 5) for s in (0, 2.5)])
+    song_map.main(["--bpm", "90", "--bars", "8", "--part", f"b={path}@0", "--out", str(tmp_path / "o")])
+    assert json.loads((tmp_path / "o/song-map.json").read_text())["parts"][0]["lanes"]["notes"] == ["x.........x....."] * 4 + ["." * 16] * 4

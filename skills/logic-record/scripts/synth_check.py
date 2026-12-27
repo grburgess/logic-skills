@@ -458,7 +458,14 @@ def check_notes(x, rate, midi, seconds, metre, start):
     return {"notes": len(notes), "delay": delay, "tuning": tuning, "trim": trim, "echo": echo(x, rate, spans)}, edits, warnings
 
 
-def check(audio, midi=None, start=0.0):
+def without_empty_bar(notes, seconds, metre):
+    """Logic 13 puts one empty bar in front when several regions are exported as one MIDI file (live, 2026-12-27)."""
+    if notes[0][0] < metre:
+        raise SystemExit("--empty-bar: this MIDI file has notes in its first bar")
+    return [(a - metre, b - metre, p, v) for a, b, p, v in notes], lambda beat: seconds(beat + metre) - seconds(metre), metre
+
+
+def check(audio, midi=None, start=0.0, empty_bar=False):
     rate, x = load(audio)
     report, mono = check_input(x, rate)
     out = {"audio": Path(audio).name, "input": report, "warnings": [], "edits": []}
@@ -476,7 +483,7 @@ def check(audio, midi=None, start=0.0):
     if not midi:
         out["warnings"].append("without MIDI: delay, tuning and a doubled signal were not looked for")
     else:
-        notes, edits, warnings = check_notes(mono, rate, *read_midi(midi), start)
+        notes, edits, warnings = check_notes(mono, rate, *(without_empty_bar(*read_midi(midi)) if empty_bar else read_midi(midi)), start)
         out |= {"midi": Path(midi).name, "bar_1_at_s": start, **notes, "edits": edits}
         out["warnings"] += warnings
         copy = notes["echo"]
@@ -495,11 +502,12 @@ def main():
     parser.add_argument("audio")
     parser.add_argument("--midi")
     parser.add_argument("--start", type=float, default=0.0)
+    parser.add_argument("--empty-bar", action="store_true", help="the MIDI file has one empty bar in front of bar 1: take it off")
     parser.add_argument("--json")
     args = parser.parse_args()
     if args.json and Path(args.json).exists():
         raise SystemExit(f"already there, not replaced: {args.json}")
-    text = json.dumps(check(args.audio, args.midi, args.start), indent=1)
+    text = json.dumps(check(args.audio, args.midi, args.start, args.empty_bar), indent=1)
     if args.json:
         with Path(args.json).open("x") as handle:
             handle.write(text)

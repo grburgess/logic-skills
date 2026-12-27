@@ -107,7 +107,7 @@ def encode(x):
         return base64.b64encode(Path(f"{folder}/x.m4a").read_bytes()).decode()
 
 
-def mix(parts, stems, seconds):
+def mix(parts, stems, seconds, under=UNDER):
     """({name: audio} for the page, notes). One gain for everything, so the song is equally loud with and without drums."""
     size = round(seconds * RATE)
     fitted = {n: np.pad(x[:, :size], ((0, 0), (0, max(0, size - x.shape[1])))) for n, x in stems.items()}
@@ -127,7 +127,7 @@ def mix(parts, stems, seconds):
         if own[i] is None or bed[i] is None:
             notes.append(f"{part.idea}: too quiet to measure, so its level is not matched")
         else:
-            loud, high = 10 ** ((bed[i] - UNDER - own[i]) / 20), PEAK * np.abs(rest[i]).max() / np.abs(drums[i]).max()
+            loud, high = 10 ** ((bed[i] - under - own[i]) / 20), PEAK * np.abs(rest[i]).max() / np.abs(drums[i]).max()
             drums[i] = drums[i] * min(loud, high)
         out[f"drums:{i}"] = drums[i]
         peak = max(peak, np.abs(rest[i] + drums[i] * 10 ** (6 / 20)).max())  # the slider goes up to +6 dB
@@ -152,6 +152,7 @@ def main(argv=None):
     parser.add_argument("--map", required=True)
     parser.add_argument("--stem", action="append", required=True)
     parser.add_argument("--title", default="Drum ideas")
+    parser.add_argument("--under", type=float, default=UNDER, help="LU the new drums start below the rest of the song")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     page = Path(args.out) / "index.html"
@@ -167,7 +168,7 @@ def main(argv=None):
     with ThreadPoolExecutor(4) as pool:
         stems = dict(zip(files, pool.map(decode, files.values())))
     bar = song["metre"][0] * 4 / song["metre"][1] * 60 / song["bpm"]
-    sounds, notes = mix(parts, stems, song["bars"] * bar + TAIL)
+    sounds, notes = mix(parts, stems, song["bars"] * bar + TAIL, args.under)
     absent = [p["name"] for p in song["parts"] if p["name"] not in files]
     if absent:
         notes.append(f"No stem is named {', '.join(absent)}. If it is not inside another stem, you do not hear it here")

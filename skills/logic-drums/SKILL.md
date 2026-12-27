@@ -6,7 +6,7 @@ description: Write MIDI drum parts and choose drum sounds that fit a Logic Pro s
 # logic-drums
 
 From the song's own parts to a drum part the user picked by ear.
-Status 2026-12-25: tested on made-up songs with Logic's real drum samples. **Not proven live**: no real song yet, and nobody has dragged the MIDI into Logic yet. Say so the first time.
+Status 2026-12-27: used on one real song; the user picked the ninth idea. Import into Logic worked on a throwaway copy: 4 files, 331 notes exported again without a difference. Say the first time that it rests on one song.
 
 This skill does not control Logic. The user exports and drags; the rules in the repo's `CLAUDE.md` still apply: the MIDI goes into a copy, never the original.
 
@@ -32,7 +32,7 @@ PY scripts/song_map.py --bpm 96 --metre 4/4 --bars 64 --sections "verse:1-16,cho
    --part "bass=<bass.mid>" --part "guitars=<guitars.wav>" --drums "loop=<loop.wav>" --out "<drums v1>/map"
 ```
 
-`--drums` is percussion the song already has. For MIDI drums add their kit: `--kit "beat=motown"`. A MIDI file whose first bar is not bar 1 gets it: `bass=<file>@17`. Read the result before passing it on:
+`--drums` is percussion the song already has. For MIDI drums add their kit: `--kit "beat=motown"`. A MIDI file whose first bar is not bar 1 gets it: `bass=<file>@17`; `@0` takes off the empty bar that Logic 13 puts in front when several regions are exported as one MIDI file. Read the result before passing it on:
 
 - "DOES NOT FIT": wrong tempo or start, or free playing. Fix the tempo or the export. If the part is played freely, tell the designer.
 - "SOFT ATTACKS": strings, pads, distorted chords, big rooms. Not every bad row gets this note. Get that part as MIDI, or tell the designer it is a guess.
@@ -42,6 +42,8 @@ PY scripts/song_map.py --bpm 96 --metre 4/4 --bars 64 --sections "verse:1-16,cho
 ## 4. The three advisers
 
 In this order, everything as text in the prompt, never file paths:
+
+Pass the map on whole, above all the row of the part that drives the song, bar by bar over its full loop. Shortened to "mostly this pattern" it cost several refused ideas (2026-12-27).
 
 1. `rick-rubin-producer`, told "drum part, not a mix": song map, sections, what each part is, the user's words. Ask: what must the drums do in each section, where do they stay out, what must they not cover?
 2. `trent-reznor-consultant`, with the same and the producer's notes. Ask for one picture and at most two sound or rhythm ideas for the drums only.
@@ -64,7 +66,7 @@ PY scripts/preview.py A.txt B.txt --map "<map>/song-map.json" --stem "bass=<bass
 open "<drums v1>/page/index.html"
 ```
 
-Give every stem of the song once, with the names used in the song map: `without:` in a part silences the stem with that name. The page switches between the song as it is and each idea while it plays. Tell the user what it leaves out: channel strips, room and buses; soft hits and grit are estimates.
+Give every stem of the song once, with the names used in the song map: `without:` in a part silences the stem with that name. The page switches between the song as it is and each idea while it plays. New drums start 3 LU under the song; for a section that the drums must drive, `--under 1.5` (3 was called weak three times, 0 a bit too loud; one song). Tell the user what it leaves out: channel strips, room and buses; soft hits and grit are estimates.
 
 The user pastes the answer into the chat. **Only their ear decides.** Do not argue with numbers.
 

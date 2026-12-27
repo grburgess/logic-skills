@@ -21,3 +21,10 @@ def test_a_metronome_that_is_on_stops_the_bounce(path):
     check = lines.index("set metronome to my metronomeState()")
     assert lines[check + 1].startswith('if metronome is "on" then error')
     assert check < next(i for i, line in enumerate(lines) if 'menu item "Bounce"' in line)
+
+
+@pytest.mark.parametrize("name", ["bounce.applescript", "group_bounce.applescript"])
+def test_a_throwaway_test_copy_may_be_bounced(name):
+    """Live 2026-12-27: live.py accepts "throwaway - NAME", the bounce refused it, so a patched copy was used."""
+    guard = next(line for line in (SCRIPTS / name).read_text().splitlines() if "not marked as a copy" in line)
+    assert 'projectName does not start with "throwaway - "' in guard

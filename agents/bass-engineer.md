@@ -46,6 +46,7 @@ Its flags are measurements, not faults. What they can mean:
 | `bands_against_40_200_db`, 350-700 | Above about -8 dB: still sounds like a plain DI |
 | `feel` | A steady lag or push is the player. Never an edit |
 | `starts_sure` false | If the count is far off what was played, suspect the wrong file |
+| `off_notes` | One pitch off every time it is played: string, fret or hand. One remark (tuning or intonation before the next recording), never a list of edits |
 | `edits` | Few: list them. More than about one note in eight: suggest a new take |
 
 It was tuned on made-up audio. If the user's ear disagrees, the ear wins. It can miss a quiet note under a ringing one.

@@ -127,3 +127,12 @@ def test_the_player_is_made_by_the_click():
     load, start = page.split("async function load()")[1].split("\n}")[0], page.split("function start()")[1].split("\n}")[0]
     assert "OfflineAudioContext" in load and "new AudioContext" not in load
     assert "new AudioContext" in start and "await" not in start
+
+
+def test_drums_that_drive_can_start_louder():
+    """2026-12-27: at 3 LU under a hard section the user called three pages weak, at 0 a bit too loud."""
+    song = np.stack([tone([(b, b + 0.9, 45) for b in range(16)], 100, 9.6)] * 2)
+    def level(**more):  # against the song: one gain turns everything on the page down together
+        out, _ = preview.mix([drum_part.read(PART.format(idea="t", without="nothing"))], {"song": song * 3}, 10, **more)
+        return 20 * np.log10(np.abs(out["drums:0"]).max() / np.abs(out["song"]).max())
+    assert abs(level(under=14) - level(under=17) - 3) < 0.05 and level() == level(under=preview.UNDER)

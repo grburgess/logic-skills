@@ -40,7 +40,7 @@ PAGES = "site/src/content/docs/"
     (lambda r: ((r / "skills/logic-new").mkdir(), (r / "skills/logic-new/SKILL.md").write_text("x")), "skill logic-new has no page"),
     (lambda r: (r / "agents/new-one.md").write_text("x"), "agent new-one is not explained"),
     (lambda r: (r / "skills/logic-mix/scripts/folders.py").rename(r / "skills/logic-mix/scripts/places.py"), "folders.py"),
-    (lambda r: swap(r / "skills/logic-drums/SKILL.md", "**Not proven live**: no real song yet", "Proven live"), "no longer called unproven"),
+    (lambda r: swap(r / "skills/logic-ask/SKILL.md", "no real song yet", "used on songs"), "no longer called unproven"),
     (lambda r: swap(r / (PAGES + "record.md"), ":::caution[Not used on", ":::note[Used on"), "record.md:1"),
     (lambda r: swap(r / (PAGES + "mix.md"), "(/logic-skills/master/)", "(/logic-skills/mastering/)"), "dead link: mastering"),
     (lambda r: swap(r / (PAGES + "a-song.md"), "#their-notebooks", "#notebooks"), "dead link: advisers#notebooks"),

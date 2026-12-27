@@ -38,7 +38,7 @@ They run on Claude Opus, the larger model. Reading and measuring is done by smal
 
 Say "use the second mix engineer" when you start a mix. For a single question outside a mix, [ask one of them](/logic-skills/ask/). Only one engineer writes the plan. If you want both, you get one plan, and where they disagree you choose by ear.
 
-The last three were added in December 2026 and have not been used on a real song yet.
+The last three were added in December 2026. The arranger and the sound designer have given ideas for one unfinished song; the second engineer has mixed published multitracks only.
 
 ## Give them records to go by
 
