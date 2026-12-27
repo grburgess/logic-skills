@@ -1,6 +1,6 @@
 # The Pultec trick on bass, with Logic's Vintage Tube EQ
 
-**Status 2026-12-27: measured in Logic on one bass; the user's ear has not judged yet.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
+**Status 2026-12-27: measured in Logic and judged blind once, one bass, one listener: Forward had the most energy, Classic was the worst, Deep and the bass as it was could hardly be told apart.** Tags as in `logic-master/references/pultec.md`: **M** measured, **S** sourced, **I** inferred.
 
 ## What it does
 - Boost and Atten on the same low frequency do not cancel. The cut starts about half an octave above the boost, so the result is a low shelf with a wide dip above it (**S**, Sound On Sound, plots of a real EQP-1A).
@@ -29,6 +29,9 @@ One DI bass, last in the chain, Drive 4 and Silky as loaded, change in dB agains
 | Deep and Forward | 2.6 | 1.7 | -0.8 | -4.0 | -2.9 | -0.8 | 1.4 | 0.7 | +1.0 |
 
 Classic lifts 100 to 300 Hz as well, so it can add mud. The bass moved by less than 1 ms.
+
+- **First ask what the song covers.** Here the rest of the song was 6 to 10 dB over the bass above 250 Hz, so every version changed the whole song by 1.2 dB at most: too little to hear. Dip 7 and low peak 8 gave the bass +7 dB at 500 to 2500 Hz and the song +2 dB.
+- **Drive is weak.** With all dials flat, Drive 9 and 11 added about 1 dB of overtones at most (Smooth; Silky and Punchy almost nothing). For saturation take Decapitator.
 
 ## Choosing
 - Look first where kick and bass are strongest. If both sit at 60 to 90 Hz, start with Deep; Classic and Thick add where the kick already is (**I**).
