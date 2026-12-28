@@ -19,6 +19,12 @@
 .blocks button span{position:absolute;left:0;top:4px;padding:0 5px;text-align:left;font:600 14px/1.25 var(--body);white-space:nowrap}
 .blocks button small{display:block;font:500 12px var(--mono)}
 .blocks em{font-style:normal}
+/* three thin strips: colour is phase, brightness is width; under them which side is louder */
+.strip svg{height:14px}.balance svg{height:30px}
+.balance b{position:absolute;left:3px;font:500 10px/1 var(--mono);color:var(--haze)}
+.stereokey{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font:500 12px/1.5 var(--mono);color:var(--haze);max-width:none}
+.stereokey i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+#stereoread{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:4px;font:500 13px/1.5 var(--mono);max-width:none}
 .axis{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--haze)}
 /* every section with its times, however short its block is */
 .key{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -54,8 +60,16 @@
 <div class="lane"><span>Low, under 150 Hz</span><div class="plot"><svg id="low" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
 <div class="lane"><span>Mid, 150 Hz to 2 kHz</span><div class="plot"><svg id="mid" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
 <div class="lane"><span>High, over 4 kHz</span><div class="plot"><svg id="high" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div class="lane stereo"><span>Stereo, low</span><div class="plot strip"><svg id="st-low" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div class="lane stereo"><span>Stereo, mid</span><div class="plot strip"><svg id="st-mid" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div class="lane stereo"><span>Stereo, high</span><div class="plot strip"><svg id="st-high" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div class="lane stereo"><span>Balance: which side is louder</span><div class="plot balance"><svg id="balance" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><b style="top:2px">L</b><b style="bottom:2px">R</b></div></div>
 </div>
 <div class="axis"><span>0:00</span><span id="end"></span></div>
+<div id="stereo">
+<p class="stereokey stereo"><span><i style="--c:var(--steel)"></i>left and right agree</span><span><i style="--c:var(--brass)"></i>loosely related</span><span><i style="--c:var(--ember)"></i>out of phase, cancels in mono</span><span>Dim is near mono, bright is wide, dark is silent. Balance line reaches the edge at 6 dB.</span></p>
+<p id="stereoread"></p>
+</div>
 <ol class="key" id="key"></ol>
 </section>
 <section class="desk">

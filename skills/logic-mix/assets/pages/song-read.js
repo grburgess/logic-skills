@@ -27,6 +27,46 @@ for (const [key] of BANDS) {
   for (let i = 0; i < env[key].length; i += step) points.push([i / env.fps, Math.max(...env[key].slice(i, i + step)) / 100]);
   area(key, points, '--' + key);
 }
+// stereo: one block of colour per slice of each band. Steel to brass to ember as the two sides stop agreeing,
+// brighter as they spread. Too quiet is left dark.
+const stereo = D.stereo;
+let pointed = null;
+if (stereo.mono) {
+  document.querySelectorAll('.stereo').forEach(e => e.remove());
+  $('stereoread').textContent = 'Stereo: this file is mono (left and right are the same), so there is no width or phase to show.';
+} else {
+  const x = i => Math.min(1000, i * stereo.slice / D.duration * 1000);
+  for (const [key] of BANDS) {
+    const band = stereo.bands[key];
+    $('st-' + key).innerHTML = band.phase.map((c, i) => {
+      if (c === null) return '';
+      const to = c < 0 ? 'ember' : 'steel', share = Math.min(100, c < 0 ? -2 * c : c);
+      const bright = .2 + .8 * Math.min(1, Math.sqrt(2 * band.width[i] / 100));
+      return `<rect x="${x(i)}" y="0" width="${x(i + 1) - x(i) + .3}" height="100" style="fill:color-mix(in srgb, var(--${to}) ${share}%, var(--brass))" fill-opacity="${bright.toFixed(2)}"/>`;
+    }).join('');
+  }
+  let line = '', pen = 'M';
+  stereo.balance.forEach((db, i) => {
+    if (db === null) { pen = 'M'; return; }
+    const y = 50 - Math.max(-6, Math.min(6, db)) / 6 * 46;
+    line += `${pen}${x(i)},${y}L${x(i + 1)},${y}`;
+    pen = 'L';
+  });
+  $('balance').innerHTML = `<path d="M0,50H1000" style="stroke:var(--rule)" vector-effect="non-scaling-stroke"/><path d="${line}" fill="none" style="stroke:var(--ivory)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+}
+// the same in words, so colour is not the only cue
+let spoken = '';
+const tell = t => {
+  if (stereo.mono) return;
+  const i = Math.max(0, Math.min(stereo.balance.length - 1, Math.floor(t / stereo.slice)));
+  const db = stereo.balance[i], at = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const parts = [at, ...BANDS.map(([key]) => `${key}: ${stereo.words[stereo.bands[key].said[i]]}`),
+    'balance: ' + (db === null ? 'silent' : Math.abs(db) < 1 ? 'centred' : `${db > 0 ? 'left' : 'right'} louder by ${Math.round(Math.abs(db))} dB`)];
+  if (parts.join() === spoken) return;
+  spoken = parts.join();
+  $('stereoread').replaceChildren(...parts.map(p => el('span', null, p)));
+};
+
 // where one section ends and the next begins, drawn through every curve
 const edges = D.sections.slice(1).map(s => s.start / D.duration * 100);
 for (const plot of document.querySelectorAll('.plot:not(.blocks)')) {
@@ -91,9 +131,11 @@ addEventListener('resize', fit);
 document.fonts?.ready.then(fit);
 fit();
 
-let current = -1;
+let current = -1, head = 0;
 const controls = player($('player'), D.duration, (t, playing) => {
   $('timeline').style.setProperty('--at', t / D.duration * 100 + '%');
+  head = t;
+  tell(pointed ?? t);
   // the last one that has started: a silence inside a section starts after it, so it wins while it lasts
   let i = D.sections.findLastIndex(s => t >= s.start - .01 && t < s.end - .01);
   if (i < 0) i = Math.max(0, D.sections.findLastIndex(s => t >= s.start));
@@ -115,3 +157,9 @@ $('timeline').onclick = e => {
   const box = $('blocks').getBoundingClientRect(), block = blocks.indexOf(e.target.closest('button'));
   controls.seek(block >= 0 ? D.sections[block].start : (e.clientX - box.left) / box.width * D.duration);
 };
+// under the pointer while it is over the timeline, at the playhead otherwise
+$('timeline').onpointermove = e => {
+  const box = $('blocks').getBoundingClientRect();
+  tell(pointed = Math.max(0, Math.min(D.duration, (e.clientX - box.left) / box.width * D.duration)));
+};
+$('timeline').onpointerleave = () => { pointed = null; tell(head); };

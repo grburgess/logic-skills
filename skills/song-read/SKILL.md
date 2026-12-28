@@ -65,7 +65,9 @@ uv run --no-project --with numpy --with scipy python skills/logic-mix/scripts/pa
 
 `<new folder>/index.html` opens by double-click. It shows the sections, power, energy per band and each open
 question in plain words; with a flagged grid the tempo reads "not confirmed" and bars, sections and hit counts read
-as estimates. Silent stretches are shown as silence. It never overwrites a page. Needs ffmpeg.
+as estimates. Silent stretches are shown as silence. Under the bands it shows stereo per second: colour is left/right
+phase (ember cancels in mono), brightness is width, a line shows which side is louder; a mono file says so. It never
+overwrites a page. Needs ffmpeg.
 
 ## What song.md says
 

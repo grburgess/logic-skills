@@ -208,14 +208,20 @@ f.onload = () => setTimeout(() => {
     return r.width && (r.right > limit + 0.5 || r.bottom > box(b).bottom + 0.5);
   })).length;
   d.querySelector('.player button').dispatchEvent(new f.contentWindow.KeyboardEvent('keydown', {key: 'PageDown', bubbles: true, cancelable: true}));
-  probe.textContent = JSON.stringify({focus, over, clipped, scrolled: d.querySelector('main').scrollTop,
+  // the pointer half way along the timeline, then gone again
+  const line = d.getElementById('timeline'), across = box(d.getElementById('blocks'));
+  const read = () => d.getElementById('stereo').textContent;
+  line.dispatchEvent(new f.contentWindow.PointerEvent('pointermove', {bubbles: true, clientX: across.left + across.width / 2}));
+  const pointed = read();
+  line.dispatchEvent(new f.contentWindow.PointerEvent('pointerleave'));
+  probe.textContent = JSON.stringify({pointed, focus, over, clipped, scrolled: d.querySelector('main').scrollTop,
     ask: f.contentWindow.getComputedStyle(d.getElementById('ask')).display,
     covered: main.bottom - bar.top, playerBottom: bar.bottom,
     shapeBottom: box(d.getElementById('high')).bottom, fold: bar.top,
     wide: d.querySelector('main').scrollWidth - WIDE,
     crossed: all('.lane > span').map(box).filter(l => plots.some(p => l.top < p.bottom - 1 && l.bottom > p.top + 1)).length,
     patch: all('#blocks small').map(e => f.contentWindow.getComputedStyle(e).backgroundColor),
-    plots: plots.length, keys: all('#key button').map(b => b.innerText)});
+    plots: plots.length, stereo: d.getElementById('stereo').textContent, keys: all('#key button').map(b => b.innerText)});
 }, 300);
 </script>"""
 
@@ -239,6 +245,7 @@ def test_layout_in_a_browser(built, tmp_path):
         assert seen["wide"] <= 0 and seen["crossed"] == 0 and seen["plots"] == 5
         assert len(seen["keys"]) == 2 and "0:04–0:08" in seen["keys"][1] and "bars 3–4?" in seen["keys"][1]
         assert set(seen["patch"]) == {"rgba(0, 0, 0, 0)"}             # the bar numbers on a block can be read
+        assert "file is mono" in seen["stereo"]
     assert wide["shapeBottom"] <= wide["fold"]
     for seen in (wide, phone):                                       # keys scroll before any click, labels fit
         assert seen["focus"] == "MAIN" and seen["scrolled"] > 0
@@ -277,3 +284,67 @@ def test_out_of_phase_stereo_is_not_silence(tmp_path):
         w.writeframes(np.column_stack([left, -left]).astype("<i2").tobytes())
     found = energy(tmp_path / "wide.wav")
     assert found["silences"] == [] and np.mean(found["mid"]) > 80
+
+
+def write_stretches(path, hard=False):
+    """Noise, 4 s each: the same both sides, unrelated, inverted, panned left, silent."""
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(0, 0.1, (2, SR * 4))
+    pairs = [(a, a), (a, b), (a, -a), (a, a * (0 if hard else 0.3)), (a * 0, a * 0)]
+    x = np.concatenate([np.column_stack(p) for p in pairs])
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def test_stereo_is_read_per_band(tmp_path):
+    write_stretches(tmp_path / "s.wav")
+    stereo = energy(tmp_path / "s.wav")["stereo"]
+    assert not stereo["mono"] and stereo["slice"] == 1 and len(stereo["balance"]) == 20
+    for name in ("low", "mid", "high"):
+        band = stereo["bands"][name]
+        said = [None if i is None else stereo["words"][i] for i in band["said"]]
+        same, loose, against, left, gone = (slice(k + 1, k + 3) for k in range(0, 20, 4))   # away from the joins
+        assert band["phase"][same] == [100, 100] and band["width"][same] == [0, 0]
+        assert said[same] == ["near mono, holds up in mono"] * 2
+        assert all(abs(v) < 20 for v in band["phase"][loose]) and all(38 < v < 62 for v in band["width"][loose])
+        assert said[loose] == ["wide, loosely related"] * 2
+        assert band["phase"][against] == [-100, -100] and band["width"][against] == [100, 100]
+        assert said[against] == ["wide, cancels in mono"] * 2
+        assert band["phase"][left] == [100, 100] and all(19 < v < 26 for v in band["width"][left])
+        assert said[left] == ["wide, holds up in mono"] * 2
+        assert band["phase"][gone] == band["width"][gone] == [None, None] and said[gone] == ["silent"] * 2
+    assert stereo["balance"][1] == 0 and abs(stereo["balance"][5]) < 1
+    assert 10 < stereo["balance"][13] < 11 and stereo["balance"][17] is None
+
+
+def test_one_side_only_has_nothing_to_cancel(tmp_path):
+    write_stretches(tmp_path / "h.wav", hard=True)
+    stereo = energy(tmp_path / "h.wav")["stereo"]
+    for band in stereo["bands"].values():
+        assert band["phase"][13] == 100 and band["width"][13] == 50
+    assert stereo["balance"][13] == 24
+
+
+def test_a_mono_file_says_so(tmp_path):
+    write_wav(tmp_path / "a.wav")
+    assert energy(tmp_path / "a.wav")["stereo"] == {"mono": True}
+
+
+@pytest.mark.skipif(not CHROME.exists(), reason="Google Chrome is not installed: the layout is not checked")
+def test_the_stereo_strips_in_a_browser(tmp_path):
+    write_stretches(tmp_path / "s.wav")
+    doc = song(tmp_path / "s.wav")
+    doc["input"]["duration_s"] = 20
+    doc["sections"][0].update(end_s=8)
+    doc["sections"][1].update(start_s=8, end_s=16)
+    doc["bars"] = [{"bar": i + 1, "start": 4.0 * i} for i in range(4)]
+    (tmp_path / "song.json").write_text(json.dumps(doc))
+    main(["song-read", "--song", str(tmp_path / "song.json"), "--audio", str(tmp_path / "s.wav"), "--out", str(tmp_path / "out")])
+    for width, height in ((1440, 900), (390, 844)):
+        seen = look(tmp_path / "out", width, height)
+        assert seen["plots"] == 9 and seen["wide"] <= 0 and seen["crossed"] == 0 and seen["covered"] <= 0.5
+        assert "low: near mono, holds up in mono" in seen["stereo"] and "balance: centred" in seen["stereo"]
+        assert "low: wide, cancels in mono" in seen["pointed"]      # 10 s of 20: the inverted stretch
+        if width == 1440:
+            assert seen["shapeBottom"] <= seen["fold"]

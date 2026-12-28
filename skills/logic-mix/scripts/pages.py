@@ -22,6 +22,8 @@ from build_review import SR, ffmpeg
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets" / "pages"
 FPS = 10                                                               # energy values per second
+SLICE_S = 1                                            # stereo is read per second: long enough to be steady
+STEREO_QUIET, ONE_SIDE, PAN_MAX_DB = 0.01, 1e-3, 24    # a band 40 dB under the loud ones; one side 30 dB under the other
 SILENT_DB, SILENT_BELOW_DB, SILENT_S = -70, 50, 3     # silence: this quiet, or this far under the loud parts, this long
 BANDS = {"low": (150, "lowpass"), "mid": ((150, 2000), "bandpass"), "high": (4000, "highpass")}   # song-read's
 ROLES = {"intro": "Intro", "groove": "Groove", "build": "Build", "drop": "Drop", "peak": "Peak", "break": "Break",
@@ -172,6 +174,50 @@ def song_read_data(song, silences=()):
             "sections": sections, "power": sorted(power + [[a, b, 0] for a, b in silences])}
 
 
+def say(phase, width):
+    """One band in one slice, in words: how wide, and what a sum to mono does to it."""
+    wide = "near mono" if width < 0.03 else "some width" if width < 0.15 else "wide"
+    holds = ("holds up in mono" if phase >= 0.5 else "loosely related" if phase > -0.2
+             else "partly cancels in mono" if phase > -0.5 else "cancels in mono")
+    return f"{wide}, {holds}"
+
+
+def stereo(x, bands, loud):
+    """Per slice: L/R correlation (-100 to 100) and width (side share of mid plus side, 0 to 100) of each band,
+    and how far left (+) or right the whole sound leans, in dB. None where it is too quiet to say."""
+    left, right = x[:, 0], x[:, 1]
+    if np.sum((left - right) ** 2) <= 1e-6 * np.sum((left + right) ** 2):
+        return {"mono": True}
+    edges = np.arange(0, len(x), SLICE_S * SR)
+    counts = np.diff(np.r_[edges, len(x)])
+
+    def sums(y):
+        add = lambda v: np.add.reduceat(v, edges) / counts
+        return add(y[:, 0] ** 2), add(y[:, 1] ** 2), add(y[:, 0] * y[:, 1])
+
+    words, out = [], {}
+    for name, y in bands.items():
+        ll, rr, lr = sums(y)
+        heard = np.sqrt((ll + rr) / 2) > max(loud) * STEREO_QUIET
+        # one side alone has nothing to cancel against, so it holds up
+        one = np.minimum(ll, rr) <= np.maximum(ll, rr) * ONE_SIDE
+        phase = np.where(one, 1.0, lr / np.sqrt(ll * rr + 1e-30)).clip(-1, 1)
+        width = ((ll + rr - 2 * lr) / (2 * (ll + rr) + 1e-30)).clip(0, 1)
+        band = out[name] = {"phase": [], "width": [], "said": []}
+        for ok, c, w in zip(heard, phase.tolist(), width.tolist()):
+            text = say(c, w) if ok else "silent"
+            if text not in words:
+                words.append(text)
+            band["phase"].append(round(c * 100) if ok else None)
+            band["width"].append(round(w * 100) if ok else None)
+            band["said"].append(words.index(text))
+    ll, rr, _ = sums(x)
+    heard = np.sqrt((ll + rr) / 2) > max(loud) * STEREO_QUIET
+    lean = np.clip(10 * np.log10((ll + 1e-20) / (rr + 1e-20)), -PAN_MAX_DB, PAN_MAX_DB)
+    return {"mono": False, "slice": SLICE_S, "words": words, "bands": out,
+            "balance": [round(float(v), 1) if ok else None for ok, v in zip(heard, lean)]}
+
+
 def energy(audio):
     """Level of each band, FPS times a second, 0-100 against that band's own loud moments."""
     raw = ffmpeg("-i", str(audio), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-")
@@ -179,9 +225,8 @@ def energy(audio):
     hop = SR // FPS
     edges = np.arange(0, len(x), hop)
     power = lambda y: np.add.reduceat((y ** 2).mean(axis=1), edges) / hop
-    levels = {}
-    for name, (hz, kind) in BANDS.items():
-        levels[name] = np.sqrt(power(sosfilt(butter(4, hz, kind, fs=SR, output="sos"), x, axis=0)))
+    bands = {name: sosfilt(butter(4, hz, kind, fs=SR, output="sos"), x, axis=0) for name, (hz, kind) in BANDS.items()}
+    levels = {name: np.sqrt(power(y)) for name, y in bands.items()}
     loud = {name: np.percentile(v, 99) for name, v in levels.items()}
     floor = max(max(loud.values()) * 0.03, 1e-9)                      # an empty band stays empty
     db = 10 * np.log10(power(x) + 1e-20)
@@ -192,7 +237,7 @@ def energy(audio):
     for a, b in silences:
         for v in levels.values():
             v[int(a * FPS):int(np.ceil(b * FPS))] = 0
-    return {"fps": FPS, "silences": silences,
+    return {"fps": FPS, "silences": silences, "stereo": stereo(x, bands, loud.values()),
             **{name: np.minimum(100, v / max(loud[name], floor) * 100).round().astype(int).tolist()
                for name, v in levels.items()}}
 
@@ -234,7 +279,7 @@ def main(argv=None):
         if hashlib.file_digest(handle, "sha256").hexdigest() != song["input"]["sha256"]:
             raise SystemExit(f"{args.audio} is not the audio that {args.song} was read from")
     env = energy(args.audio)
-    data = {**song_read_data(song, env.pop("silences")), "env": env}
+    data = {**song_read_data(song, env.pop("silences")), "stereo": env.pop("stereo"), "env": env}
     print(render(args.kind, args.title or args.audio.stem, data, args.audio, args.out))
 
 
