@@ -12,6 +12,8 @@ This skill does not control Logic. The user exports and drags; the rules in the 
 
 `PY` is `uv run --no-project --with numpy --with scipy python`. `mix/` is `~/.claude/skills/logic-mix/scripts/`.
 
+Reference, only when you need facts on a third-party plug-in: `../logic-mix/references/plugins.md`. Do not load it otherwise.
+
 ## 1. Ask
 
 Only what is not known yet: the sections with bars, tempo, metre, the feeling, and **may the percussion that is there be replaced, or does it stay?** Never guess that one. Unanswered: it stays.

@@ -11,6 +11,8 @@ Before touching Logic, read `references/logic-steps.md` (live status, manual fal
 
 `<mix folder>` is the full path of the mix folder (step 1). `measure.py`, `phase.py`, `low_end.py`, `sound_profile.py`, `build_review.py`, `compare.py`, `section_bands.py` and `check_delivery.py` need numpy and scipy: run them with `uv run --no-project --with numpy --with scipy python`. `logic_ax.py` and `plugin_params.py` run with `uv run`.
 
+Reference, only when you need facts on a third-party plug-in: `references/plugins.md`. Do not load it otherwise.
+
 ## Rules
 
 - Never edit the original project. All changes go to a copy.

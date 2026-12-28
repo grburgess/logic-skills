@@ -12,6 +12,8 @@ The safety rules in `~/.claude/skills/logic-mix/SKILL.md` apply: read its "Rules
 
 `PY` is `uv run --no-project --with numpy --with scipy python`. `mix/` is `~/.claude/skills/logic-mix/scripts/`.
 
+Reference, only when you need facts on a third-party plug-in: `../logic-mix/references/plugins.md`. Do not load it otherwise.
+
 ## What matters to the user
 
 **Bass**: clarity, sitting right in the mix, sitting right with any kick (2026-12-24). Edits serve those.

@@ -9,6 +9,8 @@ One question, one adviser, an answer in a few minutes. Nothing in Logic is touch
 
 Status 2026-12-27: tried on test material only, no real song yet.
 
+Reference, only when you need facts on a third-party plug-in: `../logic-mix/references/plugins.md`. Do not load it otherwise.
+
 ## 1. Who
 
 If the user names someone, that one. Otherwise pick by the question, say who and why in one line, and go on.

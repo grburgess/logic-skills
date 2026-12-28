@@ -9,6 +9,8 @@ Masters the `logic-mix` WAV in a copy of the user's `master session` template, b
 
 Before touching Logic, read `references/logic-steps.md` (what is proven live, the scripts on 2026-12-24, how to drive it) and `references/master-template.md`.
 
+Reference, only when you need facts on a third-party plug-in: `../logic-mix/references/plugins.md`. Do not load it otherwise.
+
 ## 0. Safety
 
 The safety rules in `~/.claude/skills/logic-mix/SKILL.md` apply here: read its "Rules" and "Preconditions" first. The ones that matter most:
