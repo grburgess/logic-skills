@@ -27,24 +27,40 @@ for (const [key] of BANDS) {
   for (let i = 0; i < env[key].length; i += step) points.push([i / env.fps, Math.max(...env[key].slice(i, i + step)) / 100]);
   area(key, points, '--' + key);
 }
-// stereo: one block of colour per slice of each band. Steel to brass to ember as the two sides stop agreeing,
-// brighter as they spread. Too quiet is left dark.
+// stereo: one bar per slice of each band. Its colour is what a sum to mono does to it (hatched where it cancels),
+// its height how wide it is. Too quiet is left empty. A marker sits over each stretch the text below names.
 const stereo = D.stereo;
 let pointed = null;
 if (stereo.mono) {
   document.querySelectorAll('.stereo').forEach(e => e.remove());
   $('stereoread').textContent = 'Stereo: this file is mono (left and right are the same), so there is no width or phase to show.';
 } else {
-  const x = i => Math.min(1000, i * stereo.slice / D.duration * 1000);
+  const at = t => Math.min(100, t / D.duration * 100);
+  const named = { low: 'Low end', mid: 'Mids', high: 'Highs' };
   for (const [key] of BANDS) {
-    const band = stereo.bands[key];
-    $('st-' + key).innerHTML = band.phase.map((c, i) => {
-      if (c === null) return '';
-      const to = c < 0 ? 'ember' : 'steel', share = Math.min(100, c < 0 ? -2 * c : c);
-      const bright = .2 + .8 * Math.min(1, Math.sqrt(2 * band.width[i] / 100));
-      return `<rect x="${x(i)}" y="0" width="${x(i + 1) - x(i) + .3}" height="100" style="fill:color-mix(in srgb, var(--${to}) ${share}%, var(--brass))" fill-opacity="${bright.toFixed(2)}"/>`;
+    const band = stereo.bands[key], hatch = 'hatch-' + key;
+    const bars = band.kind.map((kind, i) => {
+      if (kind === null) return '';
+      const tall = kind === 2 ? 100 : 30 + 70 * Math.min(1, Math.sqrt(2 * band.width[i] / 100));
+      const fill = kind === 2 ? `url(#${hatch})` : `var(--${kind ? 'brass' : 'steel'})`;
+      const x = at(i * stereo.slice);
+      return `<rect x="${x}%" y="${100 - tall}%" width="${at((i + 1) * stereo.slice) - x + .05}%" height="${tall}%" style="fill:${fill}"/>`;
     }).join('');
+    const marks = stereo.trouble.filter(t => t.says.startsWith(named[key])).flatMap(t => t.spans)
+      .map(([a, b]) => `<svg x="${at((a + b) / 2)}%" y="0" overflow="visible"><path d="M-6,0H6L0,9Z" style="fill:var(--ivory);stroke:var(--ink)"/></svg>`).join('');
+    $('st-' + key).innerHTML = `<pattern id="${hatch}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--ember)"/><rect width="2" height="5" style="fill:var(--ink)"/></pattern>` + bars + marks;
   }
+  for (const { says, spans } of stereo.trouble) {
+    const row = el('div', null, says + ' ');
+    for (const [a, b] of spans) {
+      const button = el('button', null, b - a > 3 ? `from ${clock(a)} to ${clock(b)}` : `around ${clock(a)}`);
+      button.onclick = () => controls.seek(a);
+      row.append(button);
+    }
+    $('trouble').append(row);
+  }
+  if (!stereo.trouble.length) $('trouble').textContent = 'Nothing cancels in mono.';
+  const x = i => Math.min(1000, i * stereo.slice / D.duration * 1000);
   let line = '', pen = 'M';
   stereo.balance.forEach((db, i) => {
     if (db === null) { pen = 'M'; return; }
@@ -59,7 +75,7 @@ let spoken = '';
 const tell = t => {
   if (stereo.mono) return;
   const i = Math.max(0, Math.min(stereo.balance.length - 1, Math.floor(t / stereo.slice)));
-  const db = stereo.balance[i], at = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const db = stereo.balance[i], at = clock(t);
   const parts = [at, ...BANDS.map(([key]) => `${key}: ${stereo.words[stereo.bands[key].said[i]]}`),
     'balance: ' + (db === null ? 'silent' : Math.abs(db) < 1 ? 'centred' : `${db > 0 ? 'left' : 'right'} louder by ${Math.round(Math.abs(db))} dB`)];
   if (parts.join() === spoken) return;

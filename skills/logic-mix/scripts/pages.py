@@ -24,6 +24,9 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets" / "pages"
 FPS = 10                                                               # energy values per second
 SLICE_S = 1                                            # stereo is read per second: long enough to be steady
 STEREO_QUIET, ONE_SIDE, PAN_MAX_DB = 0.01, 1e-3, 24    # a band 40 dB under the loud ones; one side 30 dB under the other
+AGREE, AGAINST = 0.5, -0.2                             # correlation: from here up the sides agree, under here they cancel
+PANNED, PANNED_DB = 0.9, 3                             # one source off centre: the sides alike, one this much louder
+WORTH_SAYING, SAME_SPOT_S = 0.1, 2      # trouble is named only within 20 dB of the band's own loud moments
 SILENT_DB, SILENT_BELOW_DB, SILENT_S = -70, 50, 3     # silence: this quiet, or this far under the loud parts, this long
 BANDS = {"low": (150, "lowpass"), "mid": ((150, 2000), "bandpass"), "high": (4000, "highpass")}   # song-read's
 ROLES = {"intro": "Intro", "groove": "Groove", "build": "Build", "drop": "Drop", "peak": "Peak", "break": "Break",
@@ -174,48 +177,83 @@ def song_read_data(song, silences=()):
             "sections": sections, "power": sorted(power + [[a, b, 0] for a, b in silences])}
 
 
-def say(phase, width):
-    """One band in one slice, in words: how wide, and what a sum to mono does to it."""
-    wide = "near mono" if width < 0.03 else "some width" if width < 0.15 else "wide"
-    holds = ("holds up in mono" if phase >= 0.5 else "loosely related" if phase > -0.2
-             else "partly cancels in mono" if phase > -0.5 else "cancels in mono")
-    return f"{wide}, {holds}"
+def step(phase):
+    """0 in agreement, 1 loosely related, 2 cancels in mono: the colour, and the words, of one slice."""
+    return 0 if phase >= AGREE else 1 if phase >= AGAINST else 2
+
+
+def say(phase, width, lean=0):
+    """One band in one slice, in words: how wide or which side, and what a sum to mono does to it."""
+    where = "near mono" if width < 0.03 else "some width" if width < 0.15 else "wide"
+    if phase >= PANNED and abs(lean) >= PANNED_DB:
+        where = "panned left" if lean > 0 else "panned right"
+    holds = ("holds up in mono", "loosely related",
+             "partly cancels in mono" if phase > -0.5 else "cancels in mono")[step(phase)]
+    return f"{where}, {holds}"
+
+
+def spans(seconds):
+    """[start, end] stretches from the slices that have trouble, near ones joined."""
+    out = []
+    for t in seconds:
+        if out and t - out[-1][1] <= SAME_SPOT_S:
+            out[-1][1] = t + SLICE_S
+        else:
+            out.append([t, t + SLICE_S])
+    return out
 
 
 def stereo(x, bands, loud):
-    """Per slice: L/R correlation (-100 to 100) and width (side share of mid plus side, 0 to 100) of each band,
-    and how far left (+) or right the whole sound leans, in dB. None where it is too quiet to say."""
+    """Per slice and band: L/R correlation (-100 to 100), its colour step, width (side share of mid plus side, 0 to
+    100) and words; how far left (+) or right the whole sound leans, in dB; and where each band cancels in mono.
+    None where it is too quiet to say."""
     left, right = x[:, 0], x[:, 1]
     if np.sum((left - right) ** 2) <= 1e-6 * np.sum((left + right) ** 2):
         return {"mono": True}
     edges = np.arange(0, len(x), SLICE_S * SR)
     counts = np.diff(np.r_[edges, len(x)])
+    loud = list(loud)                                    # each band's loud moments, in the order of bands
+    ref = max(loud)
 
     def sums(y):
         add = lambda v: np.add.reduceat(v, edges) / counts
         return add(y[:, 0] ** 2), add(y[:, 1] ** 2), add(y[:, 0] * y[:, 1])
 
-    words, out = [], {}
-    for name, y in bands.items():
+    def leans(ll, rr):
+        return np.clip(10 * np.log10((ll + 1e-20) / (rr + 1e-20)), -PAN_MAX_DB, PAN_MAX_DB)
+
+    words, out, trouble = [], {}, []
+    named = {"low": ("Low end", "s"), "mid": ("Mids", ""), "high": ("Highs", "")}
+    for (name, y), own in zip(bands.items(), loud):
         ll, rr, lr = sums(y)
-        heard = np.sqrt((ll + rr) / 2) > max(loud) * STEREO_QUIET
+        level = np.sqrt((ll + rr) / 2)
         # one side alone has nothing to cancel against, so it holds up
         one = np.minimum(ll, rr) <= np.maximum(ll, rr) * ONE_SIDE
         phase = np.where(one, 1.0, lr / np.sqrt(ll * rr + 1e-30)).clip(-1, 1)
         width = ((ll + rr - 2 * lr) / (2 * (ll + rr) + 1e-30)).clip(0, 1)
-        band = out[name] = {"phase": [], "width": [], "said": []}
-        for ok, c, w in zip(heard, phase.tolist(), width.tolist()):
-            text = say(c, w) if ok else "silent"
+        band = out[name] = {"phase": [], "kind": [], "width": [], "said": []}
+        worst = []
+        for i, (ok, c, w, lean) in enumerate(zip((level > ref * STEREO_QUIET).tolist(), phase.tolist(), width.tolist(),
+                                                 leans(ll, rr).tolist())):
+            if c >= PANNED and abs(lean) >= PANNED_DB:
+                w = 0.0                                            # one source off to a side has no spread
+            text = say(c, w, lean) if ok else "silent"
             if text not in words:
                 words.append(text)
             band["phase"].append(round(c * 100) if ok else None)
+            band["kind"].append(step(c) if ok else None)
             band["width"].append(round(w * 100) if ok else None)
             band["said"].append(words.index(text))
+            if ok and step(c) == 2 and level[i] > max(own * WORTH_SAYING, ref * STEREO_QUIET):
+                worst.append((i * SLICE_S, c))
+        if worst:
+            who, s = named[name]
+            partly = "partly " if min(c for _, c in worst) > -0.5 else ""
+            trouble.append({"says": f"{who} {partly}cancel{s} in mono", "spans": spans([t for t, _ in worst])})
     ll, rr, _ = sums(x)
-    heard = np.sqrt((ll + rr) / 2) > max(loud) * STEREO_QUIET
-    lean = np.clip(10 * np.log10((ll + 1e-20) / (rr + 1e-20)), -PAN_MAX_DB, PAN_MAX_DB)
-    return {"mono": False, "slice": SLICE_S, "words": words, "bands": out,
-            "balance": [round(float(v), 1) if ok else None for ok, v in zip(heard, lean)]}
+    heard = np.sqrt((ll + rr) / 2) > ref * STEREO_QUIET
+    return {"mono": False, "slice": SLICE_S, "words": words, "bands": out, "trouble": trouble,
+            "balance": [round(float(v), 1) if ok else None for ok, v in zip(heard, leans(ll, rr))]}
 
 
 def energy(audio):

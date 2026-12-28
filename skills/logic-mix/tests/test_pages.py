@@ -16,7 +16,7 @@ import pytest
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from pages import ASSETS, energy, main, plain, song_read_data  # noqa: E402
+from pages import ASSETS, energy, main, plain, say, song_read_data, step  # noqa: E402
 
 SR, SECONDS = 44100, 8
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -106,7 +106,7 @@ def payload(page):
 def test_page_stands_alone(built):
     tmp, _, page = built
     assert (tmp / "out" / "audio" / "song.m4a").stat().st_size > 1000
-    assert not re.search(r"https?:|@import|url\((?!data:)|AudioContext|\{\{", page)
+    assert not re.search(r"https?:|@import|url\((?!data:|#)|AudioContext|\{\{", page)
     assert "font/woff2;base64," in page and "<b>made up" not in page
     assert payload(page)["questions"][0]["original"] == "Is </script> bar 1? (w)"
 
@@ -311,19 +311,59 @@ def test_stereo_is_read_per_band(tmp_path):
         assert said[loose] == ["wide, loosely related"] * 2
         assert band["phase"][against] == [-100, -100] and band["width"][against] == [100, 100]
         assert said[against] == ["wide, cancels in mono"] * 2
-        assert band["phase"][left] == [100, 100] and all(19 < v < 26 for v in band["width"][left])
-        assert said[left] == ["wide, holds up in mono"] * 2
+        assert band["kind"][same] == [0, 0] and band["kind"][loose] == [1, 1] and band["kind"][against] == [2, 2]
+        assert band["phase"][left] == [100, 100] and band["width"][left] == [0, 0]      # one source is not width
+        assert said[left] == ["panned left, holds up in mono"] * 2
         assert band["phase"][gone] == band["width"][gone] == [None, None] and said[gone] == ["silent"] * 2
     assert stereo["balance"][1] == 0 and abs(stereo["balance"][5]) < 1
     assert 10 < stereo["balance"][13] < 11 and stereo["balance"][17] is None
+    assert stereo["trouble"] == [{"says": says, "spans": [[8, 12]]} for says in
+                                 ("Low end cancels in mono", "Mids cancel in mono", "Highs cancel in mono")]
 
 
 def test_one_side_only_has_nothing_to_cancel(tmp_path):
     write_stretches(tmp_path / "h.wav", hard=True)
     stereo = energy(tmp_path / "h.wav")["stereo"]
     for band in stereo["bands"].values():
-        assert band["phase"][13] == 100 and band["width"][13] == 50
+        assert band["phase"][13] == 100 and band["width"][13] == 0
+        assert stereo["words"][band["said"][13]] == "panned left, holds up in mono"
     assert stereo["balance"][13] == 24
+
+
+@pytest.mark.parametrize("phase, words, kind", [
+    (0.5, "holds up in mono", 0), (0.49, "loosely related", 1), (-0.1, "loosely related", 1), (-0.2, "loosely related", 1),
+    (-0.21, "partly cancels in mono", 2), (-0.51, "cancels in mono", 2),
+])
+def test_colour_and_words_share_their_thresholds(phase, words, kind):
+    assert say(phase, 0.3) == f"wide, {words}" and step(phase) == kind
+
+
+def write_pairs(path, *stretches):
+    """4 s of noise per stretch: (level, correlation between the sides)."""
+    rng = np.random.default_rng(2)
+    parts = []
+    for level, c in stretches:
+        a, b = rng.normal(0, 0.1 * level, (2, SR * 4))
+        parts.append(np.column_stack([a, c * a + np.sqrt(1 - c * c) * b]))
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(np.concatenate(parts), -1, 1) * 32767).astype("<i2").tobytes())
+
+
+def test_barely_negative_and_near_silent_are_not_trouble(tmp_path):
+    write_pairs(tmp_path / "p.wav", (1, 0.9), (1, -0.08), (0.025, -1), (1, 0.9))
+    found = energy(tmp_path / "p.wav")["stereo"]
+    assert found["trouble"] == [] and found["bands"]["high"]["kind"][9] == 2         # drawn as it is, not reported
+
+
+def test_a_source_on_the_right_reads_right(tmp_path):
+    t = np.arange(SR * SECONDS) / SR
+    a = 0.3 * np.sin(2 * np.pi * 800 * t) * 32767
+    with wave.open(str(tmp_path / "r.wav"), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes(np.column_stack([0.3 * a, a]).astype("<i2").tobytes())
+    found = energy(tmp_path / "r.wav")["stereo"]
+    assert found["words"][found["bands"]["mid"]["said"][3]] == "panned right, holds up in mono"
 
 
 def test_a_mono_file_says_so(tmp_path):
@@ -346,5 +386,6 @@ def test_the_stereo_strips_in_a_browser(tmp_path):
         assert seen["plots"] == 9 and seen["wide"] <= 0 and seen["crossed"] == 0 and seen["covered"] <= 0.5
         assert "low: near mono, holds up in mono" in seen["stereo"] and "balance: centred" in seen["stereo"]
         assert "low: wide, cancels in mono" in seen["pointed"]      # 10 s of 20: the inverted stretch
+        assert "Low end cancels in mono from 0:08 to 0:12" in seen["stereo"]
         if width == 1440:
             assert seen["shapeBottom"] <= seen["fold"]
