@@ -3,8 +3,9 @@
 One command from a JSON file and audio. The templates are stored: write no HTML and open no template.
 
 ```
-PY="uv run --no-project --with numpy --with scipy python"
-$PY ~/.claude/skills/logic-mix/scripts/pages.py <blind-check|compare|ideas> --data <file>.json --out <new folder>
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/pages.py blind-check --data <file>.json --out <new folder>
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/pages.py compare --data <file>.json --out <new folder>
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/pages.py ideas --data <file>.json --out <new folder>
 open "<new folder>/index.html"
 ```
 
@@ -14,7 +15,7 @@ double-click and is never overwritten. The user presses "Make my answer" and pas
 
 ## blind-check: does this note stick out?
 
-Short clips, each with a line at the note meant, in random order.
+Short clips of one length, each with a line at the note meant (in the same place in all), in random order.
 
 ```
 {"title": "Bass check", "audio": "bass.wav", "clips": [{"at": 12.41, "key": {"flagged": true}}, {"at": 30.02, "key": {"flagged": false}}]}
@@ -47,7 +48,7 @@ Switch while it plays; the place stays.
 |---|---|
 | `title`, `versions` | required; a version is `{name, audio}`, `audio` one file or `{view: file}` |
 | `blind` | `true`: names hidden, order shuffled, letters on the page, names in `key.json` |
-| `match` | default `true`: within a view all versions are turned to the same loudness. `false` when the level is the question |
+| `match` | default `true`: within each view all versions are turned to the same loudness. `false` when the level is the question, or a list of the views to match, such as `["in the song"]` to keep real levels in "bass alone" |
 | `bpm`, `beats_per_bar`, `bars` | files start at bar 1 and `bars` `[first, last]` is played; adds a bar counter. Without them whole files play |
 | `jumps` | `{"Return": 53}`: buttons; bar numbers with `bpm`, else seconds |
 | `views`, `loop`, `intro` | a second switch; loop; the line under the heading |

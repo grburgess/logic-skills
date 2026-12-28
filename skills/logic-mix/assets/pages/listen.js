@@ -51,11 +51,12 @@ async function start({ id, audio, length, from = 0, loop = false, choice = () =>
 }
 // one of several: the pressed button is the choice
 function choices(host, names, chosen, pick) {
-  names.forEach((name, i) => {
+  const all = names.map((name, i) => {
     const b = el('button', null, name);
     b.setAttribute('aria-pressed', i === chosen);
-    b.onclick = () => { [...host.querySelectorAll('button')].forEach(e => e.setAttribute('aria-pressed', e === b)); pick(i); };
+    b.onclick = () => { all.forEach(e => e.setAttribute('aria-pressed', e === b)); pick(i); };
     host.append(b);
+    return b;
   });
 }
 function radios(host, name, values) {

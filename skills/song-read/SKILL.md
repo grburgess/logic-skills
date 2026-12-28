@@ -59,7 +59,7 @@ uv run --project skills/song-read song-read vocab fit
 When the user wants to see the song, build the page from the read (the template is stored; write no HTML):
 
 ```
-uv run --no-project --with numpy --with scipy python skills/logic-mix/scripts/pages.py song-read \
+uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/scripts/pages.py song-read \
   --song DIR/song.json --audio <the WAV song-read read> --out <new folder> [--title "<song>"]
 ```
 

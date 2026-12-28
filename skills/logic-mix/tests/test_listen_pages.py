@@ -72,6 +72,22 @@ def test_compare_can_keep_levels(tmp_path):
     assert levels[1] - levels[0] > 10
 
 
+def test_compare_matches_only_the_views_named(tmp_path):
+    found = [dict(v, audio={"song": v["audio"], "alone": v["audio"]}) for v in versions(tmp_path)]
+    data = build(tmp_path, "compare", {"title": "Two", "views": ["song", "alone"], "match": ["song"], "versions": found})[1]
+    song, alone = ([decoded(tmp_path, b) for b in row] for row in data["audio"])
+    assert abs(song[0] - song[1]) < 0.5 and alone[1] - alone[0] > 10 and data["matched"] == ["song"]
+    with pytest.raises(SystemExit, match="nowhere"):
+        build(tmp_path, "compare", {"title": "Two", "match": ["nowhere"], "versions": versions(tmp_path)}, "bad")
+
+
+def test_notes_at_the_edges_get_the_same_clip_and_mark(tmp_path):
+    write_wav(tmp_path / "bass.wav", 10, 110, 0.3)
+    clips = [{"at": 0.2}, {"at": 5.0}, {"at": 9.8}]
+    data = build(tmp_path, "blind-check", {"title": "Notes", "audio": "bass.wav", "clips": clips, "shuffle": False})[1]
+    assert {(c["mark"], c["seconds"]) for c in data["clips"]} == {(0.5652, 2.3)}
+
+
 def test_blind_compare_hides_names(tmp_path):
     found = [dict(v, audio={"in the song": v["audio"], "alone": v["audio"]}) for v in versions(tmp_path)]
     doc = {"title": "Two", "blind": True, "views": ["in the song", "alone"], "questions": ["Keep", "Worst"],

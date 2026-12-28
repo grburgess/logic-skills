@@ -11,7 +11,7 @@ const play = from => start({
   changed: on => { button.textContent = on ? 'Stop' : 'Play'; },
 });
 const seek = t => { show(t); if (live) play(t); };
-$('facts').textContent = [D.labels.length + ' versions', D.matched ? 'equally loud' : 'levels as they are', D.loop ? 'looped' : ''].filter(Boolean).join(', ');
+$('facts').textContent = [D.labels.length + ' versions', Array.isArray(D.matched) ? 'equally loud ' + D.matched.join(' and ') : D.matched ? 'equally loud' : 'levels as they are', D.loop ? 'looped' : ''].filter(Boolean).join(', ');
 choices($('versions'), D.labels, 0, i => { version = i; switchTo(); show(at); });
 if (D.views.length) {
   $('views').hidden = false;

@@ -395,19 +395,23 @@ def blind_check(data, folder):
     found = list(data["clips"])
     if data.get("shuffle", True):
         random.SystemRandom().shuffle(found)
-    clips, shown, key = [], [], []
+    clips, leads, key = [], [], []
     for number, clip in enumerate(found, 1):
         name, at = clip.get("audio") or data["audio"], clip["at"]
-        start = max(0.0, clip.get("from", at - before))
-        x = read_audio(folder / name, start, clip.get("to", at + after)).copy()
+        start = clip.get("from", at - before)                     # may lie before the file: silence goes there
+        x = read_audio(folder / name, max(0.0, start), clip.get("to", at + after)).copy()
         ramp = np.linspace(0, 1, min(len(x), SR // 100))[:, None]
         x[:len(ramp)] *= ramp
         x[len(x) - len(ramp):] *= ramp[::-1]
         clips.append(x)
-        shown.append({"mark": (at - start) * SR / len(x), "seconds": len(x) / SR})
+        leads.append((round((at - max(0.0, start)) * SR), round((at - start) * SR)))       # in the audio, wanted
         key.append({"clip": number, "audio": name, "at": at, **clip.get("key", {})})
-    for one, x in zip(shown, together(clips, 0.7)):
-        one["audio"] = [[embed(x)]]
+    # silence around the short ones: the same length and the same place for the mark, so neither tells anything
+    lead = max(wanted for _, wanted in leads)
+    clips = [np.pad(x, ((lead - has, 0), (0, 0))) for x, (has, _) in zip(clips, leads)]
+    frames = max(len(x) for x in clips)
+    shown = [{"mark": round(lead / frames, 4), "seconds": frames / SR, "audio": [[embed(pad(x, frames))]]}
+             for x in together(clips, 0.7)]
     return {"question": data.get("question", "Does this note stick out?"), "intro": data.get("intro", ""),
             "answers": data.get("answers", ["sticks out", "fine", "cannot tell"]), "clips": shown}, key
 
@@ -423,15 +427,18 @@ def compare(data, folder):
     found = [[read_audio(folder / (v["audio"][view] if isinstance(v["audio"], dict) else v["audio"]), start, end)
               for v in versions] for view in views]
     frames = max(len(x) for row in found for x in row)
-    audio = []
-    for row in found:
+    match, audio = data.get("match", True), []
+    if isinstance(match, list) and set(match) - set(views):
+        raise SystemExit(f'"match" names no such view: {", ".join(sorted(set(match) - set(views)))}')
+    for view, row in zip(views, found):
         row = [pad(x, frames) for x in row]
-        audio.append([embed(x) for x in together(equally_loud(row) if data.get("match", True) else row)])
+        matched = view in match if isinstance(match, list) else match
+        audio.append([embed(x) for x in together(equally_loud(row) if matched else row)])
     first = bars[0] if bar and bars else 1
     jumps = [[name, (at - first) * bar if bar else at] for name, at in data.get("jumps", {}).items()]
     out = {"intro": data.get("intro", ""), "labels": labels, "views": data.get("views", []), "audio": audio,
            "length": frames / SR, "bar": bar, "firstBar": first, "jumps": jumps, "loop": data.get("loop", False),
-           "matched": data.get("match", True), "questions": data.get("questions", ["Keep"])}
+           "matched": match, "questions": data.get("questions", ["Keep"])}
     return out, {label: v["name"] for label, v in zip(labels, versions)} if blind else None
 
 

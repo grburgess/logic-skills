@@ -87,6 +87,13 @@ def as_json(path, doc):
     return path
 
 
+def off_this_mac(text):
+    """The sample is on a website, so the line saying the page stays on your Mac goes."""
+    claim = "This page and its audio stay on this Mac. "
+    assert claim in text
+    return text.replace(claim, "")
+
+
 # ---------------------------------------------------------------- song read: "Paper Lanterns"
 
 def song_read(work, out):
@@ -191,7 +198,7 @@ def review(work, out):
     page = out / "index.html"                                         # no export button: the zip is not on the site
     text, found = re.subn(r'"export":\{[^{}]*\}', '"export":null', page.read_text())
     assert found == 1
-    page.write_text(text)
+    page.write_text(off_this_mac(text))
 
 
 # ---------------------------------------------------------------- drum preview: "Glass Orchard"
@@ -240,7 +247,7 @@ def drum_preview(work, out):
     page = out / "index.html"
     text, claim = page.read_text(), "It plays the real samples of Logic's kits, but without"
     assert claim in text
-    page.write_text(text.replace(claim, "This sample is made up and plays synthesised drums. On your song it plays the samples of Logic's own kits, but still without"))
+    page.write_text(off_this_mac(text.replace(claim, "This sample is made up and plays synthesised drums. On your song it plays the samples of Logic's own kits, but still without")))
 
 
 # ---------------------------------------------------------------- the three listening pages
@@ -253,10 +260,10 @@ def blind_check(work, out):
         t, e = shape(.55, .004, 4)
         f = hz(n - 12) * (1.03 if wrong and wrong[0] == "tuning" else 1)
         hits.append((.6 * i, low(saw(f, t), 700) * e * (wrong[1] if wrong and wrong[0] == "level" else 1)))
-        clips.append({"at": .6 * i + .001, "from": max(0, .6 * i - .6), "to": .6 * i + 1.15, "key": {"planted": wrong[0] if wrong else "nothing"}})
+        clips.append({"at": .6 * i + .001, "key": {"planted": wrong[0] if wrong else "nothing"}})
     write(work / "bass.wav", level(lay(.6 * len(pitches) + 1, hits), .8))
     doc = {"title": "Tin Satellite, bass", "intro": "A made-up bass line of a made-up song, Tin Satellite. Some notes were made wrong on purpose.",
-           "audio": "bass.wav", "clips": clips}
+           "audio": "bass.wav", "before": .6, "after": 1.15, "clips": clips}
     pages.main(["blind-check", "--data", str(as_json(work / "d.json", doc)), "--out", str(out)])
     (out / "key.json").unlink()                                      # the key stays with whoever asked
 
