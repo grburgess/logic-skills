@@ -27,6 +27,7 @@ from scipy.signal import resample_poly
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "logic-mix/scripts")]
 import drum_part  # noqa: E402
 from measure import FFMPEG, loudness  # noqa: E402
+from pages import record_levels, with_theme  # noqa: E402
 
 RATE = 44100
 TAIL = 3.0         # seconds after the last bar
@@ -134,6 +135,12 @@ def mix(parts, stems, seconds, under=UNDER):
     return {name: x * min(1.0, 0.95 / peak) for name, x in out.items()}, notes
 
 
+def levels(x):
+    with tempfile.TemporaryDirectory() as folder:
+        wavfile.write(f"{folder}/x.wav", RATE, x.T.astype(np.float32))
+        return record_levels(f"{folder}/x.wav")
+
+
 def picture(part):
     """For the page: each pattern as a grid, and where it is played."""
     grids = []
@@ -178,7 +185,8 @@ def main(argv=None):
                        "kits": {t: k.name for t, k in p.kits.items()}} for p, f in zip(parts, facts)]}
     with ThreadPoolExecutor(4) as pool:
         audio = dict(zip(sounds, pool.map(encode, sounds.values())))
-    text = PAGE.read_text().replace("__TITLE__", html.escape(args.title))
+    data["env"] = levels(sum(x for name, x in sounds.items() if not name.startswith("drums:")))  # the song as it is
+    text = with_theme(PAGE.read_text()).replace("__TITLE__", html.escape(args.title))
     for mark, value in (("__DATA__", data), ("__AUDIO__", audio)):
         text = text.replace(mark, json.dumps(value).replace("</", "<\\/"))
     page.parent.mkdir(parents=True, exist_ok=True)

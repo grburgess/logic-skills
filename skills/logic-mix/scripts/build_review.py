@@ -209,7 +209,8 @@ def check_path_steps(content, bars, tracks, last, errors):
 
 def write_zip(path, top, page, audio_files):
     """One folder, index.html and audio/, safe to hand to someone else. Replaces path only when complete."""
-    private = [word for word in (str(Path.home()), getpass.getuser()) if word.lower() in page.lower()]
+    text = re.sub(r"base64,[A-Za-z0-9+/=]+", "", page).lower()  # an embedded font is letters, not text
+    private = [word for word in (str(Path.home()), getpass.getuser()) if word.lower() in text]
     if private:
         path.unlink(missing_ok=True)
         print(f"NO ZIP: the page text contains {', '.join(private)}; take it out of the content file and rebuild")
@@ -550,9 +551,13 @@ def main():
         if old.name not in used:
             old.unlink()
 
+    from pages import record_levels, with_theme  # here, because pages imports this file
+    data["env"] = record_levels(mix_path)
+    template = with_theme(TEMPLATE.read_text())
+
     def page(extra):
         blob = json.dumps({**data, **extra}, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
-        return TEMPLATE.read_text().replace("__TITLE__", html.escape(content["song"])).replace("__DATA__", blob)
+        return template.replace("__TITLE__", html.escape(content["song"])).replace("__DATA__", blob)
 
     name = f'{re.sub(r"[/:]+", "-", content["song"])} - review-{args.round}'
     archive = write_zip(args.folder / f"{name}.zip", name, page({"shared": True}), [audio / f for f in sorted(used)])

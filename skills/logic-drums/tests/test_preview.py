@@ -10,6 +10,7 @@ from make_song import RATE, drums, kits, tone, toy_kit, write
 import drum_part
 import preview
 import song_map
+from pages import theme_css
 
 PART = """idea: {idea}
 about: Test </script> "part".
@@ -82,6 +83,9 @@ def test_page(tmp_path):
     preview.main(ask)
     page = (tmp_path / "page/index.html").read_text()
     data = json.loads(re.search(r"const D = (.*), A = \{", page)[1])
+    source = preview.PAGE.read_text()
+    assert theme_css() in page and "function record(" in page and data["env"]["low"]
+    assert not re.search(r"#[0-9a-fA-F]{6}\b|font-family:(?!var)|--(serif|sans):", source)
     assert page.count("</script>") == 1 and "__" not in re.sub(r"const D = .*", "", page)
     assert [i["without"] for i in data["ideas"]] == [["loop"], []]
     assert {g["name"]: g["where"] for g in data["ideas"][0]["grids"]} == {"a": "1-2, 4", "b": "3"}  # the fill replaces bar 3

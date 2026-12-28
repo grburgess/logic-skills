@@ -1,6 +1,6 @@
 // The song as a 3D record, adapted from the docs site: ridge height is loudness, one ring per band, the start at the
 // rim. Returns draw(fraction of the song played), or null without WebGL 2.
-function record(canvas, env, title) {
+function record(canvas, env, title, kind = 'song read') {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) return null;
   const theme = getComputedStyle(document.documentElement), css = name => theme.getPropertyValue(name).trim();
@@ -63,7 +63,7 @@ if(r<.22){c=texture(tex,q/.44+.5).rgb*(.72+.3*s);}o=vec4(fog(c,P),1.);}`);
     const x = c.getContext('2d');
     x.fillStyle = css('--ivory'); x.fillRect(0, 0, 512, 512); x.fillStyle = css('--ground'); x.textAlign = 'center';
     x.font = '36px ' + css('--display'); x.fillText(title.slice(0, 22), 256, 170, 400);
-    x.font = '26px ' + css('--mono'); x.fillText('song read', 256, 370);
+    x.font = '26px ' + css('--mono'); x.fillText(kind, 256, 370);
     x.beginPath(); x.arc(256, 256, 17, 0, 7); x.fill();
     gl.bindTexture(gl.TEXTURE_2D, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -78,6 +78,7 @@ if(r<.22){c=texture(tex,q/.44+.5).rgb*(.72+.3*s);}o=vec4(fog(c,P),1.);}`);
   const draw = play => {
     last = play;
     const dpr = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const fl = 1 / Math.tan(.36), aspect = w / h, fit = 1.22 * Math.min(1, aspect / 1.3), near = .02, far = 8, M = new Float32Array(16);
     const P = [fl * fit / aspect, 0, 0, 0, 0, fl * fit, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];

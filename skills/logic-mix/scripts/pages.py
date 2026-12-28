@@ -6,6 +6,7 @@
 Writes DIR/index.html (opens by double-click, loads nothing from the network) and DIR/audio/song.m4a.
 Templates are in ../assets/pages: shell.html, theme.css and player.js are shared by every page kind; a kind adds
 <kind>.html, <kind>.js and a function here that turns its input into the page's data. Needs ffmpeg.
+The mix review and the drum preview keep their own templates and take the theme from here (with_theme).
 """
 import argparse
 import base64
@@ -280,6 +281,23 @@ def energy(audio):
                for name, v in levels.items()}}
 
 
+def theme_css():
+    """theme.css with the font inside it: the one place any page gets its colours and fonts."""
+    font = base64.b64encode((ASSETS / "michroma.woff2").read_bytes()).decode()
+    return (ASSETS / "theme.css").read_text().replace("MICHROMA", font)
+
+
+def with_theme(template):
+    """A skill's own page template with the shared theme and the record put in."""
+    return template.replace("__THEME__", theme_css()).replace("__RECORD__", (ASSETS / "record.js").read_text())
+
+
+def record_levels(audio):
+    """What record.js draws from."""
+    found = energy(audio)
+    return {key: found[key] for key in ("fps", *BANDS)}
+
+
 def render(kind, title, data, audio, out):
     """shell.html with the theme, the shared parts and this kind's body and script, all in one file."""
     page, song = out / "index.html", out / "audio" / "song.m4a"
@@ -287,9 +305,8 @@ def render(kind, title, data, audio, out):
         if target.exists():
             raise SystemExit(f"already exists, nothing made: {target}")
     read = lambda name: (ASSETS / name).read_text()
-    font = base64.b64encode((ASSETS / "michroma.woff2").read_bytes()).decode()
     parts = {"title": html.escape(title),
-             "css": read("theme.css").replace("MICHROMA", font),
+             "css": theme_css(),
              "body": read(f"{kind}.html"),
              "data": json.dumps({**data, "title": title}).replace("<", "\\u003c"),
              "js": "\n".join(read(name) for name in ("player.js", "record.js", f"{kind}.js"))}

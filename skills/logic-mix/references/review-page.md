@@ -1,6 +1,6 @@
 # The review page and its content file
 
-`scripts/build_review.py` turns `review-N.json` and the audio into `review-N/index.html` with `audio/` beside it. Everything about one song lives in the JSON; the script and `assets/review_template.html` stay general. `--check` validates the JSON and stops.
+`scripts/build_review.py` turns `review-N.json` and the audio into `review-N/index.html` with `audio/` beside it. Everything about one song lives in the JSON; the script and `assets/review_template.html` stay general. Colours, fonts and the record come from the shared theme in `assets/pages/`, put in at build time: change them there, not in the template. `--check` validates the JSON and stops.
 
 ## Content file
 

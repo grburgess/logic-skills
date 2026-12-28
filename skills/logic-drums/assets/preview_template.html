@@ -6,61 +6,60 @@
 <title>__TITLE__</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light;--fog:#e7eaee;--card:#fff;--ink:#1a2133;--muted:#535d75;--line:#d3d8e2;
-  --night:#151a31;--night2:#232a4a;--moon:#eef0f7;--dawn:#f4bd84;--accent:#2c478f;--warn:#b3261e;
-  --serif:"Iowan Old Style","Palatino Nova",Palatino,Georgia,serif;
-  --sans:"Avenir Next",Avenir,-apple-system,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.55 var(--sans);overflow-wrap:break-word}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
-h1{font-size:clamp(30px,5vw,44px);margin-top:28px}
-h2{font-size:26px}
+__THEME__
+/* colours and fonts are the shared theme's; this page scrolls as a whole, under its own sticky player */
+body{display:block;height:auto;overflow:visible;font-size:16px;overflow-wrap:break-word}
+main{display:block;overflow:visible;padding-top:0;padding-bottom:0}
+footer{padding-top:10px;padding-bottom:50px}
+button{min-height:0;letter-spacing:0}
+ul{list-style:disc;padding-left:20px;margin:4px 0;max-width:80ch}
+.wrap{max-width:1080px;margin:0 auto;padding-left:20px;padding-right:20px}
+h1{margin-top:28px}
 h3{font-size:16px;margin:20px 0 4px}
 p{margin:8px 0;max-width:72ch}
-ul{padding-left:20px;margin:4px 0;max-width:80ch}
-.muted{color:var(--muted);font-size:14px}
+.muted{color:var(--haze);font-size:14px}
 button,textarea,input{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 12px;line-height:1.35}
-button:hover{border-color:var(--accent)}
+button{padding:6px 12px;line-height:1.35}
 button:disabled{cursor:wait;opacity:.6}
-:focus-visible{outline:3px solid #e0862f;outline-offset:2px}
-button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.dock{position:sticky;top:0;z-index:5;background:var(--night);color:var(--moon);padding:12px 0;margin-top:20px;box-shadow:0 6px 18px #151a3140}
+button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--ink)}
+input{accent-color:var(--ember)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.intro .record{width:220px}
+.dock{position:sticky;top:0;z-index:5;background:var(--ink);padding:12px 0;margin-top:20px;border-bottom:1px solid var(--rule)}
 .row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .row+.row{margin-top:8px}
-.dock button{background:var(--night2);color:var(--moon);border-color:#454e7a}
-.dock button[aria-pressed="true"]{background:var(--dawn);border-color:var(--dawn);color:var(--night)}
 #play{min-width:92px;font-weight:700}
 #clock{font-family:var(--mono);min-width:11ch}
-.lab{font-size:13px;color:#b9c0da;min-width:92px}
+.lab{font-size:13px;color:var(--haze);min-width:92px}
 .dock label{display:flex;gap:8px;align-items:center;font-size:14px}
-.card{background:var(--card);border-radius:12px;padding:20px 22px 22px;margin:22px 0;scroll-margin-top:190px}
-.card.on{box-shadow:0 0 0 3px var(--dawn)}
+.card{background:var(--panel);border-radius:12px;padding:20px 22px 22px;margin:22px 0;scroll-margin-top:190px}
+.card.on{box-shadow:0 0 0 3px var(--brass)}
 .head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .grid{overflow-x:auto;padding-bottom:4px}
 .lane{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:center;min-width:560px}
-.lane span{font:12px var(--mono);color:var(--muted);text-align:right}
-.steps{display:flex;gap:2px;height:18px;margin:1px 0}
-.steps i{flex:1;border-radius:2px;background:#eceff4}
-.steps i.beat{background:#dde2eb}
+.lane span{font:12px var(--mono);color:var(--haze);text-align:right}
+.steps{--off:color-mix(in srgb,var(--ivory) 7%,var(--panel));display:flex;gap:2px;height:18px;margin:1px 0}
+.steps i{flex:1;border-radius:2px;background:var(--off)}
+.steps i.beat{background:var(--rule)}
 .steps i.bar{margin-left:6px}
-.steps i.g{background:linear-gradient(0deg,#9fb0dd 34%,#eceff4 34%)}
-.steps i.s{background:linear-gradient(0deg,#7189cb 60%,#eceff4 60%)}
-.steps i.x{background:#4463b4}
-.steps i.X{background:#14255a}
-.steps i.now{box-shadow:0 0 0 2px var(--dawn)}
-textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:6px;padding:8px}
+.steps i.g{background:linear-gradient(0deg,var(--steel) 34%,var(--off) 34%)}
+.steps i.s{background:linear-gradient(0deg,var(--brass) 60%,var(--off) 60%)}
+.steps i.x{background:var(--brass)}
+.steps i.X{background:var(--ember)}
+.steps i.now{box-shadow:0 0 0 2px var(--ivory)}
+textarea{width:100%;min-height:64px;border:1px solid var(--rule);border-radius:6px;padding:8px;background:var(--ground);color:var(--ivory)}
 #answer{width:100%;min-height:120px;font:13px/1.5 var(--mono)}
-.limits{border-left:4px solid var(--dawn);padding-left:14px;margin:18px 0}
-footer{padding:10px 0 50px}
-@media (max-width:640px){.lab{min-width:100%}.dock{position:static}}
+.limits{border-left:4px solid var(--brass);padding-left:14px;margin:18px 0}
+@media (max-width:640px){.lab{min-width:100%}.dock{position:static}.intro{grid-template-columns:minmax(0,1fr)}.intro .record{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1 id="title"></h1>
-  <p>Press play, then switch between the song as it is and each idea while it runs. The song stays equally loud; only the drums come and go.</p>
+<div class="wrap intro">
+  <div>
+    <h1 id="title"></h1>
+    <p>Press play, then switch between the song as it is and each idea while it runs. The song stays equally loud; only the drums come and go.</p>
+  </div>
+  <div class="record" id="record"><canvas role="img" aria-label="The song without new drums, drawn as a record: taller ridges are louder. Ember is low, brass mid, steel high."></canvas></div>
 </div>
 <div class="dock"><div class="wrap">
   <div class="row"><button id="play" disabled>Loading</button><span id="clock"></span><span id="parts" class="row"></span></div>
@@ -79,6 +78,7 @@ footer{padding:10px 0 50px}
 </main>
 <footer class="wrap muted">This page and its audio stay on this Mac. Keyboard: space plays and stops, 0 is the song as it is, 1 to 9 are the ideas.</footer>
 <script>
+__RECORD__
 const D = __DATA__, A = __AUDIO__;
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
@@ -144,11 +144,17 @@ function answer() {
   $('answer').value = [`Drum ideas for ${D.title}:`, ...D.ideas.map((d, i) => `${letter(i)} "${d.name}": ${state.verdict[i] || 'not answered'}`
     + (state.level[i] ? `, drums ${state.level[i] > 0 ? '+' : ''}${state.level[i]} dB` : '') + (state.words[i].trim() ? `. ${state.words[i].trim()}` : ''))].join('\n');
 }
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const spin = record($('record').querySelector('canvas'), D.env, D.title, 'drum ideas');
+if (!spin) $('record').remove();                                   // no WebGL: the page is as it was without it
+let spun;
 function tick() {
   const t = Math.min(position(), total), bar = Math.min(D.bars, Math.floor(t / D.bar) + 1), inside = t / D.bar - (bar - 1);
   const place = D.sections.find(s => bar >= s.from && bar <= s.to);
   if (!$('play').disabled) $('clock').textContent = `bar ${bar} of ${D.bars}${place ? ', ' + place.name : ''}`;
   if (state.playing && position() >= total) { stop(); }
+  const turn = still ? 0 : Math.min(1, t * D.env.fps / D.env.low.length), seen = turn + ' ' + innerWidth;
+  if (seen !== spun) { spun = seen; spin?.(turn); }
   document.querySelectorAll('.steps i.now').forEach(e => e.classList.remove('now'));
   if (state.playing && state.hear >= 0) document.querySelectorAll(`#idea${state.hear} .pattern`).forEach(p => {
     const from = JSON.parse(p.dataset.at).find(r => bar >= r[0] && bar <= r[1]); if (!from) return;
