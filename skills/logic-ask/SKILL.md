@@ -25,7 +25,7 @@ If the user names someone, that one. Otherwise pick by the question, say who and
 | Empty, plain, generic; a texture, a transition | `keith-hillebrandt-sound-designer` |
 | Bass guitar / a hardware synth, one drum idea in words, a finished stereo file | `bass-engineer` / `synth-engineer`, `drum-designer`, `mastering-engineer` |
 
-One adviser is the normal case. Two only if the user asks: same brief to both, neither sees the other's answer, and where they differ the user gets one comparison to settle it by ear. Never more than two.
+One adviser is the normal case. Two only if the user asks: same brief to both, neither sees the other's answer, and where they differ the user gets one comparison to settle it by ear (if both can be heard from files: `pages.py compare` or `pages.py ideas`, `~/.claude/skills/logic-mix/references/pages.md`; write no HTML). Never more than two.
 
 ## 2. Facts, from what there is
 

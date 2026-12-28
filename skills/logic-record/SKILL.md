@@ -56,6 +56,7 @@ If an agent is unavailable, say so; do not replace it with your own taste.
 - Levels, new tracks, Logic's own plug-ins: `logic-intern`. Plug-in settings: `mix/plugin_params.py`, as in logic-mix.
 - Edits to audio are by hand: give bar, beat and amount. Timing with Flex or by moving the cut note, note level with region gain, noise by cutting the gap.
 - Then the user listens with the whole mix playing, before and after, at matched level. If the user prefers "before", go back.
+- Pages for these, one command each and no HTML (fields: `~/.claude/skills/logic-mix/references/pages.md`): `pages.py compare` for before and after bounces (`title`, `blind`, `versions: [{name, audio}]`); `pages.py blind-check` to test whether the notes `bass_check` flags really stick out (`title`, `audio` the dry take, `clips: [{at, key}]`, with as many passed notes as flagged ones).
 
 ## 7. Notes
 

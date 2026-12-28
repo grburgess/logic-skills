@@ -70,6 +70,8 @@ phase in three steps (hatched ember cancels in mono), height is width, a line sh
 places that cancel are named in words with clickable times; a mono file says so. It never
 overwrites a page. Needs ffmpeg.
 
+Other pages (versions to compare, ideas to hear, notes to judge blind): `~/.claude/skills/logic-mix/references/pages.md`.
+
 ## What song.md says
 
 A few lines, at most 350 words, every descriptive word with its number: the grid line (BPM, bar 1, grid check,

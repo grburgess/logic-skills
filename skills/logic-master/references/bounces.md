@@ -28,6 +28,8 @@ Offer both, -14 against -12 (our choice, after one song); skip it if the user wa
 
 ## Comparing blind
 
+As a page that switches while it plays: `PY mix/pages.py compare --data <file>.json --out "<master folder>/blind-<what>/page"` with `{"title": …, "blind": true, "versions": [{"name": …, "audio": …}]}` (fields: `~/.claude/skills/logic-mix/references/pages.md`). It matches loudness and writes its own `key.json`; write no HTML. Its audio is AAC, so for the last word use the WAV copies below.
+
 `PY` and `mix/` are as in SKILL.md.
 
 ```

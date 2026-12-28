@@ -235,6 +235,10 @@ uv run --no-project --with numpy --with scipy python ~/.claude/skills/logic-mix/
 
 3. Give the user the two random file names. Ask them to turn the monitors up once for both, and not touch the level between them. Do not open `key/` or hint which is which until they pick.
 
+To switch between the two while they play, or to hear more versions blind: `pages.py compare` with `"blind": true` (`title`, `versions: [{name, audio}]`; fields in `references/pages.md`). It reads the bounces, matches loudness and writes `key.json`.
+
+Writing ideas the user should hear before choosing (arranger, consultant, sound designer): `pages.py ideas` (`title`, `now`, `ideas: [{title, who, why, bars, audio}]`, same file). Write no HTML for either.
+
 The user's ear decides. If they prefer the old one, undo from `changes.md` and that round's `start-state.json`. At most 3 rounds (steps 5 to 8), then stop and ask how to go on. Before a new round, capture again, export stems to `stems-N/` (N = the round whose bounce they belong to), redo the phase check (`phase-N.json`), `low-end-N.json`, `profile-N.json` and the digest, and build `review-N` (`--round N`); never overwrite an earlier round's files.
 
 ## 9. Deliver
