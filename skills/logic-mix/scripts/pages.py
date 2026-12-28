@@ -105,12 +105,33 @@ def section(s, flagged, barred, bars, silences):
              MOVES[s["direction"]]]
     if s["vocal"] is not None:
         facts.append(f"Vocal in {s['vocal']:.0%} of it")
-    if s["repeats_section"] is not None:
-        facts.append(f"{'Probably sounds' if flagged else 'Sounds'} like section {s['repeats_section'] + 1} again")
     if sounding < 0.75 * (s["end_s"] - s["start_s"]):
         facts = ["Its numbers are left out: they were measured together with the silence next to it"]
     return {"n": s["index"] + 1, "role": s["role"], "name": ROLES[s["role"]], "start": start, "end": end, "loud": loud,
-            "bars": label, "time": ("about " if flagged else "") + times(start, end), "facts": facts}
+            "bars": label, "time": ("about " if flagged else "") + times(start, end), "facts": facts,
+            "cut": (start, end) != (s["start_s"], s["end_s"]), "repeats": s["repeats_section"]}
+
+
+def fold_scraps(sections, shortest, flagged):
+    """What silence leaves of a section, if it is only a scrap, joins the section it touches. Then number what is left."""
+    kept = [s for s in sections if not (s["cut"] and s["end"] - s["start"] < shortest)]
+    for scrap in (s for s in sections if s not in kept):
+        for other in kept:
+            if abs(other["end"] - scrap["start"]) < 0.05:
+                other["end"] = scrap["end"]
+            elif abs(scrap["end"] - other["start"]) < 0.05:
+                other["start"] = scrap["start"]
+            else:
+                continue
+            other["time"] = ("about " if flagged else "") + times(other["start"], other["end"])
+            break
+    numbers = {s["n"] - 1: n for n, s in enumerate(kept, 1)}
+    for s in kept:
+        s["n"], again = numbers[s["n"] - 1], numbers.get(s.pop("repeats"))
+        if again and len(s["facts"]) > 1:
+            s["facts"].append(f"{'Probably sounds' if flagged else 'Sounds'} like section {again} again")
+        del s["cut"]
+    return kept
 
 
 def summary(sections, silences, flagged):
@@ -128,12 +149,14 @@ def song_read_data(song, silences=()):
     grid, flagged = song["grid"], unsure(song)
     barred = grid.get("bar1_s") is not None and grid.get("bpm") is not None
     bpm = grid.get("bpm")
-    tempo = "no steady tempo found" if bpm is None else f"about {bpm:g} BPM, not confirmed" if flagged else f"{bpm:g} BPM"
+    tempo = "no steady tempo found" if bpm is None else f"about {round(bpm, 1):g} BPM, not confirmed" if flagged else f"{round(bpm, 1):g} BPM"
     length = song["input"]["duration_s"]
     heard = [section(s, flagged, barred, song["bars"], silences) for s in song["sections"]]
+    # a scrap is under two bars (4 seconds without a grid): a ring-out is often a little over one
+    heard = fold_scraps([s for s in heard if s], 2 * 60 / bpm * grid.get("meter", 4) if barred else 4, flagged)
     quiet = [{"n": None, "role": "silence", "name": "Silence", "start": a, "end": b, "loud": 0, "bars": "",
               "time": times(a, b), "facts": ["Nothing to hear: the file is silent here"]} for a, b in silences]
-    sections = sorted([s for s in heard if s] + quiet, key=lambda s: s["start"])
+    sections = sorted(heard + quiet, key=lambda s: s["start"])
     start = {row["bar"]: row["start"] for row in song["bars"]}
     rows = [(start[row["bar"]], row["power"]) for row in song["strength"]]
     power = [[a, b, p] for (t, p), (end, _) in zip(rows, rows[1:] + [(length, 0)]) for a, b in cut(t, end, silences)]
@@ -145,19 +168,20 @@ def song_read_data(song, silences=()):
 
 def energy(audio):
     """Level of each band, FPS times a second, 0-100 against that band's own loud moments."""
-    mono = np.frombuffer(ffmpeg("-i", str(audio), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"), "<f4")
+    raw = ffmpeg("-i", str(audio), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-")
+    x = np.frombuffer(raw, "<f4").reshape(-1, 2).astype(float)       # each channel: a sum would cancel out-of-phase sound
     hop = SR // FPS
-    edges = np.arange(0, len(mono), hop)
+    edges = np.arange(0, len(x), hop)
+    power = lambda y: np.add.reduceat((y ** 2).mean(axis=1), edges) / hop
     levels = {}
     for name, (hz, kind) in BANDS.items():
-        band = sosfilt(butter(4, hz, kind, fs=SR, output="sos"), mono)
-        levels[name] = np.sqrt(np.add.reduceat(band ** 2, edges) / hop)
+        levels[name] = np.sqrt(power(sosfilt(butter(4, hz, kind, fs=SR, output="sos"), x, axis=0)))
     loud = {name: np.percentile(v, 99) for name, v in levels.items()}
     floor = max(max(loud.values()) * 0.03, 1e-9)                      # an empty band stays empty
-    db = 10 * np.log10(np.add.reduceat(mono.astype(float) ** 2, edges) / hop + 1e-20)
+    db = 10 * np.log10(power(x) + 1e-20)
     quiet = db < max(SILENT_DB, np.percentile(db, 95) - SILENT_BELOW_DB)
     turns = np.flatnonzero(np.diff(np.r_[False, quiet, False]))        # where each quiet stretch starts and ends
-    silences = [[a / FPS, round(min(b / FPS, len(mono) / SR), 1)] for a, b in zip(turns[::2].tolist(), turns[1::2].tolist())
+    silences = [[a / FPS, round(min(b / FPS, len(x) / SR), 1)] for a, b in zip(turns[::2].tolist(), turns[1::2].tolist())
                 if b - a >= SILENT_S * FPS - 1]
     for a, b in silences:
         for v in levels.values():

@@ -10,17 +10,14 @@
 .plot::after{content:"";position:absolute;top:0;bottom:0;left:var(--at,0%);width:2px;margin-left:-1px;background:var(--ivory);box-shadow:0 0 10px #fff9;pointer-events:none}
 .plot i{position:absolute;top:0;bottom:0;border-left:1px solid #fff8;pointer-events:none}
 .unsure .plot i{border-left-style:dashed}
-.plot>small{position:absolute;right:4px;font:500 11px/1.3 var(--mono);background:var(--ink);padding:0 5px;border-radius:3px}
 .blocks{height:124px}
-.blocks button{container-type:inline-size;position:absolute;bottom:0;min-height:0;padding:0;border:0;border-right:2px solid var(--ground);border-radius:6px 6px 0 0;background:var(--steel);color:var(--ink);overflow:hidden}
+.blocks button{position:absolute;bottom:0;min-height:0;padding:0;border:0;border-right:2px solid var(--ground);border-radius:6px 6px 0 0;background:var(--steel);color:var(--ink);overflow:hidden}
 [data-role=build]{--role:var(--brass)}[data-role=drop],[data-role=peak]{--role:var(--ember)}
 .blocks button[data-role]{background:var(--role,var(--steel))}
 .blocks button[data-role=silence]{background:repeating-linear-gradient(135deg,var(--panel) 0 6px,var(--rule) 6px 8px);color:var(--haze);border:1px solid var(--rule)}
 .blocks button[aria-current=true]{box-shadow:inset 0 0 0 3px var(--ivory)}
-.blocks button span{position:absolute;left:0;right:0;top:4px;padding:0 5px;text-align:left;font:600 14px/1.25 var(--body);white-space:nowrap}
+.blocks button span{position:absolute;left:0;top:4px;padding:0 5px;text-align:left;font:600 14px/1.25 var(--body);white-space:nowrap}
 .blocks button small{display:block;font:500 12px var(--mono)}
-@container (max-width:110px){.blocks small{display:none!important}}
-@container (max-width:58px){.blocks em{display:none}}
 .blocks em{font-style:normal}
 .axis{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--haze)}
 /* every section with its times, however short its block is */
@@ -53,7 +50,7 @@
 <h2>The shape of the song</h2><span class="dim">Block width is length, height is loudness. Click to go there.</span>
 <div class="timeline" id="timeline">
 <div class="lane"><div class="plot blocks" id="blocks"></div></div>
-<div class="lane"><span>Power: how hard the song pushes</span><div class="plot" id="powerplot"><svg id="power" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><small style="top:2px">loud</small><small style="bottom:2px">quiet</small></div></div>
+<div class="lane"><span>Power: how hard the song pushes (high is loud, low is quiet)</span><div class="plot" id="powerplot"><svg id="power" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
 <div class="lane"><span>Low, under 150 Hz</span><div class="plot"><svg id="low" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
 <div class="lane"><span>Mid, 150 Hz to 2 kHz</span><div class="plot"><svg id="mid" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
 <div class="lane"><span>High, over 4 kHz</span><div class="plot"><svg id="high" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>

@@ -75,6 +75,22 @@ if (!spin) {
   $('recordnote').textContent = 'The 3D record needs WebGL, which this browser does not offer. The curves below show the same levels.';
 }
 
+// a block keeps only the text that fits in it, up to any silence drawn over it: the list below has it all
+const fit = () => blocks.forEach((block, i) => {
+  if (D.sections[i].role === 'silence') return;
+  const text = block.firstChild, over = blocks.filter((b, j) => D.sections[j].role === 'silence' && b.offsetLeft > block.offsetLeft);
+  const room = Math.min(block.offsetWidth, ...over.map(b => b.offsetLeft - block.offsetLeft));
+  const fits = () => text.offsetWidth <= room && text.offsetTop + text.offsetHeight <= block.clientHeight;
+  text.hidden = false;
+  const parts = [text.querySelector('small'), text.querySelector('em')];
+  parts.forEach(p => p.hidden = false);
+  for (const part of parts) if (!fits()) part.hidden = true;
+  if (!fits()) text.hidden = true;
+});
+addEventListener('resize', fit);
+document.fonts?.ready.then(fit);
+fit();
+
 let current = -1;
 const controls = player($('player'), D.duration, (t, playing) => {
   $('timeline').style.setProperty('--at', t / D.duration * 100 + '%');

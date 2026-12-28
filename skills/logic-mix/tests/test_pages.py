@@ -147,6 +147,7 @@ def test_repeat_is_hedged_when_the_grid_is_suspect():
 def test_silence_is_silence_not_a_section():
     doc = song()
     doc["sections"][1]["repeats_section"] = 0
+    doc["grid"]["bpm"] = 480                                     # half-second bars: what is left is two of them
     data = song_read_data(doc, [[5.0, 8.0]])                     # the second section is mostly silent
     assert [s["role"] for s in data["sections"]] == ["intro", "peak", "silence"]
     tail, quiet = data["sections"][1:]
@@ -200,7 +201,14 @@ f.onload = () => setTimeout(() => {
   const d = f.contentDocument, all = s => [...d.querySelectorAll(s)], box = e => e.getBoundingClientRect();
   const main = box(d.querySelector('main')), bar = box(d.querySelector('.player'));
   const plots = all('.plot').map(box);
-  probe.textContent = JSON.stringify({
+  const focus = d.activeElement.tagName, curve = box(d.getElementById('power'));
+  const over = all('#powerplot *').filter(e => !e.closest('svg') && /loud|quiet/.test(e.textContent)).length;
+  const clipped = all('#blocks button').flatMap(b => [...b.querySelectorAll('small, em, span')].filter(e => {
+    const r = box(e), limit = Math.min(box(b).right, ...all('#blocks [data-role=silence]').filter(q => q !== b && box(q).left > box(b).left).map(q => box(q).left));
+    return r.width && (r.right > limit + 0.5 || r.bottom > box(b).bottom + 0.5);
+  })).length;
+  d.querySelector('.player button').dispatchEvent(new f.contentWindow.KeyboardEvent('keydown', {key: 'PageDown', bubbles: true, cancelable: true}));
+  probe.textContent = JSON.stringify({focus, over, clipped, scrolled: d.querySelector('main').scrollTop,
     ask: f.contentWindow.getComputedStyle(d.getElementById('ask')).display,
     covered: main.bottom - bar.top, playerBottom: bar.bottom,
     shapeBottom: box(d.getElementById('high')).bottom, fold: bar.top,
@@ -232,6 +240,39 @@ def test_layout_in_a_browser(built, tmp_path):
         assert len(seen["keys"]) == 2 and "0:04–0:08" in seen["keys"][1] and "bars 3–4?" in seen["keys"][1]
         assert set(seen["patch"]) == {"rgba(0, 0, 0, 0)"}             # the bar numbers on a block can be read
     assert wide["shapeBottom"] <= wide["fold"]
+    for seen in (wide, phone):                                       # keys scroll before any click, labels fit
+        assert seen["focus"] == "MAIN" and seen["scrolled"] > 0
+        assert seen["clipped"] == 0 and seen["over"] == 0
+    tight = json.loads((tmp_path / "song.json").read_text()) if (tmp_path / "song.json").exists() else song(tmp / "made-up.wav")
+    tight["sections"][0].update(end_s=0.3, loudness_rel=0.1)
+    tight["sections"][1].update(start_s=0.3)
+    (tmp_path / "tight.json").write_text(json.dumps(tight))
+    main(["song-read", "--song", str(tmp_path / "tight.json"), "--audio", args[4], "--out", str(tmp_path / "tight")])
+    assert look(tmp_path / "tight", 390, 844)["clipped"] == 0
     (tmp_path / "song.json").write_text(json.dumps(song(tmp / "made-up.wav")))
     main(["song-read", "--song", str(tmp_path / "song.json"), "--audio", args[4], "--out", str(tmp_path / "clean")])
     assert look(tmp_path / "clean", 1440, 900)["ask"] == "none"
+
+
+def test_a_scrap_left_by_silence_is_not_a_section():
+    doc = song()                                                 # 2-second bars: the 1 s left of section 2 is under one
+    data = song_read_data(doc, [[5.0, 8.0]])
+    assert [s["role"] for s in data["sections"]] == ["intro", "silence"]
+    assert data["sections"][0]["end"] == 5.0 and data["sections"][0]["time"] == "0:00 to 0:05"
+    assert data["summary"].startswith("1 section.")
+
+
+def test_tempo_is_rounded():
+    doc = song()
+    doc["grid"]["bpm"] = 120.018
+    assert song_read_data(doc)["tempo"] == "120 BPM"
+
+
+def test_out_of_phase_stereo_is_not_silence(tmp_path):
+    t = np.arange(SR * SECONDS) / SR
+    left = (0.3 * np.sin(2 * np.pi * 800 * t) * 32767).astype("<i2")
+    with wave.open(str(tmp_path / "wide.wav"), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes(np.column_stack([left, -left]).astype("<i2").tobytes())
+    found = energy(tmp_path / "wide.wav")
+    assert found["silences"] == [] and np.mean(found["mid"]) > 80
