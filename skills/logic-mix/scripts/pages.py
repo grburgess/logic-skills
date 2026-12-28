@@ -2,8 +2,10 @@
 """Build a skill's local page from a stored template and data. Nothing is written by hand; nothing overwrites.
 
     pages.py song-read --song song.json --audio "<the WAV song-read read>" --out DIR [--title T]
+    pages.py blind-check|compare|ideas --data data.json --out DIR      (data fields: ../references/pages.md)
 
-Writes DIR/index.html (opens by double-click, loads nothing from the network) and DIR/audio/song.m4a.
+Writes DIR/index.html (opens by double-click, loads nothing from the network). song-read also writes DIR/audio/song.m4a;
+the other three carry their audio inside the page, and a blind page puts its key in DIR/key.json.
 Templates are in ../assets/pages: shell.html, theme.css and player.js are shared by every page kind; a kind adds
 <kind>.html, <kind>.js and a function here that turns its input into the page's data. Needs ffmpeg.
 The mix review and the drum preview keep their own templates and take the theme from here (with_theme).
@@ -13,13 +15,17 @@ import base64
 import hashlib
 import html
 import json
+import random
 import re
+import tempfile
 from pathlib import Path
 
 import numpy as np
+from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 from build_review import SR, ffmpeg
+from measure import loudness
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets" / "pages"
 FPS = 10                                                               # energy values per second
@@ -298,23 +304,174 @@ def record_levels(audio):
     return {key: found[key] for key in ("fps", *BANDS)}
 
 
-def render(kind, title, data, audio, out):
-    """shell.html with the theme, the shared parts and this kind's body and script, all in one file."""
-    page, song = out / "index.html", out / "audio" / "song.m4a"
-    for target in (page, song):
-        if target.exists():
-            raise SystemExit(f"already exists, nothing made: {target}")
+def fill(kind, title, data, scripts, css=""):
+    """shell.html with the theme, this kind's body and the scripts, all in one file."""
     read = lambda name: (ASSETS / name).read_text()
     parts = {"title": html.escape(title),
-             "css": theme_css(),
+             "css": theme_css() + css,
              "body": read(f"{kind}.html"),
              "data": json.dumps({**data, "title": title}).replace("<", "\\u003c"),
-             "js": "\n".join(read(name) for name in ("player.js", "record.js", f"{kind}.js"))}
-    text = read("shell.html")
-    before, *rest = text.split("{{")                # one pass, so nothing in the data is filled in again
-    text = before + "".join(parts[name] + tail for name, tail in (piece.split("}}", 1) for piece in rest))
+             "js": "\n".join(read(name) for name in scripts)}
+    before, *rest = read("shell.html").split("{{")      # one pass, so nothing in the data is filled in again
+    return before + "".join(parts[name] + tail for name, tail in (piece.split("}}", 1) for piece in rest))
+
+
+def free(*targets):
+    for target in targets:
+        if target.exists():
+            raise SystemExit(f"already exists, nothing made: {target}")
+
+
+def render(kind, title, data, audio, out):
+    """A page with its song beside it."""
+    page, song = out / "index.html", out / "audio" / "song.m4a"
+    free(page, song)
+    text = fill(kind, title, data, ("player.js", "record.js", f"{kind}.js"))
     song.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg("-i", str(audio), "-vn", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(song))
+    with page.open("x") as handle:
+        handle.write(text)
+    return page
+
+
+# ---------------------------------------------------------------- the three listening pages
+
+def read_audio(path, start=0.0, end=None):
+    """Stereo at SR, from start to end in seconds; silent where the file has already ended."""
+    if not path.is_file():
+        raise SystemExit(f"no such audio file: {path}")
+    raw = ffmpeg("-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-")
+    x = np.frombuffer(raw, "<f4").reshape(-1, 2)
+    if start * SR >= len(x):
+        raise SystemExit(f"{path} is over before {start:.1f} s")
+    x = x[round(start * SR):None if end is None else round(end * SR)]
+    return x if end is None else pad(x, round(end * SR) - round(start * SR))
+
+
+def pad(x, frames):
+    return np.pad(x, ((0, max(0, frames - len(x))), (0, 0)))
+
+
+def embed(x):
+    """AAC as text, to sit inside a page; one channel when both are the same."""
+    with tempfile.TemporaryDirectory() as folder:
+        channels = 1 if np.array_equal(x[:, 0], x[:, 1]) else 2
+        wavfile.write(f"{folder}/x.wav", SR, x[:, :channels].astype(np.float32))
+        ffmpeg("-i", f"{folder}/x.wav", "-map_metadata", "-1", "-c:a", "aac", "-b:a", f"{96 * channels}k",
+               f"{folder}/x.m4a")
+        return base64.b64encode(Path(f"{folder}/x.m4a").read_bytes()).decode()
+
+
+def together(clips, peak=0.95):
+    """One gain for all of them, so their levels against each other stay."""
+    gain = peak / max(max(np.abs(x).max() for x in clips), 1e-9)
+    return [x * gain for x in clips]
+
+
+def equally_loud(clips):
+    """Each turned down to the quietest one (integrated loudness)."""
+    found = []
+    with tempfile.TemporaryDirectory() as folder:
+        for i, x in enumerate(clips):
+            wavfile.write(f"{folder}/{i}.wav", SR, x.astype(np.float32))
+            found.append(loudness(f"{folder}/{i}.wav")["integrated_lufs"])
+    if None in found:
+        raise SystemExit("cannot match loudness: a version is silent")
+    return [x * 10 ** ((min(found) - level) / 20) for x, level in zip(clips, found)]
+
+
+def bars_of(data):
+    """Seconds per bar, or None when the data gives no tempo."""
+    return 60 / data["bpm"] * data.get("beats_per_bar", 4) if data.get("bpm") else None
+
+
+def span(bar, bars):
+    """(start, end) in seconds of bars [first, last] in a file that starts at bar 1; the whole file without them."""
+    return ((bars[0] - 1) * bar, bars[1] * bar) if bar and bars else (0.0, None)
+
+
+def blind_check(data, folder):
+    before, after = data.get("before", 1.3), data.get("after", 1.0)
+    found = list(data["clips"])
+    if data.get("shuffle", True):
+        random.SystemRandom().shuffle(found)
+    clips, shown, key = [], [], []
+    for number, clip in enumerate(found, 1):
+        name, at = clip.get("audio") or data["audio"], clip["at"]
+        start = max(0.0, clip.get("from", at - before))
+        x = read_audio(folder / name, start, clip.get("to", at + after)).copy()
+        ramp = np.linspace(0, 1, min(len(x), SR // 100))[:, None]
+        x[:len(ramp)] *= ramp
+        x[len(x) - len(ramp):] *= ramp[::-1]
+        clips.append(x)
+        shown.append({"mark": (at - start) * SR / len(x), "seconds": len(x) / SR})
+        key.append({"clip": number, "audio": name, "at": at, **clip.get("key", {})})
+    for one, x in zip(shown, together(clips, 0.7)):
+        one["audio"] = [[embed(x)]]
+    return {"question": data.get("question", "Does this note stick out?"), "intro": data.get("intro", ""),
+            "answers": data.get("answers", ["sticks out", "fine", "cannot tell"]), "clips": shown}, key
+
+
+def compare(data, folder):
+    blind, views = data.get("blind", False), data.get("views") or [""]
+    versions = list(data["versions"])
+    if blind:
+        random.SystemRandom().shuffle(versions)
+    labels = [chr(65 + i) if blind else v["name"] for i, v in enumerate(versions)]
+    bar, bars = bars_of(data), data.get("bars")
+    start, end = span(bar, bars)
+    found = [[read_audio(folder / (v["audio"][view] if isinstance(v["audio"], dict) else v["audio"]), start, end)
+              for v in versions] for view in views]
+    frames = max(len(x) for row in found for x in row)
+    audio = []
+    for row in found:
+        row = [pad(x, frames) for x in row]
+        audio.append([embed(x) for x in together(equally_loud(row) if data.get("match", True) else row)])
+    first = bars[0] if bar and bars else 1
+    jumps = [[name, (at - first) * bar if bar else at] for name, at in data.get("jumps", {}).items()]
+    out = {"intro": data.get("intro", ""), "labels": labels, "views": data.get("views", []), "audio": audio,
+           "length": frames / SR, "bar": bar, "firstBar": first, "jumps": jumps, "loop": data.get("loop", False),
+           "matched": data.get("match", True), "questions": data.get("questions", ["Keep"])}
+    return out, {label: v["name"] for label, v in zip(labels, versions)} if blind else None
+
+
+def ideas(data, folder):
+    bar, found = bars_of(data), []
+    for idea in data["ideas"]:
+        start, end = span(bar, idea.get("bars"))
+        now = idea.get("now", data.get("now"))
+        row = [read_audio(folder / name, start, end) for name in (now, idea["audio"]) if name]
+        frames = max(len(x) for x in row)
+        found.append((idea, [pad(x, frames) for x in row]))
+    # one gain for the whole page and no matching: what an idea takes away or adds has to be heard
+    level = together([x for _, row in found for x in row])
+    cards = []
+    for idea, row in found:
+        heard, level = level[:len(row)], level[len(row):]
+        cards.append({**{k: idea.get(k, "") for k in ("title", "who", "why")}, "bars": idea.get("bars"),
+                      "length": len(row[0]) / SR, "audio": [[embed(x) for x in heard]]})
+    return {"intro": data.get("intro", ""), "answers": data.get("answers", ["keep", "no", "later"]), "bar": bar,
+            "ideas": cards}, None
+
+
+KINDS = {"blind-check": blind_check, "compare": compare, "ideas": ideas}
+
+
+def listening_page(kind, path, out):
+    """One of the three from its data file. Audio paths in it are relative to the file's own folder."""
+    page, key_file = out / "index.html", out / "key.json"
+    free(page, key_file)
+    data = json.loads(path.read_text())
+    try:
+        shown, key = KINDS[kind](data, path.parent)
+        title = data["title"]
+    except KeyError as missing:
+        raise SystemExit(f"{path}: missing field {missing}")
+    text = fill(kind, title, shown, ("player.js", "listen.js", f"{kind}.js"), (ASSETS / "listen.css").read_text())
+    out.mkdir(parents=True, exist_ok=True)
+    if key is not None:
+        with key_file.open("x") as handle:
+            json.dump(key, handle, indent=1)
     with page.open("x") as handle:
         handle.write(text)
     return page
@@ -328,7 +485,14 @@ def main(argv=None):
     p.add_argument("--audio", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--title", help="shown on the page; default: the audio file's name")
+    for kind in KINDS:
+        q = kinds.add_parser(kind)
+        q.add_argument("--data", required=True, type=Path)
+        q.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
+    if args.kind in KINDS:
+        print(listening_page(args.kind, args.data, args.out))
+        return
     song = json.loads(args.song.read_text())
     with args.audio.open("rb") as handle:
         if hashlib.file_digest(handle, "sha256").hexdigest() != song["input"]["sha256"]:
