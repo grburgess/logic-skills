@@ -260,6 +260,7 @@ def test_a_scrap_left_by_silence_is_not_a_section():
     assert [s["role"] for s in data["sections"]] == ["intro", "silence"]
     assert data["sections"][0]["end"] == 5.0 and data["sections"][0]["time"] == "0:00 to 0:05"
     assert data["summary"].startswith("1 section.")
+    assert data["sections"][0]["bars"] == "bars 1 to 3"          # the times and the bars say the same
 
 
 def test_tempo_is_rounded():

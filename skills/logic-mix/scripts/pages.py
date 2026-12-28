@@ -79,6 +79,11 @@ def cut(a, b, silences):
     return parts + [(a, b)] if b > a else parts
 
 
+def bar_label(first, last, flagged):
+    label = f"pickup to bar {last}" if first < 1 else f"bars {first} to {last}"
+    return label + ", estimated" if flagged else label
+
+
 def section(s, flagged, barred, bars, silences):
     """One section as the page shows it, or None when nothing of it can be heard."""
     parts = cut(s["start_s"], s["end_s"], silences)
@@ -90,9 +95,7 @@ def section(s, flagged, barred, bars, silences):
     heard = [row["bar"] for row in bars if start - 0.05 <= row["start"] < end - 0.05]
     if (start, end) != (s["start_s"], s["end_s"]) and heard:
         first, last = heard[0], heard[-1]
-    label = "" if not barred else f"pickup to bar {last}" if first < 1 else f"bars {first} to {last}"
-    if label and flagged:
-        label += ", estimated"
+    label = bar_label(first, last, flagged) if barred else ""
     loud, tone = s["loudness_rel"], s["brightness"]
     facts = ["The loudest section" if loud >= 0.999 else "Very quiet next to the loudest section" if loud < 0.05
              else f"{loud:.0%} of the loudest section’s level",
@@ -109,7 +112,7 @@ def section(s, flagged, barred, bars, silences):
         facts = ["Its numbers are left out: they were measured together with the silence next to it"]
     return {"n": s["index"] + 1, "role": s["role"], "name": ROLES[s["role"]], "start": start, "end": end, "loud": loud,
             "bars": label, "time": ("about " if flagged else "") + times(start, end), "facts": facts,
-            "cut": (start, end) != (s["start_s"], s["end_s"]), "repeats": s["repeats_section"]}
+            "cut": (start, end) != (s["start_s"], s["end_s"]), "span": (first, last), "repeats": s["repeats_section"]}
 
 
 def fold_scraps(sections, shortest, flagged):
@@ -124,13 +127,16 @@ def fold_scraps(sections, shortest, flagged):
             else:
                 continue
             other["time"] = ("about " if flagged else "") + times(other["start"], other["end"])
+            if other["bars"]:
+                both = other["span"] + scrap["span"]
+                other["bars"] = bar_label(min(both), max(both), flagged)
             break
     numbers = {s["n"] - 1: n for n, s in enumerate(kept, 1)}
     for s in kept:
         s["n"], again = numbers[s["n"] - 1], numbers.get(s.pop("repeats"))
         if again and len(s["facts"]) > 1:
             s["facts"].append(f"{'Probably sounds' if flagged else 'Sounds'} like section {again} again")
-        del s["cut"]
+        del s["cut"], s["span"]
     return kept
 
 
