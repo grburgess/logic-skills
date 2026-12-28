@@ -1,8 +1,11 @@
 """Checks of the song-read page on made-up audio and a made-up song.json. ffmpeg encodes; no browser."""
 import copy
 import hashlib
+import html
 import json
 import re
+import shutil
+import subprocess
 import sys
 import wave
 from pathlib import Path
@@ -13,14 +16,16 @@ import pytest
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from pages import main, song_read_data  # noqa: E402
+from pages import ASSETS, energy, main, plain, song_read_data  # noqa: E402
 
 SR, SECONDS = 44100, 8
+CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
-def write_wav(path):
+def write_wav(path, quiet_from=SECONDS):
     t = np.arange(SR * SECONDS) / SR
     x = 0.4 * np.sin(2 * np.pi * 60 * t) * (t < 4) + 0.3 * np.sin(2 * np.pi * 800 * t) * (t >= 4)
+    x *= t < quiet_from
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((x * 32767).astype("<i2").tobytes())
@@ -65,7 +70,10 @@ def test_flagged_values_are_never_facts(change):
     change(doc)
     data = song_read_data(doc)
     assert data["tempo"] == "about 120 BPM, not confirmed"
-    assert all(s["bars"].endswith("(not confirmed)") for s in data["sections"])
+    assert all(s["bars"].endswith(", estimated") for s in data["sections"])
+    assert all(s["time"].startswith("about ") for s in data["sections"])
+    assert "Roughly 6 hits per bar (estimate)" in data["sections"][0]["facts"]
+    assert data["summary"].startswith("About 2 sections") and "looks like" in data["summary"]
     assert data["unsure"]
 
 
@@ -100,7 +108,7 @@ def test_page_stands_alone(built):
     assert (tmp / "out" / "audio" / "song.m4a").stat().st_size > 1000
     assert not re.search(r"https?:|@import|url\((?!data:)|AudioContext|\{\{", page)
     assert "font/woff2;base64," in page and "<b>made up" not in page
-    assert payload(page)["questions"][0]["question"] == "Is </script> bar 1?"
+    assert payload(page)["questions"][0]["original"] == "Is </script> bar 1? (w)"
 
 
 def test_energy_follows_the_audio(built):
@@ -127,3 +135,103 @@ def test_refuses_other_audio(built, tmp_path):
     with pytest.raises(SystemExit, match="not the audio"):
         main(["song-read", "--song", str(tmp_path / "song.json"), "--audio", args[4], "--out", str(tmp_path / "out")])
     assert not (tmp_path / "out").exists()
+
+
+def test_repeat_is_hedged_when_the_grid_is_suspect():
+    doc = song()
+    doc["sections"][1]["repeats_section"] = 0
+    doc["grid"]["check"]["verdict"] = "suspect"
+    assert "Probably sounds like section 1 again" in song_read_data(doc)["sections"][1]["facts"]
+
+
+def test_silence_is_silence_not_a_section():
+    doc = song()
+    doc["sections"][1]["repeats_section"] = 0
+    data = song_read_data(doc, [[5.0, 8.0]])                     # the second section is mostly silent
+    assert [s["role"] for s in data["sections"]] == ["intro", "peak", "silence"]
+    tail, quiet = data["sections"][1:]
+    assert tail["end"] == 5.0 and tail["bars"] == "bars 3 to 3" and not any("%" in f for f in tail["facts"])
+    assert (quiet["start"], quiet["end"], quiet["bars"], quiet["n"]) == (5.0, 8.0, "", None)
+    assert not re.search(r"%|dB|hits|loud", " ".join(quiet["facts"]))
+    assert "silent from 0:05 to 0:08" in data["summary"]
+    assert all(v == 0 for a, b, v in data["power"] if a >= 5) and data["power"][-1][1] == 8.0
+    gone = song_read_data(doc, [[4.0, 8.0]])["sections"]
+    assert [s["role"] for s in gone] == ["intro", "silence"]
+
+
+def test_silence_is_found_in_the_audio(tmp_path):
+    write_wav(tmp_path / "a.wav", quiet_from=5)
+    found = energy(tmp_path / "a.wav")
+    assert found["silences"] == [[5.0, 8.0]]
+    write_wav(tmp_path / "b.wav")
+    assert energy(tmp_path / "b.wav")["silences"] == []
+
+
+@pytest.mark.parametrize("what, question", [
+    ("grid check suspect: kick IOI peak 0.620 beats; kick phases smeared", "Or give --bpm and --first-beat."),
+    ("downbeat uncertain: bar phase wins by 0.1", "Is bar 1 at 1.20 s or one beat later at 1.70 s (or on another beat)?"),
+    ("phrase start uncertain: changes", "Does the first phrase start at bar 1 (1.20 s) or one bar later (3.20 s)?"),
+    ("half/double undecided (x); the grid uses 90", "Is the beat 90 or 180 BPM?"),
+    ("tempo unresolved: walk; by onsets on sixteenths", "Give the tempo with --bpm."),
+    ("no steady beat: pulse clarity 1.1", "If so, give its tempo with --bpm."),
+    ("no beat grid: 2-second blocks", "Give the tempo with --bpm (and --first-beat)."),
+    ("something new: IOI", "Run it with --bpm."),
+])
+def test_questions_are_in_plain_words(what, question):
+    said = plain({"what": what, "question": question})
+    assert not re.search(r"--|IOI|phase|sixteenth|clarity|grid uses", said["question"] + said["why"])
+    assert said["original"] == f"{question} ({what})"
+    for time in re.findall(r"(\d+)\.\d+ s", question):
+        assert f"0:0{time}" in said["question"]
+    if "90 or 180" in question:
+        assert "90 or 180" in said["question"]
+
+
+def test_colours_and_fonts_come_from_the_theme():
+    for name in ("song-read.js", "record.js", "song-read.html"):
+        found = re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|Michroma|Menlo|Helvetica|vec3\(\.\d{3}",
+                           (ASSETS / name).read_text())
+        assert found == [], name
+
+
+PROBE = """<!doctype html><iframe id="f" src="index.html" width="WIDE" height="HIGH" style="border:0"></iframe>
+<pre id="probe"></pre><script>
+f.onload = () => setTimeout(() => {
+  const d = f.contentDocument, all = s => [...d.querySelectorAll(s)], box = e => e.getBoundingClientRect();
+  const main = box(d.querySelector('main')), bar = box(d.querySelector('.player'));
+  const plots = all('.plot').map(box);
+  probe.textContent = JSON.stringify({
+    ask: f.contentWindow.getComputedStyle(d.getElementById('ask')).display,
+    covered: main.bottom - bar.top, playerBottom: bar.bottom,
+    shapeBottom: box(d.getElementById('high')).bottom, fold: bar.top,
+    wide: d.querySelector('main').scrollWidth - WIDE,
+    crossed: all('.lane > span').map(box).filter(l => plots.some(p => l.top < p.bottom - 1 && l.bottom > p.top + 1)).length,
+    patch: all('#blocks small').map(e => f.contentWindow.getComputedStyle(e).backgroundColor),
+    plots: plots.length, keys: all('#key button').map(b => b.innerText)});
+}, 300);
+</script>"""
+
+
+def look(folder, width, height):
+    """The built page in headless Chrome at a given size; what the probe measured."""
+    harness = folder / f"probe-{width}.html"
+    harness.write_text(PROBE.replace("WIDE", str(width)).replace("HIGH", str(height)))
+    run = subprocess.run([str(CHROME), "--headless=new", "--disable-gpu", "--no-first-run", "--allow-file-access-from-files",
+                          f"--user-data-dir={folder / 'profile'}", "--window-size=1600,1100", "--virtual-time-budget=5000",
+                          "--dump-dom", harness.as_uri()], capture_output=True, text=True, timeout=60)
+    return json.loads(html.unescape(re.search(r'<pre id="probe">(.*?)</pre>', run.stdout, re.S)[1]))
+
+
+@pytest.mark.skipif(not CHROME.exists(), reason="Google Chrome is not installed: the layout is not checked")
+def test_layout_in_a_browser(built, tmp_path):
+    tmp, args, _ = built
+    wide, phone = look(tmp / "out", 1440, 900), look(tmp / "out", 390, 844)
+    for seen, height in ((wide, 900), (phone, 844)):
+        assert seen["ask"] != "none" and seen["covered"] <= 0.5 and seen["playerBottom"] <= height + 0.5
+        assert seen["wide"] <= 0 and seen["crossed"] == 0 and seen["plots"] == 5
+        assert len(seen["keys"]) == 2 and "0:04–0:08" in seen["keys"][1] and "bars 3–4?" in seen["keys"][1]
+        assert set(seen["patch"]) == {"rgba(0, 0, 0, 0)"}             # the bar numbers on a block can be read
+    assert wide["shapeBottom"] <= wide["fold"]
+    (tmp_path / "song.json").write_text(json.dumps(song(tmp / "made-up.wav")))
+    main(["song-read", "--song", str(tmp_path / "song.json"), "--audio", args[4], "--out", str(tmp_path / "clean")])
+    assert look(tmp_path / "clean", 1440, 900)["ask"] == "none"

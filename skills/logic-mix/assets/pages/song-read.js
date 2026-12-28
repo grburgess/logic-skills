@@ -1,56 +1,64 @@
 const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
-const env = D.env, BANDS = [['low', 'Low', '<150 Hz', '#EE5D40'], ['mid', 'Mid', '150-2k', '#D5A75E'], ['high', 'High', '>4 kHz', '#87A8BE']];
+const env = D.env, BANDS = [['low', 'Low', '<150 Hz'], ['mid', 'Mid', '150-2k'], ['high', 'High', '>4 kHz']];   // colours: --low, --mid, --high
 $('title').textContent = D.title;
 $('facts').textContent = D.length + ' long, ' + D.tempo;
 $('summary').textContent = D.summary;
 $('end').textContent = D.length;
 if (D.unsure) {
   $('ask').hidden = false;
-  const list = D.questions.length ? D.questions : [{ question: 'Is the tempo and bar 1 right?', what: 'song-read is not sure of its beat grid' }];
-  for (const q of list) {
-    const li = el('li', null, q.question);
-    li.append(el('small', null, 'Why it asks: ' + q.what));
+  $('page').classList.add('unsure');
+  for (const q of D.questions) {
+    const li = el('li');
+    li.append(el('b', null, q.question), ' ' + q.why);
     $('ask').querySelector('ul').append(li);
+    $('ask').querySelector('details').append(el('p', null, q.original));
   }
 }
 
 // the curves: one filled shape each, time across, 0 to 1 up
 const area = (id, points, colour) => {
   const line = points.map(([t, v]) => (t / D.duration * 1000).toFixed(1) + ',' + (100 - v * 96).toFixed(1)).join(' ');
-  $(id).innerHTML = `<polygon points="0,100 ${line} 1000,100" fill="${colour}" fill-opacity=".8"/>`;
+  $(id).innerHTML = `<polygon points="0,100 ${line} 1000,100" style="fill:var(${colour})" fill-opacity=".85"/>`;
 };
-area('power', D.power.flatMap(([t, v], i) => [[t, v], [D.power[i + 1]?.[0] ?? D.duration, v]]), '#F1F4F6');
+area('power', D.power.flatMap(([a, b, v]) => [[a, v], [b, v]]), '--ivory');
 const step = Math.max(1, Math.ceil(env.low.length / 1000));
-for (const [key, , , colour] of BANDS) {
+for (const [key] of BANDS) {
   const points = [];
   for (let i = 0; i < env[key].length; i += step) points.push([i / env.fps, Math.max(...env[key].slice(i, i + step)) / 100]);
-  area(key, points, colour);
+  area(key, points, '--' + key);
+}
+// where one section ends and the next begins, drawn through every curve
+const edges = D.sections.slice(1).map(s => s.start / D.duration * 100);
+for (const plot of document.querySelectorAll('.plot:not(.blocks)')) {
+  for (const at of edges) { const line = el('i'); line.style.left = at + '%'; plot.append(line); }
 }
 
-const blocks = [], cards = [];
+const blocks = [], keys = [], cards = [];
 for (const s of D.sections) {
-  const block = el('button'), text = el('span'), bars = el('small', null, s.bars.replace(' (not confirmed)', '?'));
-  block.dataset.role = s.role;
-  block.style.cssText = `width:${(s.end - s.start) / D.duration * 100}%;height:${Math.max(24, s.loud * 100)}%;margin-left:${blocks.length ? 0 : s.start / D.duration * 100}%`;
-  block.setAttribute('aria-label', `Section ${s.n}, ${s.name}, ${s.time}`);
-  text.append(s.n + ' ', el('em', null, s.name), bars);
-  block.append(text);
-  blocks.push(block);
+  const silent = s.role === 'silence', number = silent ? '' : s.n + ' ';
+  const block = el('button'), text = el('span'), bars = el('small', null, s.bars && (D.unsure ? '≈ ' : '') + s.bars.replace(', estimated', ''));
+  // the short form for the list: ≈ and ? are the light marks of an estimate
+  const short = x => x.replace('about ', '≈ ').replace('pickup to bar', 'pickup to').replace(' to ', '–').replace(', estimated', '?');
+  const key = el('button', null, `${number}${s.name} · ${short(s.time)}` + (s.bars ? ` · ${short(s.bars)}` : ''));
   const card = el('button'), facts = el('span');
-  card.dataset.role = s.role;
+  block.dataset.role = key.dataset.role = card.dataset.role = s.role;
+  block.style.cssText = `left:${s.start / D.duration * 100}%;width:${(s.end - s.start) / D.duration * 100}%;height:${silent ? 100 : Math.max(24, s.loud * 100)}%`;
+  block.setAttribute('aria-label', `${number}${s.name}, ${s.time}`);
+  text.append(number, el('em', null, s.name), bars);
+  block.append(text);
   s.facts.forEach(f => facts.append(el('span', null, f)));
-  card.append(el('b', null, s.n + ' ' + s.name), el('span', 'when', s.time + (s.bars ? ', ' + s.bars : '')), facts);
-  card.onclick = () => controls.seek(s.start);
-  const li = el('li'); li.style.display = 'grid'; li.append(card);
-  cards.push(card);
-  $('blocks').append(block);
-  $('cards').append(li);
+  card.append(el('b', null, number + s.name), el('span', 'when', s.time + (s.bars ? ', ' + s.bars : '')), facts);
+  key.onclick = card.onclick = () => controls.seek(s.start);
+  for (const [list, item, parent] of [[blocks, block, $('blocks')], [keys, key, $('key')], [cards, card, $('cards')]]) {
+    list.push(item);
+    if (parent.tagName === 'OL') { const li = el('li'); li.append(item); parent.append(li); } else parent.append(item);
+  }
 }
 
 // the mixer: meters follow the song, fader caps sit at the current section's average
-const strips = BANDS.map(([key, name, hz, colour]) => {
+const strips = BANDS.map(([key, name, hz]) => {
   const ch = el('div', 'ch'), meter = el('div', 'led');
-  ch.style.setProperty('--c', colour);
+  ch.style.setProperty('--c', `var(--${key})`);
   meter.append(el('i'));
   ch.append(el('span', 'name', name), el('span', 'hz', hz), el('div', 'slot'), el('div', 'cap'), meter);
   $('mixer').append(ch);
@@ -69,15 +77,16 @@ if (!spin) {
 
 let current = -1;
 const controls = player($('player'), D.duration, (t, playing) => {
-  $('head').style.left = t / D.duration * 100 + '%';
-  let i = D.sections.findIndex(s => t < s.end - .01);
-  if (i < 0) i = D.sections.length - 1;
+  $('timeline').style.setProperty('--at', t / D.duration * 100 + '%');
+  // the last one that has started: a silence inside a section starts after it, so it wins while it lasts
+  let i = D.sections.findLastIndex(s => t >= s.start - .01 && t < s.end - .01);
+  if (i < 0) i = Math.max(0, D.sections.findLastIndex(s => t >= s.start));
   const s = D.sections[i];
   if (i !== current) {
     current = i;
-    [blocks, cards].forEach(list => list.forEach((b, j) => b.setAttribute('aria-current', j === i)));
+    [blocks, keys, cards].forEach(list => list.forEach((b, j) => b.setAttribute('aria-current', j === i)));
     strips.forEach(({ key, ch }) => ch.style.setProperty('--f', average(key, s.start, s.end)));
-    $('now').textContent = `Section ${s.n} of ${D.sections.length}: ${s.name}` + (s.bars ? ', ' + s.bars : '');
+    $('now').textContent = (s.n ? `Section ${s.n}: ` : '') + s.name + (s.bars ? ', ' + s.bars : '');
     if (still) strips.forEach(({ key, ch }) => ch.style.setProperty('--v', average(key, s.start, s.end)));
   }
   if (still) return spin?.(0);             // reduced motion: the record and meters hold still, the position moves
@@ -87,6 +96,6 @@ const controls = player($('player'), D.duration, (t, playing) => {
 
 // a click on a section block goes to its start; anywhere else on the time axis goes to that moment
 $('timeline').onclick = e => {
-  const box = $('timeline').getBoundingClientRect(), block = blocks.indexOf(e.target.closest('button'));
+  const box = $('blocks').getBoundingClientRect(), block = blocks.indexOf(e.target.closest('button'));
   controls.seek(block >= 0 ? D.sections[block].start : (e.clientX - box.left) / box.width * D.duration);
 };

@@ -64,7 +64,8 @@ uv run --no-project --with numpy --with scipy python skills/logic-mix/scripts/pa
 ```
 
 `<new folder>/index.html` opens by double-click. It shows the sections, power, energy per band and each open
-question; flagged tempo and bars are marked "not confirmed". It never overwrites a page. Needs ffmpeg.
+question in plain words; with a flagged grid the tempo reads "not confirmed" and bars, sections and hit counts read
+as estimates. Silent stretches are shown as silence. It never overwrites a page. Needs ffmpeg.
 
 ## What song.md says
 

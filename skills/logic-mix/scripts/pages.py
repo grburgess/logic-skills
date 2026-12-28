@@ -12,6 +12,7 @@ import base64
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ from build_review import SR, ffmpeg
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets" / "pages"
 FPS = 10                                                               # energy values per second
+SILENT_DB, SILENT_BELOW_DB, SILENT_S = -70, 50, 3     # silence: this quiet, or this far under the loud parts, this long
 BANDS = {"low": (150, "lowpass"), "mid": ((150, 2000), "bandpass"), "high": (4000, "highpass")}   # song-read's
 ROLES = {"intro": "Intro", "groove": "Groove", "build": "Build", "drop": "Drop", "peak": "Peak", "break": "Break",
          "breath": "Breather", "outro": "Outro", "section": "Section"}
@@ -39,44 +41,106 @@ def unsure(song):
                 or (grid.get("phrase_check") or {}).get("verdict") == "flagged")
 
 
-def section(s, flagged, barred):
+def times(a, b):
+    return f"{clock(a)} to {clock(b)}"
+
+
+def plain(unknown):
+    """song-read's question in a musician's words; its own words stay, folded away, as "original"."""
+    what, asked = unknown["what"], unknown["question"]
+    at = [f"{int(t // 60)}:{t % 60:04.1f}" for t in map(float, re.findall(r"(\d+\.\d+) s\b", asked))]
+    tempos = re.search(r"([\d.]+ or [\d.]+) BPM", asked)
+    start = ("Which is the start of bar 1: " if what.startswith("downbeat") else "Where does the first phrase start: ")
+    kinds = {
+        "grid check": ("Does the beat count line up with the song? Tap along for a few bars. If it drifts, say what the "
+                       "tempo is and where bar 1 starts.", "Many drum hits fall between the beats that were counted."),
+        "downbeat": (start + " or ".join(at) + ", or on another beat?", "More than one starting point fits."),
+        "phrase start": (start + " or ".join(at) + "?", "The big changes in the song fall on other bars than expected."),
+        "half/double": (f"Does the song feel like {tempos[1] if tempos else 'half or double this'} beats per minute?",
+                        "It can be counted at either speed."),
+        "tempo unresolved": (f"Does the song feel like {tempos[1]} beats per minute?" if tempos else
+                             "What is the tempo of the song?", "The tempo could not be settled by listening to the file."),
+        "no steady beat": ("Does this song have a steady beat? If so, what is its tempo?", "No steady pulse was found."),
+        "no beat grid": ("What is the tempo, and where does bar 1 start?", "Without them the song cannot be shown in bars."),
+    }
+    question, why = next((v for k, v in kinds.items() if what.startswith(k)),
+                         ("Can you check this song by ear? Something could not be settled.", "See the original note."))
+    return {"question": question, "why": why, "original": f"{asked} ({what})"}
+
+
+def cut(a, b, silences):
+    """The parts of a..b that have sound."""
+    parts = []
+    for quiet, loud in silences:
+        if quiet < b and loud > a:
+            if quiet > a:
+                parts.append((a, quiet))
+            a = loud
+    return parts + [(a, b)] if b > a else parts
+
+
+def section(s, flagged, barred, bars, silences):
+    """One section as the page shows it, or None when nothing of it can be heard."""
+    parts = cut(s["start_s"], s["end_s"], silences)
+    sounding = sum(b - a for a, b in parts)
+    if sounding < 1:
+        return None
+    start, end = parts[0][0], parts[-1][1]
     first, last = s["start_bar"], s["end_bar"]
-    bars = "" if not barred else f"pickup to bar {last}" if first < 1 else f"bars {first} to {last}"
-    if bars and flagged:
-        bars += " (not confirmed)"
+    heard = [row["bar"] for row in bars if start - 0.05 <= row["start"] < end - 0.05]
+    if (start, end) != (s["start_s"], s["end_s"]) and heard:
+        first, last = heard[0], heard[-1]
+    label = "" if not barred else f"pickup to bar {last}" if first < 1 else f"bars {first} to {last}"
+    if label and flagged:
+        label += ", estimated"
     loud, tone = s["loudness_rel"], s["brightness"]
-    facts = ["The loudest section" if loud >= 0.999 else "Almost silent next to the loudest section" if loud < 0.05
+    facts = ["The loudest section" if loud >= 0.999 else "Very quiet next to the loudest section" if loud < 0.05
              else f"{loud:.0%} of the loudest section’s level",
              f"{s['low_end']:.0%} of its energy is low end (under 150 Hz)",
              "Too little high end to judge its brightness" if tone is None
              else "About as bright as the song’s typical bar" if abs(tone) < 1.5
              else f"{abs(tone):.0f} dB {'brighter' if tone > 0 else 'darker'} than the song’s typical bar",
-             f"About {s['density']:.0f} hits per {'bar' if barred else '2 seconds'}",
+             f"{'Roughly' if flagged else 'About'} {s['density']:.0f} hits per {'bar' if barred else '2 seconds'}"
+             + (" (estimate)" if flagged else ""),
              MOVES[s["direction"]]]
     if s["vocal"] is not None:
         facts.append(f"Vocal in {s['vocal']:.0%} of it")
     if s["repeats_section"] is not None:
-        facts.append(f"Sounds like section {s['repeats_section'] + 1} again")
-    return {"n": s["index"] + 1, "role": s["role"], "name": ROLES[s["role"]], "start": s["start_s"], "end": s["end_s"],
-            "loud": loud, "bars": bars, "time": f"{clock(s['start_s'])} to {clock(s['end_s'])}", "facts": facts}
+        facts.append(f"{'Probably sounds' if flagged else 'Sounds'} like section {s['repeats_section'] + 1} again")
+    if sounding < 0.75 * (s["end_s"] - s["start_s"]):
+        facts = ["Its numbers are left out: they were measured together with the silence next to it"]
+    return {"n": s["index"] + 1, "role": s["role"], "name": ROLES[s["role"]], "start": start, "end": end, "loud": loud,
+            "bars": label, "time": ("about " if flagged else "") + times(start, end), "facts": facts}
 
 
-def summary(sections):
-    top = max(sections, key=lambda s: s["loud"])
-    count = f"{len(sections)} section{'s' if len(sections) > 1 else ''}."
-    return (f"{count} The loudest is section {top['n']}, the {top['name'].lower()}, from {top['time']}.")
+def summary(sections, silences, flagged):
+    heard = [s for s in sections if s["n"]]
+    top = max(heard, key=lambda s: s["loud"])
+    count = f"{len(heard)} section{'s' if len(heard) > 1 else ''}."
+    text = (f"{'About ' if flagged else ''}{count} The loudest {'looks like' if flagged else 'is'} section {top['n']}, "
+            f"the {top['name'].lower()}, {'from ' + top['time'] if not flagged else top['time'].replace('about ', 'from about ')}.")
+    if silences:
+        text += " The file is silent from " + " and from ".join(times(a, b) for a, b in silences) + "."
+    return text
 
 
-def song_read_data(song):
+def song_read_data(song, silences=()):
     grid, flagged = song["grid"], unsure(song)
     barred = grid.get("bar1_s") is not None and grid.get("bpm") is not None
     bpm = grid.get("bpm")
     tempo = "no steady tempo found" if bpm is None else f"about {bpm:g} BPM, not confirmed" if flagged else f"{bpm:g} BPM"
-    sections = [section(s, flagged, barred) for s in song["sections"]]
+    length = song["input"]["duration_s"]
+    heard = [section(s, flagged, barred, song["bars"], silences) for s in song["sections"]]
+    quiet = [{"n": None, "role": "silence", "name": "Silence", "start": a, "end": b, "loud": 0, "bars": "",
+              "time": times(a, b), "facts": ["Nothing to hear: the file is silent here"]} for a, b in silences]
+    sections = sorted([s for s in heard if s] + quiet, key=lambda s: s["start"])
     start = {row["bar"]: row["start"] for row in song["bars"]}
-    return {"duration": song["input"]["duration_s"], "length": clock(song["input"]["duration_s"]), "tempo": tempo,
-            "unsure": flagged, "questions": song["unknowns"], "summary": summary(sections), "sections": sections,
-            "power": [[start[row["bar"]], row["power"]] for row in song["strength"]]}
+    rows = [(start[row["bar"]], row["power"]) for row in song["strength"]]
+    power = [[a, b, p] for (t, p), (end, _) in zip(rows, rows[1:] + [(length, 0)]) for a, b in cut(t, end, silences)]
+    questions = song["unknowns"] or [{"what": "", "question": "Is the tempo right, and bar 1?"}] * flagged
+    return {"duration": length, "length": clock(length), "tempo": tempo, "unsure": flagged,
+            "questions": [plain(q) for q in questions], "summary": summary(sections, silences, flagged),
+            "sections": sections, "power": sorted(power + [[a, b, 0] for a, b in silences])}
 
 
 def energy(audio):
@@ -90,8 +154,17 @@ def energy(audio):
         levels[name] = np.sqrt(np.add.reduceat(band ** 2, edges) / hop)
     loud = {name: np.percentile(v, 99) for name, v in levels.items()}
     floor = max(max(loud.values()) * 0.03, 1e-9)                      # an empty band stays empty
-    return {"fps": FPS, **{name: np.minimum(100, v / max(loud[name], floor) * 100).round().astype(int).tolist()
-                           for name, v in levels.items()}}
+    db = 10 * np.log10(np.add.reduceat(mono.astype(float) ** 2, edges) / hop + 1e-20)
+    quiet = db < max(SILENT_DB, np.percentile(db, 95) - SILENT_BELOW_DB)
+    turns = np.flatnonzero(np.diff(np.r_[False, quiet, False]))        # where each quiet stretch starts and ends
+    silences = [[a / FPS, round(min(b / FPS, len(mono) / SR), 1)] for a, b in zip(turns[::2].tolist(), turns[1::2].tolist())
+                if b - a >= SILENT_S * FPS - 1]
+    for a, b in silences:
+        for v in levels.values():
+            v[int(a * FPS):int(np.ceil(b * FPS))] = 0
+    return {"fps": FPS, "silences": silences,
+            **{name: np.minimum(100, v / max(loud[name], floor) * 100).round().astype(int).tolist()
+               for name, v in levels.items()}}
 
 
 def render(kind, title, data, audio, out):
@@ -130,7 +203,8 @@ def main(argv=None):
     with args.audio.open("rb") as handle:
         if hashlib.file_digest(handle, "sha256").hexdigest() != song["input"]["sha256"]:
             raise SystemExit(f"{args.audio} is not the audio that {args.song} was read from")
-    data = {**song_read_data(song), "env": energy(args.audio)}
+    env = energy(args.audio)
+    data = {**song_read_data(song, env.pop("silences")), "env": env}
     print(render(args.kind, args.title or args.audio.stem, data, args.audio, args.out))
 
 
