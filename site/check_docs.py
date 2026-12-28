@@ -50,6 +50,10 @@ for example in EXAMPLES:
             fault("listen.json", 0, f"no such file: {version['file']}")
 
 checked = 0
+for kind in re.findall(r"/logic-skills/samples/([\w-]+)/", pages.get("samples", "")):
+    checked += 1
+    if not (REPO / "site/public/samples" / kind / "index.html").exists():
+        fault("samples.md", 0, f"no such sample: {kind}")
 for name, text in pages.items():
     for n, line in enumerate(text.splitlines(), 1):
         for hit in PRIVATE.finditer(line):
