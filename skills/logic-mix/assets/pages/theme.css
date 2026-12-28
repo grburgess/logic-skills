@@ -1,0 +1,43 @@
+/* The look of the docs site, for every page a skill opens. MICHROMA is replaced by the font itself. */
+@font-face{font-family:Michroma;font-weight:400;src:url(data:font/woff2;base64,MICHROMA) format("woff2")}
+:root{color-scheme:dark;--ground:#0F1217;--panel:#161B22;--rule:#2B323C;--haze:#A0A7B3;--ivory:#F1F4F6;--ember:#EE5D40;--brass:#D5A75E;--steel:#87A8BE;
+--display:Michroma,"Helvetica Neue",sans-serif;--body:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:Menlo,ui-monospace,monospace;--gut:clamp(16px,4.5vw,72px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ground);scroll-padding-bottom:120px}
+body{margin:0;color:var(--ivory);font:17px/1.55 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2{font-family:var(--display);font-weight:400;letter-spacing:-.045em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,62px);overflow-wrap:anywhere}h2{font-size:clamp(22px,2.8vw,34px)}h3{font:600 19px/1.3 var(--body)}
+p{max-width:62ch;text-wrap:pretty}.dim{color:var(--haze)}
+button{font:600 16px/1 var(--body);min-height:46px;padding:0 20px;border-radius:4px;border:1px solid #475160;background:var(--panel);color:var(--ivory);cursor:pointer;transition:border-color .2s,transform .2s}
+button:hover{border-color:var(--ivory)}button:active{transform:scale(.98)}
+.go{background:var(--ember);border-color:var(--ember);color:#160805}
+:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
+.top{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 24px;padding:18px var(--gut)}
+.top b{font:400 17px/1.3 var(--display);letter-spacing:-.045em}
+main{display:grid;gap:clamp(40px,6vw,80px);padding:12px var(--gut) 48px;max-width:1560px;margin:0 auto}
+.panel{background:var(--panel);border-radius:12px;padding:20px 22px}
+/* something the user has to answer before a value can be believed */
+.ask{background:#2a2417;color:#f3e3c4;border-radius:12px;padding:18px 22px;display:grid;gap:10px}
+.ask h2{font:700 18px/1.3 var(--body);letter-spacing:0;color:var(--brass)}.ask small{display:block;font-size:14px;color:#cbbd9f}
+.ask ul{display:grid;gap:12px}
+/* the player: one bar at the foot of the page */
+.player{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:6px 18px;padding:12px var(--gut) calc(12px + env(safe-area-inset-bottom));background:#0a0c10f2;border-top:1px solid var(--rule)}
+.player button{min-width:104px}.player .clock{font:500 16px var(--mono);white-space:nowrap}
+.player input{width:100%;height:32px;accent-color:var(--ember)}.player .now{grid-column:1/-1;color:var(--haze);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){body{padding-bottom:150px}.player{gap:4px 12px}.player input{grid-column:1/-1;grid-row:2}}
+/* faders and meters, as on the site's desk; they show the song, they do not change it */
+.mixer{display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(#1d232c,#12161c);border-top:2px solid #4c5766;border-radius:14px;overflow:hidden}
+.ch{position:relative;height:240px;border-right:1px solid #06080b;box-shadow:inset 1px 0 0 #ffffff12}
+.ch .name{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 15px/1.2 var(--display);letter-spacing:-.045em}
+.ch .hz{position:absolute;left:0;right:0;top:34px;text-align:center;font:500 12px var(--mono);color:var(--haze)}
+.slot{position:absolute;left:40%;top:70px;bottom:18px;width:8px;margin-left:-4px;border-radius:8px;background:#050608;box-shadow:0 0 0 1px #000,1px 1px 0 1px #ffffff1a}
+.cap{position:absolute;left:calc(40% - 22px);width:44px;height:42px;margin-bottom:-21px;bottom:calc(18px + (100% - 88px) * var(--f,0));border-radius:7px;transition:bottom .6s;
+background:linear-gradient(#0000 46%,var(--c) 46% 54%,#0000 54%),linear-gradient(#6a7380,#3b434e 14%,#272d36 44%,#1a1f26 56%,#39414c 86%,#14181d);box-shadow:0 12px 14px -3px #000d,inset 0 2px 0 #ffffff66}
+.led{position:absolute;right:16%;top:66px;bottom:18px;width:12px;border-radius:3px;overflow:hidden;background:#07090c;box-shadow:0 0 0 2px #050608}
+.led i{position:absolute;inset:0;background:linear-gradient(var(--ember) 12%,var(--brass) 12% 32%,var(--steel) 32%);clip-path:inset(calc(100% - var(--v,0) * 100%) 0 0)}
+.led::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 6px,#07090c 6px 9px)}
+/* the record */
+.record{position:relative;aspect-ratio:3/2;width:100%}.record canvas{position:absolute;inset:0;width:100%;height:100%}
+.disc{position:absolute;inset:8% 16%;border-radius:50%;background:radial-gradient(circle,var(--ivory) 0 17%,#0000 17.5%),repeating-radial-gradient(circle,#161b22 0 3px,#0a0c10 3px 6px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

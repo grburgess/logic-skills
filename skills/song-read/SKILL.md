@@ -54,6 +54,18 @@ uv run --project skills/song-read song-read vocab fit
 - `bank seed`: builds the bank's truth.json files from the film projects' own files, listed in `<bank>/seed.json`
   (written once from `references/seed.template.json`; song names and paths stay in the bank, never in the repo).
 
+## A page to look and listen
+
+When the user wants to see the song, build the page from the read (the template is stored; write no HTML):
+
+```
+uv run --no-project --with numpy --with scipy python skills/logic-mix/scripts/pages.py song-read \
+  --song DIR/song.json --audio <the WAV song-read read> --out <new folder> [--title "<song>"]
+```
+
+`<new folder>/index.html` opens by double-click. It shows the sections, power, energy per band and each open
+question; flagged tempo and bars are marked "not confirmed". It never overwrites a page. Needs ffmpeg.
+
 ## What song.md says
 
 A few lines, at most 350 words, every descriptive word with its number: the grid line (BPM, bar 1, grid check,

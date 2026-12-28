@@ -1,0 +1,64 @@
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:start}
+.hero>div{display:grid;gap:20px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:clamp(19px,1.7vw,23px);line-height:1.4}
+/* the timeline: sections, power and the three bands on one time axis */
+.timeline{position:relative;display:grid;gap:4px;cursor:pointer;margin-top:18px}
+.lane{position:relative}.lane>span{display:block;font:500 13px var(--mono);color:var(--haze);padding:14px 0 4px}
+.lane svg{display:block;width:100%;height:64px;background:var(--panel)}
+.blocks{display:flex;height:200px;align-items:flex-end;background:var(--panel)}
+.blocks button{container-type:inline-size;position:relative;min-height:0;padding:0;border:0;border-right:2px solid var(--ground);border-radius:6px 6px 0 0;background:var(--steel);color:#0b0e12;overflow:hidden}
+.blocks button[data-role=build]{background:var(--brass)}.blocks button[data-role=drop],.blocks button[data-role=peak]{background:var(--ember)}
+.blocks button[aria-current=true]{box-shadow:inset 0 0 0 3px var(--ivory)}
+.blocks button span{position:absolute;left:0;right:0;top:6px;padding:0 5px;text-align:left;font:600 14px/1.25 var(--body);white-space:nowrap}
+.blocks button small{display:block;font:500 12px var(--mono)}
+@container (max-width:92px){.blocks small{display:none!important}}
+@container (max-width:58px){.blocks em{display:none}}
+.blocks em{font-style:normal}
+.head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ivory);box-shadow:0 0 12px #fff9;pointer-events:none}
+.axis{display:flex;justify-content:space-between;font:500 13px var(--mono);color:var(--haze)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin-top:18px}
+.cards button{display:grid;gap:8px;align-content:start;text-align:left;padding:18px 20px;line-height:1.4;font-weight:400;border-color:var(--rule);border-radius:12px;border-top:4px solid var(--steel)}
+.cards button[data-role=build]{border-top-color:var(--brass)}.cards button[data-role=drop],.cards button[data-role=peak]{border-top-color:var(--ember)}
+.cards button[aria-current=true]{border-color:var(--ivory)}
+.cards b{font:400 19px/1.3 var(--display);letter-spacing:-.045em}.cards .when{font:500 13px/1.5 var(--mono);color:var(--haze)}
+.cards span span{display:block;padding:5px 0;border-top:1px solid #ffffff17;font-size:15px}
+</style>
+<header class="top"><b>Song read</b><span class="dim" id="facts"></span></header>
+<main>
+<section class="hero">
+<div>
+<h1 id="title"></h1>
+<p class="lead" id="summary"></p>
+<div class="ask" id="ask" hidden><h2>Please check before trusting the tempo or bar numbers</h2><ul></ul></div>
+</div>
+<div>
+<div class="record" id="record"><canvas role="img" aria-label="The song drawn as a record: taller ridges are louder"></canvas></div>
+<p class="dim" id="recordnote">The song from the rim inwards. Ridge height is level: ember low, brass mid, steel high, each band against its own loudest moments.</p>
+<div class="mixer" id="mixer" role="img" aria-label="Low, mid and high meters that follow the song"></div>
+<p class="dim">Meter: the level now. Fader: the average of the section you are in.</p>
+</div>
+</section>
+<section>
+<h2>The shape of the song</h2>
+<p class="dim">Block width is length, block height is loudness. Click anywhere to go there.</p>
+<div class="timeline" id="timeline">
+<div class="lane"><div class="blocks" id="blocks"></div></div>
+<div class="lane"><span>Power, how hard the song is pushing</span><svg id="power" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="lane"><span>Low, under 150 Hz</span><svg id="low" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="lane"><span>Mid, 150 Hz to 2 kHz</span><svg id="mid" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="lane"><span>High, over 4 kHz</span><svg id="high" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="head" id="head"></div>
+</div>
+<div class="axis"><span>0:00</span><span id="end"></span></div>
+</section>
+<section>
+<h2>Section by section</h2>
+<ol class="cards" id="cards"></ol>
+</section>
+</main>
+<div class="player" id="player">
+<audio src="audio/song.m4a" preload="auto"></audio>
+<button class="go">Play</button><span class="clock"></span><input type="range" min="0" step="0.1" aria-label="Position in the song"><div class="now" id="now"></div>
+</div>
